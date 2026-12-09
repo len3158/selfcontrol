@@ -1,182 +1,137 @@
-# Permanent block: design proposal
+# Permanent block and blocklist subscriptions: design
 
-**Status: proposal. Not implemented. Needs the maintainer's decisions (section 9) before any code is written.**
+**Status: decided by the maintainer (2026-12-09), not built yet.** It replaces the first
+proposal (72-hour removal wait, emergency code), which was dropped.
 
-Goal (from the project handoff): a permanent block for adult content, with an
-automatically updated blocklist, separate from SelfControl's normal timed
-blocks. Personal use first.
+Goal: a block that can run with **no end date**, fed by **blocklists the user subscribes
+to** and updated daily, that also covers **every subdomain** of a blocked domain. The
+first use case is adult content, but the app stays general: users choose their own lists.
 
 Fixed constraints:
 
-- Timed blocks must keep working exactly as they do now.
+- Timed blocks keep working as they do now.
 - No paid Apple Developer account, so no Network Extension or System Extension.
-- NextDNS stays a separate, optional layer. The permanent block must not depend on it.
-- Never fetch or visit adult sites, in code or in tests. Only the blocklist file is
-  downloaded. Tests use `example.com`-style domains.
-- Test in the VM (`Tools/VM/`) before installing anywhere else.
-- Decided: new list entries become permanent immediately.
+- NextDNS (or any other DNS service) stays an optional, separate layer.
+- Never visit a blocked site to test. Only list files are downloaded, and tests use
+  `example.com`-style domains.
+- Never show or log a user's blocked domains where they could leak: the UI shows only
+  counts (already done), and logs, crash reports and docs never contain them.
+- Test in the VM (`Tools/VM/`) first.
 
-## 1. How it fits the existing code
+## 1. Why the hosts file isn't enough
 
-What the code does today (verified by reading it on `feature/cleanup-of-issues`):
+1. **Wildcard subdomains.** Some sites answer for *every* subdomain
+   (`anything.site.example` resolves). `/etc/hosts` only blocks exact names, so a link to
+   any other subdomain loads. This is the confirmed cause of a site that stayed reachable
+   from search results in Safari while its bare domain was blocked.
+2. **Stale IP rules.** pf rules are computed from DNS once, when a block starts. During a
+   weeks-long block, the addresses of CDN-hosted sites change.
+3. **Scale.** Subscribed lists reach hundreds of thousands to millions of entries. A hosts
+   file that size slows every name lookup on the Mac.
 
-| Today | Problem for a permanent block |
-|---|---|
-| A single block with one `BlockEndDate` in the secured settings | There's no notion of a block without an end |
-| `checkupBlock` calls `removeBlock` when the block expires **or** when the settings say no block is running | Either case would wipe everything, permanent entries included |
-| `removeBlock` clears **all** of the pf anchor and the whole hosts section | Same problem |
-| `BlockManager` resolves each domain and adds pf rules for every IP | Can't scale to tens of thousands of domains (one DNS lookup per domain, huge pf tables) |
-| `checkBlockIntegrity` only checks that the markers exist | Rules deleted between the markers go unnoticed |
-| The daemon exits when idle and no block is running | Nothing would re-check a permanent block |
+## 2. Enforcement: a local DNS filter in the daemon (Pi-hole style)
 
-So the permanent block is its own subsystem that sits **next to** the timed block
-and shares only the daemon:
+While any block is active, the root daemon runs a small DNS server on `127.0.0.1:53`
+(UDP and TCP) and points the Mac's DNS setting at it. It restores the previous setting
+when blocking stops, and at every daemon start if it finds its own setting left behind.
 
-```
-/etc/hosts
-  ... user's own entries ...
-  # BEGIN SELFCONTROL BLOCK [com.len3158.selfcontrol]      <- timed block (unchanged)
-  ...
-  # END SELFCONTROL BLOCK [com.len3158.selfcontrol]
-  # BEGIN SELFCONTROL PERMANENT [com.len3158.selfcontrol]  <- new, never touched by timed blocks
-  0.0.0.0 domain.example
-  :: domain.example
-  ...
-  # END SELFCONTROL PERMANENT [com.len3158.selfcontrol]
-```
+- **Blocked names, including every subdomain,** get `0.0.0.0` / `::` (or NXDOMAIN).
+- **Everything else** is forwarded to the user's previous resolvers, or optionally to an
+  encrypted DNS service (DNS over HTTPS) to keep allowed lookups private.
+- **Lookup cost doesn't depend on list size.** All blocked domains live in one hash set.
+  A query for `a.b.site.com` checks `a.b.site.com`, `b.site.com`, `site.com` and `com`,
+  about 4 lookups whether the list has 100 or 5,000,000 entries. Memory is roughly 50–80
+  bytes per domain, so about 50–80 MB for a million. A compact sorted array can replace
+  the hash set later if that matters.
+- **No bypass through other DNS servers:** pf blocks outgoing DNS (UDP/TCP 53 and DNS over
+  TLS on 853) from everything except the daemon.
+- **Encrypted DNS in browsers** (Chrome / Edge / Firefox "Secure DNS") skips any local
+  DNS. Mitigations: pf blocks the well-known DNS-over-HTTPS endpoints (a maintained list),
+  and Chrome/Firefox policies that turn Secure DNS off are offered. Safari has no
+  in-browser DNS over HTTPS.
+- The existing hosts-file and pf-IP blocking stays for timed blocks, as a second layer.
 
-- **Enforcement: hosts only** for the permanent list (no pf). It's cheap, scales, and is
-  what the handoff suggested.
-- **State: a separate root-owned file**, e.g.
-  `/usr/local/etc/<prefix>.permanent.plist` (mode 0600). It isn't kept in the shared
-  secured settings, which get copied around, synced and broadcast. It holds:
-  `enabled`, `domains` (sorted set), `protected`, `sources` (URL, last good SHA-256,
-  last update), `pendingRemovals`, `exceptions`, `emergencyCodeHash`,
-  `emergencyRequestedAt`, `contentHash` (hash of the expected hosts section).
-- **Daemon lifecycle:** while the permanent block is enabled the daemon never exits when
-  idle. `RunAtLoad` (already set) re-applies it at every boot.
-- **Timed blocks:** `removeBlock` and `checkupBlock` keep acting on the timed section and pf
-  only. One-line rule: *nothing outside the permanent subsystem can write the permanent
-  section.*
+## 3. iCloud Private Relay (optional, off by default)
 
-## 2. Turning it on
+Apple lets networks turn Private Relay off by making `mask.icloud.com` and
+`mask-h2.icloud.com` fail to resolve; Safari then shows "Private Relay is turned off for
+this network". The filter can do this, so Private Relay can't route around the block.
 
-- A separate window or Preferences pane, not the main timer.
-- Explicit warnings: what is blocked, that there is no "stop" button, what the emergency
-  exit is, and that the Mac's admin can still undo it by hand (section 8).
-- **Typed confirmation:** the user must type a sentence exactly, for example
-  `I understand this block is permanent`.
-- Then the **emergency code** is generated (section 6) and shown once.
-- The daemon fetches and validates the first list *before* enabling. If that fails,
-  nothing is enabled.
+The option is **off by default**, and enabling it shows this explanation:
 
-## 3. Automatic list updates (add-only)
+> Private Relay hides your IP address from websites and hides the sites you visit from
+> your internet provider. While this option is on, Safari connects directly instead:
+> websites see your IP address and your provider can see which sites you look up. Pages
+> stay encrypted (HTTPS). This only applies while a block is active.
 
-- The root daemon downloads the list over HTTPS **at boot and every 24 h** (plus or minus
-  random jitter). The app never downloads it.
-- **Validation before applying anything.** The update is rejected, and the previous list
-  kept, if any of these hold:
-  - the HTTP status isn't 200, the download is empty, or it times out
-  - fewer than ~90 % of non-comment lines parse as `0.0.0.0 host` / `host` entries
-  - the size is outside sane bounds: under N entries, or growth over +50 % from the last
-    good list ("suspiciously large")
-  - its SHA-256 equals the last good one (a no-op, not an error)
-- **Merge:** `domains = domains ∪ (new − protected − exceptions)`. Removals in the upstream
-  list are ignored, because the list is add-only.
-- **Write:** rebuild the permanent hosts section atomically (write a temp file, rename),
-  record `contentHash`, flush the DNS cache.
-- Each run logs one line: accepted/rejected, the reason, and counts.
+## 4. Blocklists
 
-## 4. Protected domains
+- **Sources:** any number of list URLs added by the user, plus domains added by hand.
+- **Formats** (the ones Pi-hole's "gravity" accepts):
+  - hosts format: `0.0.0.0 domain` or `127.0.0.1 domain`
+  - plain domain lists: one domain per line
+  - AdBlock-style: `||domain^`
+  - comments (`#`, `!`) and blank lines are ignored; invalid lines are counted and skipped
+- **Updates:** the daemon fetches each list **once a day** in the background (with random
+  jitter) and at boot if the last update is older than a day. The app never downloads
+  lists itself.
+- **Validation before applying:** an update is rejected, and the previous copy kept, if
+  any of these hold:
+  - the download fails, is empty, or times out
+  - fewer than ~90 % of non-comment lines parse
+  - it shrinks or grows by more than a set factor from the last good copy
+  - it would block a protected domain (section 6)
+- **Storage:** each list's last good copy is kept on disk (root-owned) with its SHA-256
+  and update time, so the filter works offline and after a reboot.
 
-- A built-in set the user can't remove: `apple.com`, `icloud.com`, `github.com`, and the
-  update source's own host. Plus a user-editable list (bank, email, work tools).
-- Matching covers the exact name **and its subdomains**.
-- Protected domains can never enter the permanent list: they're filtered on every update
-  and on manual add.
-- Adding a protected domain is instant. *Removing* one from the user list goes through the
-  same 72 h flow as a false positive (section 5), so it can't be used as an instant
-  unblock.
+## 5. Blocks: timer or permanent
 
-## 5. False positives: removing one domain
+- The main window's slider goes from a few minutes up to 24 hours, as today.
+- A **Permanent** button starts a block with no end date. It asks for a typed
+  confirmation first.
+- A permanent block covers the user's subscribed lists and manual domains, and survives
+  restarts (the daemon re-applies it at boot).
+- There's no stop button. The ways out are deliberately slow (section 7).
 
-1. The user requests removal of one domain.
-2. A **72-hour wait** starts. The domain stays blocked meanwhile.
-3. Between 72 h and 96 h the user must **confirm again**. If they don't, the request
-   expires.
-4. On confirmation only that domain is removed. It's added to `exceptions` so the next
-   add-only update doesn't bring it back.
+## 6. Protected domains
 
-## 6. Emergency exit (disable entirely)
+A built-in set that's never blocked, so a bad list can't break the Mac or the way out:
+Apple (`apple.com`, `icloud.com`, `mzstatic.com`, software update), the list sources' own
+hosts, and `github.com`. The user can add more (bank, email, work tools). Protection
+covers the exact name and its subdomains.
 
-- When the block is enabled, the daemon generates a **long random code** (for example
-  32 characters base32, about 160 bits). It's shown once. Only a **salted, slow hash**
-  (PBKDF2-SHA256, high iteration count) is stored.
-- The user is told to keep it away from the Mac (on paper, with a trusted person).
-- Entering the correct code starts a **24-hour countdown**. When it ends, the permanent
-  section is removed and the block is disabled. Wrong codes are rate-limited.
-- The countdown shows in the UI. Cancelling it is instant.
+## 7. Removing things: possible, but hard on purpose
 
-## 7. Integrity
+Honest mistakes happen, so removal must be possible, but it must never be a quick impulse.
 
-- Every check (about every 15 s, as today) compares a hash of the permanent hosts section
-  with `contentHash`. On any difference, missing markers included, the daemon rewrites
-  the section from its state file. This also fixes the "edited inside the markers" gap
-  for the timed block (upstream PR #928 has a related fix that could be adapted).
-- The existing `/etc/hosts` file watcher triggers an immediate check.
+- Removing a domain or a list from an active block lives in a **buried settings pane**
+  (not in the main window or menus), reached through several steps.
+- Each removal requires a **challenge** first: for example, retyping a long random text
+  exactly, solving a puzzle, or waiting through a countdown. The exact challenge is part
+  of the UI work.
+- Once the challenge is passed, the removal is immediate: the domain resolves normally
+  again. A removed domain stays removed even if a subscribed list contains it.
+- **SelfControl Killer stays** as the emergency exit for people who are truly stuck. It
+  needs an admin password and removes everything, the permanent block included. It's
+  shipped as a separate app, not inside the main window.
 
-## 8. Known limits and hardening options
+An admin of the Mac can always undo the block by hand (stop the daemon, edit settings).
+The goal is to make undoing it slow and deliberate, not impossible.
 
-- **An admin of the Mac can still remove it**: edit `/etc/hosts` between checks, stop the
-  daemon with `launchctl`, delete the state file, or delete the app. The aim, as in the
-  handoff, is to make that slow and deliberate, not impossible.
-- **Hosts-file blocking is bypassed by encrypted DNS.** Browsers that use their own DNS
-  over HTTPS (Chrome "Secure DNS", Firefox DoH), **iCloud Private Relay** (Safari), VPNs
-  and proxies may not consult `/etc/hosts`.
-- **Wildcard subdomains bypass hosts blocking.** Some sites answer for *every* subdomain
-  (`anything.site.example` resolves). `/etc/hosts` only blocks exact names, so a link to
-  any other subdomain loads. Confirmed with DNS lookups for a site that stayed reachable
-  from search results in Safari while the bare domain was blocked.
-  Hardening options, each needing a decision:
-  - Firefox: install `distribution/policies.json` with `DNSOverHTTPS.Enabled=false,
-    Locked=true` (works without MDM).
-  - Chrome: `DnsOverHttpsMode=off` is only enforced as a managed policy, which normally
-    means MDM or a configuration profile.
-  - iCloud Private Relay: can only be disabled by the user, or by a configuration profile
-    on supervised Macs.
-  - The truly robust fix is a Network Extension DNS proxy or content filter. That needs
-    a paid Developer ID, so it's out of scope for now.
-- **Wildcards:** hosts can't block `*.domain`. Lists usually enumerate the common
-  subdomains. Missed subdomains are a known gap, unless the list source is per-subdomain
-  or NextDNS is used on top.
-- **Large hosts files:** tens of thousands of lines make `/etc/hosts` several MB. macOS
-  handles this, but name lookups get slower. The chosen list's size will be measured in
-  the VM before anything is enabled on a real Mac.
+## 8. Build order
 
-## 9. Decisions needed before building
-
-1. **List source.** Candidates (license and size to be checked before use; only the list
-   file is fetched): StevenBlack hosts (porn extension), HaGeZi NSFW, OISD NSFW, The Block
-   List Project (porn). My suggestion: one source to start, chosen for licence clarity
-   and a hosts/domains format.
-2. **Exceptions after a removal:** should removed domains stay excepted forever (my
-   proposal), or come back if the source re-adds them?
-3. **Encrypted-DNS hardening:** do nothing for now, or ship the Firefox policy, or
-   document it and leave it to the user?
-4. **SelfControl Killer:** exclude it from the build entirely (handoff suggestion), or keep
-   it but make it unable to touch the permanent block?
-5. **UI placement:** a new Preferences tab, or a separate "Permanent block" window?
-6. **Numbers:** 72 h / 96 h removal window, 24 h emergency countdown, 24 h update interval.
-   Keep these?
-
-## 10. Build order once approved
-
-1. Daemon: permanent state file, hosts section, integrity check, lifecycle. Unit tests use
-   fixture lists only.
-2. Daemon: updater with validation, protected domains, exceptions, using a local test
-   server in the VM.
-3. CLI commands (`permanent status/enable/request-removal/confirm-removal/emergency`) for
-   scripted VM tests.
-4. App UI: enable flow with typed confirmation, emergency code display, removal requests.
-5. VM end-to-end tests (extending `Tools/VM/vm-test-block.sh`), including reboot,
-   tampering and a rejected bad update, all with harmless domains.
+1. Daemon: list parsing (3 formats), the domain set, storage, and daily updates with
+   validation. Unit tests use fixture lists only.
+2. Daemon: the DNS filter (server, forwarding, wildcard matching), switching the system DNS
+   on and off, and pf rules against DNS bypass. Tested in the VM with `example.com`
+   subdomains.
+3. Permanent block in the daemon and CLI (`start --permanent`, list management, status).
+4. UI: Permanent button, list subscriptions, buried removal pane with the challenge, and
+   the Private Relay option with its explanation.
+5. Interface refresh (Liquid Glass) and a new icon.
+6. VM end-to-end tests:
+   - wildcard subdomains blocked
+   - DNS bypass attempts fail
+   - survives reboots
+   - a bad list update is rejected
+   - Killer recovery works
