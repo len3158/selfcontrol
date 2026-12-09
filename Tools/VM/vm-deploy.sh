@@ -19,5 +19,10 @@ vm_copy "$TARBALL" /tmp/SelfControl.tgz
 rm -f "$TARBALL"
 vm 'cd /tmp && rm -rf SelfControl.app && tar -xzf SelfControl.tgz \
     && sudo rm -rf /Applications/SelfControl.app && sudo mv SelfControl.app /Applications/ \
-    && /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f /Applications/SelfControl.app'
+    && /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f /Applications/SelfControl.app \
+    && sudo killall backgroundtaskmanagementd 2>/dev/null; true'
+# Replacing the bundle in place leaves backgroundtaskmanagementd with a stale reference to
+# the old one: launchd then fails to start the daemon ("copy_bundle_path ... 0x6f") until a
+# reboot. Restarting that service (it's on-demand) clears it; the next registration of the
+# daemon (CLI start, or the app at launch) then works.
 pass "installed $(vm 'defaults read /Applications/SelfControl.app/Contents/Info.plist CFBundleIdentifier')"
