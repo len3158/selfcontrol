@@ -22,6 +22,7 @@ Tools/vm/vm-setup.sh sc-tahoe                       # installs an SSH key (defau
 Tools/vm/vm-deploy.sh sc-tahoe                      # build Release and install into the VM's /Applications
 Tools/vm/vm-test-block.sh sc-tahoe                  # end-to-end block test
 Tools/vm/vm-test-block.sh sc-tahoe --reboot         # also checks the block survives a restart
+Tools/vm/vm-unit-tests.sh sc-tahoe                  # unit tests, run inside the VM
 ```
 
 ## Approving the helper (once per VM, needs the VM window)
