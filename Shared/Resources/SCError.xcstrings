@@ -1,0 +1,347 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "1" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Authorization cancelled"
+          }
+        }
+      }
+    },
+    "100" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can't start block, because the blocklist is empty."
+          }
+        }
+      }
+    },
+    "101" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There was an error saving the blocklist to a file: %@"
+          }
+        }
+      }
+    },
+    "102" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can't add to the blocklist, because no block is currently running."
+          }
+        }
+      }
+    },
+    "103" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can't extend block duration, because no block is currently running."
+          }
+        }
+      }
+    },
+    "104" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can't start a block, because another block is currently running."
+          }
+        }
+      }
+    },
+    "105" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The block wasn't removed at the scheduled time, for unknown reasons."
+          }
+        }
+      }
+    },
+    "106" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data couldn't be written to that location."
+          }
+        }
+      }
+    },
+    "300" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command failed because of a timeout acquiring the request lock."
+          }
+        }
+      }
+    },
+    "301" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SelfControl couldn't start a block because a block is already running."
+          }
+        }
+      }
+    },
+    "302" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SelfControl couldn't start a block because the blocklist is empty, or the block end date is in the past."
+          }
+        }
+      }
+    },
+    "303" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SelfControl couldn't update the blocklist because the current block was started with an older version of SelfControl."
+          }
+        }
+      }
+    },
+    "304" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SelfControl couldn't add to the blocklist because no block is currently running."
+          }
+        }
+      }
+    },
+    "305" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SelfControl won't add to the blocklist because the current block uses an allowlist."
+          }
+        }
+      }
+    },
+    "306" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SelfControl could't extend the block duration bcecause the current block was started with an older version of SelfControl."
+          }
+        }
+      }
+    },
+    "307" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SelfControl couldn't extend the block duration because no block is currently running."
+          }
+        }
+      }
+    },
+    "308" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SelfControl won't update the block to end at an earlier date - it can only be extended."
+          }
+        }
+      }
+    },
+    "309" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SelfControl won't extend the block by more than 24 hours at a time."
+          }
+        }
+      }
+    },
+    "310" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There was an error switching alert sounds because the system couldn't find that sound."
+          }
+        }
+      }
+    },
+    "400" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SelfControl couldn't manually clear the block, because there was an error running the helper tool."
+          }
+        }
+      }
+    },
+    "401" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something went wrong, and SelfControl couldn't manually clear the block. Try again in a minute. If that doesn't work, go to www.selfcontrolapp.com/support to get help."
+          }
+        }
+      }
+    },
+    "402" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The killer helper tool couldn't launch because it had insufficient privileges."
+          }
+        }
+      }
+    },
+    "403" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The killer helper tool couldn't launch because it was provided the incorrect key."
+          }
+        }
+      }
+    },
+    "404" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The killer helper tool couldn't launch because it was provided an invalid key date."
+          }
+        }
+      }
+    },
+    "500" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There was an error trying to install SelfControl's helper tool: %@"
+          }
+        }
+      }
+    },
+    "501" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There was an error authorizing the installation of SelfControl's helper tool."
+          }
+        }
+      }
+    },
+    "502" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SelfControl's helper needs your approval before it can start blocks. In System Settings > General > Login Items & Extensions, turn on SelfControl under \"Allow in the Background\", then try again."
+          }
+        }
+      }
+    },
+    "600" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unable to write SCSettings from a normal (non-root) account."
+          }
+        }
+      }
+    },
+    "700" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SelfControl couldn't clear your browser caches, because it couldn't read the user home directories."
+          }
+        }
+      }
+    },
+    "701" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SelfControl couldn't clear out your settings from old version of SelfControl, because we had insufficient permissions."
+          }
+        }
+      }
+    },
+    "702" : {
+      "extractionState" : "migrated",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SelfControl couldn't clear out your settings from old version of SelfControl, because a block from an older version is ongoing."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

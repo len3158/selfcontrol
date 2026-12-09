@@ -1,0 +1,558 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "2Oc-pw-Gdd.title" : {
+      "comment" : "Class = \"NSButtonCell\"; title = \"Allowlist blocks should include linked sites (slow)\"; ObjectID = \"2Oc-pw-Gdd\";",
+      "extractionState" : "migrated",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowlist blocks should include linked sites (slow)"
+          }
+        }
+      }
+    },
+    "2dP-VO-eHN.title" : {
+      "comment" : "Class = \"NSButtonCell\"; title = \"Allowlist blocks should include linked sites (slow)\"; ObjectID = \"2dP-VO-eHN\";",
+      "extractionState" : "migrated",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowlist blocks should include linked sites (slow)"
+          }
+        }
+      }
+    },
+    "4wN-EQ-U6a.title" : {
+      "comment" : "Class = \"NSButtonCell\"; title = \"Allow local networks\"; ObjectID = \"4wN-EQ-U6a\";",
+      "extractionState" : "migrated",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillad lokale netværk"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokale Netzwerke zulassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow local networks"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir redes locales"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permettre les réseaux locaux"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti reti locali"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローカルネットワークを許可する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로컬 네트워크 허용"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta lokale netwerken toe"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir redes locais"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåt lokala nätverk"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yerel ağ erişiminlerine izin ver"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow local networks"
+          }
+        }
+      }
+    },
+    "89z-w0-Ebe.title" : {
+      "comment" : "Class = \"NSButtonCell\"; title = \"Allowlist blocks should include linked sites (slow)\"; ObjectID = \"89z-w0-Ebe\";",
+      "extractionState" : "migrated",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowlist blocks should include linked sites (slow)"
+          }
+        }
+      }
+    },
+    "DSg-wR-xe4.title" : {
+      "comment" : "Class = \"NSButtonCell\"; title = \"Allowlist blocks should include linked sites (slow)\"; ObjectID = \"DSg-wR-xe4\";",
+      "extractionState" : "migrated",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowlist blocks should include linked sites (slow)"
+          }
+        }
+      }
+    },
+    "F2f-er-vmT.title" : {
+      "comment" : "Class = \"NSButtonCell\"; title = \"Allowlist blocks should include linked sites (slow)\"; ObjectID = \"F2f-er-vmT\";",
+      "extractionState" : "migrated",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowlist blocks should include linked sites (slow)"
+          }
+        }
+      }
+    },
+    "QeK-Oh-Gga.title" : {
+      "comment" : "Class = \"NSButtonCell\"; title = \"Verify internet connection\"; ObjectID = \"QeK-Oh-Gga\";",
+      "extractionState" : "migrated",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undersøg internetforbindelse"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Internetverbindung überprüfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verify internet connection"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificar conexión a internet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier la connexion internet"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifica la connessione ad internet"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インターネット接続を確認する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인터넷 연결 상태 확인"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifieer internetverbinding"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificar a conexão de internet"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifiera internettanslutning"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İnternet bağlantısını doğrula"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verify internet connection"
+          }
+        }
+      }
+    },
+    "Ry1-Dp-iUT.title" : {
+      "comment" : "Class = \"NSButtonCell\"; title = \"Allowlist blocks should include linked sites (slow)\"; ObjectID = \"Ry1-Dp-iUT\";",
+      "extractionState" : "migrated",
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowlist blocks should include linked sites (slow)"
+          }
+        }
+      }
+    },
+    "WeC-1O-ZHw.title" : {
+      "comment" : "Class = \"NSButtonCell\"; title = \"Allowlist blocks should include linked sites (slow)\"; ObjectID = \"WeC-1O-ZHw\";",
+      "extractionState" : "migrated",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowlist blocks should include linked sites (slow)"
+          }
+        }
+      }
+    },
+    "Y7x-Zc-xZU.title" : {
+      "comment" : "Class = \"NSButtonCell\"; title = \"Clear browser cache\"; ObjectID = \"Y7x-Zc-xZU\";",
+      "extractionState" : "migrated",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ryd browser cache"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browsercache leeren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear browser cache"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar cache del navegador"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vider le cache du navigateur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancella la cache del browser"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブラウザのキャッシュを空にする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브라우저 캐쉬 지우기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leeg browsercache"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limpar o cache do browser"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Töm webbläsarcachen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarayıcı geçmişini temizle"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear browser cache"
+          }
+        }
+      }
+    },
+    "b7a-fO-pJq.title" : {
+      "comment" : "Class = \"NSButtonCell\"; title = \"Allowlist blocks should include linked sites (slow)\"; ObjectID = \"b7a-fO-pJq\";",
+      "extractionState" : "migrated",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whitelist blokeringer bør indeholde linkede hjemmesider (langsom)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowlist blocks should include linked sites (slow)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les blocages à la liste blanche devraient inclure les sites connectés (lent)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokkeringen met witte lijst moeten gekoppelde sites omvatten (traag)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whitelist blocks should include linked sites (slow)"
+          }
+        }
+      }
+    },
+    "gOx-e1-ZUm.title" : {
+      "comment" : "Class = \"NSButtonCell\"; title = \"Block common subdomains\"; ObjectID = \"gOx-e1-ZUm\";",
+      "extractionState" : "migrated",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloker subdomæner"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allgemeine Subdomains sperren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block common subdomains"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear subdominios comunes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquer les sous-domaines courants"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocca i sottodomini comuni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一般的なサブドメインをブロックする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서브도메인 차단"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokkeer subdomeinen"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloquear domínios comuns"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blockera vanliga subdomäner"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benzer siteleri de engelle"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block common subdomains"
+          }
+        }
+      }
+    },
+    "gzF-fa-cv4.title" : {
+      "comment" : "Class = \"NSButtonCell\"; title = \"Allowlist blocks should include linked sites (slow)\"; ObjectID = \"gzF-fa-cv4\";",
+      "extractionState" : "migrated",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowlist blocks should include linked sites (slow)"
+          }
+        }
+      }
+    },
+    "x53-JT-2sG.title" : {
+      "comment" : "Class = \"NSButtonCell\"; title = \"Highlight invalid hosts\"; ObjectID = \"x53-JT-2sG\";",
+      "extractionState" : "migrated",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fremhæv ugyldige værter"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungültige Hosts markieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highlight invalid hosts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resaltar hosts inválidos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indiquer les hôtes non valables"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evidenzia host non validi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無効なホストを強調表示する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잘못된 호스트 주소 표시"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duid ongeldige hosts aan"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highlight invalid hosts in domain blocklist"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markera ogiltiga värdar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geçersiz sunucuların üstünü çiz"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Highlight invalid hosts"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
