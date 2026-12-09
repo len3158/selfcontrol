@@ -37,6 +37,8 @@ Contents:
 11. [Testing in a VM](#11-testing-in-a-vm)
 12. [Known limitations](#12-known-limitations)
 13. [What was offered upstream](#13-what-was-offered-upstream)
+14. [New: DNS filter, permanent block, blocklist subscriptions](#14-new-dns-filter-permanent-block-blocklist-subscriptions)
+15. [Privacy: blocked domains never leave the user's control](#15-privacy-blocked-domains-never-leave-the-users-control)
 
 ---
 
@@ -337,3 +339,37 @@ upstream `master`, never with this fork's modernization:
 - PR **#947**: the two `SCDaemonBlockMethods` fixes (section 5)
 
 Other fixes in section 5 marked "not yet offered" can be ported the same way.
+
+## 14. New: DNS filter, permanent block, blocklist subscriptions
+
+Design and decisions: `Documentation/PermanentBlockDesign.md`.
+
+- **Local DNS filter** (`SelfControlDaemon/DNSFilter/`). While a block is active, the daemon
+  answers DNS on `127.0.0.1:53` and points the Mac's DNS at it (restoring the previous
+  servers afterwards, also after a crash). A blocked domain covers **every subdomain**, which
+  `/etc/hosts` can't do; that was the cause of sites staying reachable through links to
+  other subdomains. pf rules in a separate anchor (`<prefix>.dns`) stop apps from querying
+  other DNS servers directly. Lookups cost the same for 100 or millions of domains
+  (`Shared/Blocklist/SCDomainSet`: sorted 64-bit hashes, 8 bytes per domain).
+- **Permanent block** (`SelfControlDaemon/Permanent/SCPermanentBlock`): a block with no end
+  date, fed by the user's own domains and by subscribed lists (https:// or file://; hosts,
+  plain and AdBlock formats) that the daemon updates daily and validates before applying.
+  Protected domains (Apple, GitHub, user additions) are never blocked.
+- **Weakening is possible but slow**: unblocking, unsubscribing and protecting live in a
+  window reachable only from Settings > Advanced, behind a 30-second wait and a 40-character
+  code to retype (`SelfControl/Permanent/SCChallengeSheet`). SelfControl Killer remains the
+  emergency exit and ends everything, the permanent block included.
+- **Optional iCloud Private Relay block** (off by default, explained before enabling).
+- CLI: `selfcontrol-cli permanent [--enable --update --subscribe --unsubscribe --block
+  --unblock --protect --unprotect --stoprelay --allowrelay]`.
+- VM tests: `Tools/VM/vm-test-block.sh` (now also checks the DNS filter, a daemon kill and pf
+  after reboot), `vm-test-permanent.sh`, `vm-test-killer.sh`.
+
+## 15. Privacy: blocked domains never leave the user's control
+
+Blocklists can be very personal. The fork makes sure they don't leak:
+
+- The main and timer windows show only a count ("Blocking 103 sites"), never a domain.
+  The new windows show counts, list URLs and dates only.
+- Logs (system log, Killer log) and crash reports never contain blocked domains.
+- The DNS filter never logs queried names.
