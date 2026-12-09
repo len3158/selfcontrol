@@ -12,11 +12,13 @@
 		1A52F99D422E670703BD3674 /* SCDNSServer.m in Sources */ = {isa = PBXBuildFile; fileRef = 82BA3FE062DD0CA922610A42 /* SCDNSServer.m */; };
 		3A1B01A60993B481B0C875BF /* SCError.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E44F2AF9B805FAD77E8B5374 /* SCError.xcstrings */; };
 		3E17C7C79A1A190CA37BE93E /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CB587E4F0F50FE8800C66A09 /* SystemConfiguration.framework */; };
+		3FD54FD3DCA7F09EE962F035 /* SCPermanentClient.m in Sources */ = {isa = PBXBuildFile; fileRef = 4E8F9C4204961A714139B9DF /* SCPermanentClient.m */; };
 		40ED526D4510C26B83E31BD0 /* SCDNSServerTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2AAA0D9709D158FAEA9C82DD /* SCDNSServerTests.m */; };
 		51CEEE4B00CA38CB4A3CD9D7 /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CB587E4F0F50FE8800C66A09 /* SystemConfiguration.framework */; };
 		540ECB72BBC80125091CC3CE /* MainMenu.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 2E1727E1FC91180C0F92A521 /* MainMenu.xcstrings */; };
 		59823E0B4E79BAA12E561E0C /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = 91E2AD9CD6E06367D5CE3D19 /* Sentry */; };
 		5AFE8D18273215D7FC3BAFCD /* PreferencesGeneralViewController.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B07750159CE720BA412B206D /* PreferencesGeneralViewController.xcstrings */; };
+		5FE767D5BEC0E627F1D61A0E /* SCExceptionsWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 5FB5154C12C905613669A92B /* SCExceptionsWindowController.m */; };
 		6157FFEB805069005EC389FB /* SCError.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E44F2AF9B805FAD77E8B5374 /* SCError.xcstrings */; };
 		6694DDA87ABBA3AD5210CC0C /* SCPermanentBlock.m in Sources */ = {isa = PBXBuildFile; fileRef = 6CBDAA36595AD229AA03A0C0 /* SCPermanentBlock.m */; };
 		66FCBD4F4741C54FC5C6865E /* SCSystemDNS.m in Sources */ = {isa = PBXBuildFile; fileRef = 62907E8759FF2F2F3D9F9219 /* SCSystemDNS.m */; };
@@ -34,6 +36,8 @@
 		AD4775A9DEA963A4C98ACB7B /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F89524D15D13AC0256567EEC /* InfoPlist.xcstrings */; };
 		B66B7C8F28C01653BEDDCF13 /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = B480E140807F133DDB153E15 /* Sentry */; };
 		B6910C2FED261A9F289867F5 /* PFMoveApplication.m in Sources */ = {isa = PBXBuildFile; fileRef = 0E6BD04022B835E985D0FDA1 /* PFMoveApplication.m */; settings = {COMPILER_FLAGS = "-fno-objc-arc"; }; };
+		BAAE5A00381B51AC01E473E3 /* SCChallengeSheet.m in Sources */ = {isa = PBXBuildFile; fileRef = 3BF29CE6473ACCEEE0DFBB94 /* SCChallengeSheet.m */; };
+		BCA37B95F2BC6692D9F6932D /* SCBlocklistParser.m in Sources */ = {isa = PBXBuildFile; fileRef = D70EC48772F2315B9D3976DE /* SCBlocklistParser.m */; };
 		BFBC8AC36048E69819B1779F /* SCDNSFirewall.m in Sources */ = {isa = PBXBuildFile; fileRef = 0B935A7E991FEF98824A9059 /* SCDNSFirewall.m */; };
 		C23A22756CDA681C4A708A82 /* SCDomainSet.m in Sources */ = {isa = PBXBuildFile; fileRef = 7E52D201A40E1F0534833180 /* SCDomainSet.m */; };
 		C9B7B8922C51C705EA79860E /* TimerWindow.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 027E4DD76656BBBA82374C14 /* TimerWindow.xcstrings */; };
@@ -227,6 +231,7 @@
 		E970F96523419C6F45870F07 /* SCBlocklistTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 6C72E3AAB5AF218325A66C88 /* SCBlocklistTests.m */; };
 		ED2A9C0A0E32451727D57439 /* SCSystemDNS.m in Sources */ = {isa = PBXBuildFile; fileRef = 62907E8759FF2F2F3D9F9219 /* SCSystemDNS.m */; };
 		F5B8CBEE19EE21C30026F3A5 /* SCTimeIntervalFormatter.m in Sources */ = {isa = PBXBuildFile; fileRef = F5B8CBED19EE21C30026F3A5 /* SCTimeIntervalFormatter.m */; };
+		F70E774F216B172FB8F6A5A5 /* SCPermanentBlockWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 0DFB230FE42F69505107377F /* SCPermanentBlockWindowController.m */; };
 		F82919587B91581FCC7DBE77 /* SCBlocklistParser.m in Sources */ = {isa = PBXBuildFile; fileRef = D70EC48772F2315B9D3976DE /* SCBlocklistParser.m */; };
 /* End PBXBuildFile section */
 
@@ -301,6 +306,7 @@
 		0B935A7E991FEF98824A9059 /* SCDNSFirewall.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = SCDNSFirewall.m; sourceTree = "<group>"; };
 		0C4813A56294FC3D490847D7 /* PreferencesAdvancedViewController.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json.xcstrings; path = PreferencesAdvancedViewController.xcstrings; sourceTree = "<group>"; };
 		0C51B50D0139EFA4D7D9FD46 /* ja */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/MoveApplication.strings; sourceTree = "<group>"; };
+		0DFB230FE42F69505107377F /* SCPermanentBlockWindowController.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = SCPermanentBlockWindowController.m; sourceTree = "<group>"; };
 		0E6BD04022B835E985D0FDA1 /* PFMoveApplication.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = PFMoveApplication.m; sourceTree = "<group>"; };
 		1058C7A1FEA54F0111CA2CBB /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = /System/Library/Frameworks/Cocoa.framework; sourceTree = "<absolute>"; };
 		17431B9ABBEC0FDE781CF659 /* it */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/MoveApplication.strings; sourceTree = "<group>"; };
@@ -310,12 +316,15 @@
 		2AAA0D9709D158FAEA9C82DD /* SCDNSServerTests.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = SCDNSServerTests.m; sourceTree = "<group>"; };
 		2E1727E1FC91180C0F92A521 /* MainMenu.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json.xcstrings; path = MainMenu.xcstrings; sourceTree = "<group>"; };
 		32CA4F630368D1EE00C91783 /* SelfControl_Prefix.pch */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SelfControl_Prefix.pch; sourceTree = "<group>"; };
+		3BF29CE6473ACCEEE0DFBB94 /* SCChallengeSheet.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = SCChallengeSheet.m; sourceTree = "<group>"; };
 		3C3104EE1C226223AB863D14 /* zh-Hans */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/MoveApplication.strings"; sourceTree = "<group>"; };
 		439D1CFDC03A77CB5B25FC7B /* SCSystemDNS.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCSystemDNS.h; sourceTree = "<group>"; };
+		4E8F9C4204961A714139B9DF /* SCPermanentClient.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = SCPermanentClient.m; sourceTree = "<group>"; };
 		4E92DDFAF1BE2289817CA0C7 /* es */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/MoveApplication.strings; sourceTree = "<group>"; };
 		4F63FB748C1EAFE816B1AFE0 /* fr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/MoveApplication.strings; sourceTree = "<group>"; };
 		516057417EA2E8BBE91DE6FE /* PFMoveApplication.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = PFMoveApplication.h; sourceTree = "<group>"; };
 		5E158E00CBD54042780402D6 /* SCPermanentBlock.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCPermanentBlock.h; sourceTree = "<group>"; };
+		5FB5154C12C905613669A92B /* SCExceptionsWindowController.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = SCExceptionsWindowController.m; sourceTree = "<group>"; };
 		62907E8759FF2F2F3D9F9219 /* SCSystemDNS.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = SCSystemDNS.m; sourceTree = "<group>"; };
 		65539F97B8C05E224E26282A /* sv */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = sv; path = sv.lproj/MoveApplication.strings; sourceTree = "<group>"; };
 		6C72E3AAB5AF218325A66C88 /* SCBlocklistTests.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = SCBlocklistTests.m; sourceTree = "<group>"; };
@@ -332,6 +341,7 @@
 		85B4C043AC578712F1FAC044 /* de */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/MoveApplication.strings; sourceTree = "<group>"; };
 		880597C084A678570602F381 /* Base.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		8A55BA902244D59243D40EDD /* SCDNSFirewall.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCDNSFirewall.h; sourceTree = "<group>"; };
+		8A8F28C5E9E151FD47BA9246 /* SCPermanentClient.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCPermanentClient.h; sourceTree = "<group>"; };
 		8D1107310486CEB800E47090 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		8D1107320486CEB800E47090 /* SelfControl.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SelfControl.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8E7D15B00D903C98DDBE1C6F /* SCDNSFilter.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCDNSFilter.h; sourceTree = "<group>"; };
@@ -339,6 +349,7 @@
 		9ECDF62C4C2FF923A87AA616 /* DomainList.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json.xcstrings; path = DomainList.xcstrings; sourceTree = "<group>"; };
 		A8DD4ECC4E2710F60087D84C /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B07750159CE720BA412B206D /* PreferencesGeneralViewController.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json.xcstrings; path = PreferencesGeneralViewController.xcstrings; sourceTree = "<group>"; };
+		B939B8A1909A058EB7B50BE9 /* SCChallengeSheet.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCChallengeSheet.h; sourceTree = "<group>"; };
 		C007B72907DD73CC92D851BC /* tr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/MoveApplication.strings; sourceTree = "<group>"; };
 		CB0EEF5D20FD8CE00024D27B /* SelfControlTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SelfControlTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CB0EEF6120FD8CE00024D27B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -458,6 +469,7 @@
 		CBF3B572217BADD7006D5F52 /* SCSettings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SCSettings.h; sourceTree = "<group>"; };
 		CBF3B573217BADD7006D5F52 /* SCSettings.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SCSettings.m; sourceTree = "<group>"; };
 		D70EC48772F2315B9D3976DE /* SCBlocklistParser.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = SCBlocklistParser.m; sourceTree = "<group>"; };
+		DF0AC9F7BF0950171427C1BC /* SCPermanentBlockWindowController.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCPermanentBlockWindowController.h; sourceTree = "<group>"; };
 		E44F2AF9B805FAD77E8B5374 /* SCError.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json.xcstrings; path = SCError.xcstrings; sourceTree = "<group>"; };
 		EDA383F93BE416A464216C15 /* SCPermanentBlockKeys.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCPermanentBlockKeys.h; sourceTree = "<group>"; };
 		F29822AD07A6E0A4772B0D19 /* da */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = da; path = da.lproj/MoveApplication.strings; sourceTree = "<group>"; };
@@ -466,6 +478,7 @@
 		F5B8CBED19EE21C30026F3A5 /* SCTimeIntervalFormatter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SCTimeIntervalFormatter.m; sourceTree = "<group>"; };
 		F89524D15D13AC0256567EEC /* InfoPlist.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		FE2E170CC141EF5C20E80808 /* SCDomainSet.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCDomainSet.h; sourceTree = "<group>"; };
+		FE4DBE886CF46B18749D4526 /* SCExceptionsWindowController.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCExceptionsWindowController.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -712,9 +725,26 @@
 				F5B8CBED19EE21C30026F3A5 /* SCTimeIntervalFormatter.m */,
 				CBEE50BF0F48C21F00F5DF1C /* TimerWindowController.h */,
 				CBEE50C00F48C21F00F5DF1C /* TimerWindowController.m */,
+				8DC48183BA800D941D09C7C7 /* Permanent */,
 				0A2A419EF6D43D0AB4DCA1C3 /* Resources */,
 			);
 			path = SelfControl;
+			sourceTree = "<group>";
+		};
+		8DC48183BA800D941D09C7C7 /* Permanent */ = {
+			isa = PBXGroup;
+			children = (
+				B939B8A1909A058EB7B50BE9 /* SCChallengeSheet.h */,
+				3BF29CE6473ACCEEE0DFBB94 /* SCChallengeSheet.m */,
+				8A8F28C5E9E151FD47BA9246 /* SCPermanentClient.h */,
+				4E8F9C4204961A714139B9DF /* SCPermanentClient.m */,
+				DF0AC9F7BF0950171427C1BC /* SCPermanentBlockWindowController.h */,
+				0DFB230FE42F69505107377F /* SCPermanentBlockWindowController.m */,
+				FE4DBE886CF46B18749D4526 /* SCExceptionsWindowController.h */,
+				5FB5154C12C905613669A92B /* SCExceptionsWindowController.m */,
+			);
+			name = Permanent;
+			path = Permanent;
 			sourceTree = "<group>";
 		};
 		995DFE8E25ED07DFF569EB92 /* Vendor */ = {
@@ -1229,6 +1259,11 @@
 				CBF3B574217BADD7006D5F52 /* SCSettings.m in Sources */,
 				CB25806616C237F10059C99A /* NSString+IPAddress.m in Sources */,
 				B6910C2FED261A9F289867F5 /* PFMoveApplication.m in Sources */,
+				BAAE5A00381B51AC01E473E3 /* SCChallengeSheet.m in Sources */,
+				3FD54FD3DCA7F09EE962F035 /* SCPermanentClient.m in Sources */,
+				F70E774F216B172FB8F6A5A5 /* SCPermanentBlockWindowController.m in Sources */,
+				5FE767D5BEC0E627F1D61A0E /* SCExceptionsWindowController.m in Sources */,
+				BCA37B95F2BC6692D9F6932D /* SCBlocklistParser.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
