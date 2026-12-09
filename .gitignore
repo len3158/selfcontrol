@@ -2,7 +2,7 @@
 .Trashes
 *.swp
 
-release/
+/release/
 
 *~.nib
 

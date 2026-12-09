@@ -5,8 +5,16 @@
 
 // Fork identity: every bundle ID, the daemon label/XPC service, pf anchor, hosts
 // markers, settings file and notification names derive from this one value.
-// See Common/SCIdentity.h. Change it (here or in Local.xcconfig) to rename the project.
+// See Shared/SCIdentity.h. Change it (here or in Local.xcconfig) to rename the project.
 SC_BUNDLE_PREFIX = com.len3158.selfcontrol
+
+// Processor architecture. Apple Silicon only by default. Tools/Release/build-release.sh
+// also produces a one-off Intel build by overriding this with ARCHS=x86_64.
+ARCHS = arm64
+
+// Sparkle update feed. The Intel build gets its own feed (appcast-intel.xml) so an Intel
+// Mac is never offered an Apple Silicon update.
+SC_APPCAST_URL = https:/$()/raw.githubusercontent.com/len3158/selfcontrol/master/appcast.xml
 
 // Sentry crash/error reporting. Empty = Sentry is never started.
 // NOTE: xcconfig treats "//" as a comment, so write URLs as  https:/$()/...
