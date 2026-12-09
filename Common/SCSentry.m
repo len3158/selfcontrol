@@ -59,6 +59,8 @@
 }
 
 + (BOOL)errorReportingEnabled {
+    // builds without a DSN can't report anything, so never claim otherwise
+    if ([SCSentry configuredDSN].length == 0) return NO;
 #ifdef TESTING
     // don't report to Sentry while unit-testing!
     if ([[NSUserDefaults standardUserDefaults] boolForKey: @"isTest"]) {
@@ -76,6 +78,9 @@
 
 // returns YES if we turned on error reporting based on the prompt return
 + (BOOL)showErrorReportingPromptIfNeeded {
+    // don't ask for consent to send reports this build can't send
+    if ([SCSentry configuredDSN].length == 0) return NO;
+
     // no need to show the prompt if we're root (aka in the CLI/daemon), or already enabled error reporting, or if the user already dismissed it
     if (!geteuid()) return NO;
     if ([SCSentry errorReportingEnabled]) return NO;

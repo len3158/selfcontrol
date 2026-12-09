@@ -5,3 +5,4 @@
 
 // Your Apple Developer team ID (Xcode > Settings > Accounts).
 // DEVELOPMENT_TEAM = ABCDE12345
+// CODE_SIGN_IDENTITY = Apple Development

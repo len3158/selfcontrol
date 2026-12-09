@@ -22,11 +22,13 @@ SelfControl is free software under the GPL. See [this file](./COPYING) for more 
 
 Users should always download the latest version of SelfControl from [our website][website]. If you want to contribute to SelfControl, you'll need to learn to build it for development. This can only be done on a Mac running a modern version of macOS.
 
-1. Clone the SelfControl repo from GitHub.
-2. Make sure you have a recent version of Xcode and the Xcode command-line tools installed.
-3. Install [CocoaPods](https://cocoapods.org/): `sudo gem install cocoapods`
-4. Install the SelfControl dependencies using CocoaPods: `pod install`
-5. Open the `selfcontrol.xcworkspace` file (**NOT** `selfcontrol.xcodeproj`)
-6. Build and run (you may need to update/remove code signing settings to make it build properly)
+Requirements: an Apple Silicon Mac running macOS 14 or later, and a recent Xcode.
+
+1. Clone the repo with its submodule: `git clone --recursive <repo-url>` (or run `git submodule update --init` in an existing clone).
+2. Optional: copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` (gitignored) to set your signing team and a Sentry DSN. Without it, builds are signed ad-hoc ("Sign to Run Locally") and error reporting is disabled.
+3. Open `SelfControl.xcodeproj`. Dependencies (Sentry, MASPreferences) are fetched automatically by Swift Package Manager. LetsMove is vendored in `Vendor/LetsMove`. CocoaPods is no longer used.
+4. Build the `SelfControl` scheme, or from the command line: `xcodebuild -project SelfControl.xcodeproj -scheme SelfControl build`.
+
+**Don't run blocks or the test suite on a Mac where you rely on a real SelfControl block.** Starting a block, installing the helper daemon and changing `/etc/hosts` or pf are system-wide. Test those in a macOS virtual machine (for example with [Tart](https://github.com/cirruslabs/tart)).
 
 [website]: https://selfcontrolapp.com/
