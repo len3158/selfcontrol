@@ -17,4 +17,18 @@ SENTRY_DSN =
 CODE_SIGN_STYLE = Automatic
 CODE_SIGN_IDENTITY = -
 
+// Hardened runtime: on when a team is set (required for notarization), off for ad-hoc
+// builds. The hardened runtime implies library validation, and an ad-hoc signature has
+// no Team ID, so an ad-hoc app can't load its own embedded frameworks (Sparkle) and
+// dies at launch ("Library missing ... have different Team IDs").
+// SC_HARDENED_RUNTIME_ is picked when DEVELOPMENT_TEAM is empty.
+SC_HARDENED_RUNTIME_ = NO
+ENABLE_HARDENED_RUNTIME = $(SC_HARDENED_RUNTIME_$(DEVELOPMENT_TEAM):default=YES)
+// Same rule for the explicit code-signing options ("library" = library validation).
+SC_CODE_SIGN_FLAGS_ = -o hard,kill
+OTHER_CODE_SIGN_FLAGS = $(SC_CODE_SIGN_FLAGS_$(DEVELOPMENT_TEAM):default=-o library,hard,kill,runtime)
+
+// Don't add the get-task-allow (debugger attach) entitlement to Release builds.
+CODE_SIGN_INJECT_BASE_ENTITLEMENTS[config=Release] = NO
+
 #include? "Local.xcconfig"

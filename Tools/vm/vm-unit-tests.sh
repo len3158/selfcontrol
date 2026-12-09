@@ -5,7 +5,7 @@
 source "${0:A:h}/common.sh"
 
 REPO="${0:A:h:h:h}"
-DERIVED="${DERIVED_DATA:-$REPO/build/vm-DerivedData}"
+DERIVED="${DERIVED_DATA:-$REPO/build/vm-tests-DerivedData}"   # separate from vm-deploy: test builds add testing entitlements
 PLAT="$(xcode-select -p)/Platforms/MacOSX.platform/Developer"
 
 info "building test bundle"
