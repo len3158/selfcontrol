@@ -15,13 +15,33 @@
 @implementation SCSentry
 
 //org.eyebeam.SelfControl
++ (NSString*)configuredDSN {
+#ifdef SC_SENTRY_DSN
+    return @SC_SENTRY_DSN;
+#else
+    return @"";
+#endif
+}
+
 + (void)startSentry:(NSString*)componentId {
 #ifndef TESTING
+    // The DSN comes from the SENTRY_DSN build setting (Config/Local.xcconfig).
+    // Builds without one never start Sentry, so no data can leave the device.
+    NSString* dsn = [SCSentry configuredDSN];
+    if (dsn.length == 0) {
+        NSLog(@"Sentry DSN not configured; error reporting is disabled for this build.");
+        return;
+    }
+
     [SentrySDK startWithConfigureOptions:^(SentryOptions *options) {
-        options.dsn = @"https://58fbe7145368418998067f88896007b2@o504820.ingest.sentry.io/5592195";
-        options.releaseName = [NSString stringWithFormat: @"%@%@", componentId, SELFCONTROL_VERSION_STRING];
+        options.dsn = dsn;
+        options.releaseName = [NSString stringWithFormat: @"%@@%@", componentId, SELFCONTROL_VERSION_STRING];
         options.enableAutoSessionTracking = NO;
+#ifdef DEBUG
         options.environment = @"dev";
+#else
+        options.environment = @"production";
+#endif
         
         // make sure no data leaves the device if error reporting isn't enabled
         options.beforeSend = ^SentryEvent * _Nullable(SentryEvent * _Nonnull event) {

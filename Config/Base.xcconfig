@@ -1,0 +1,10 @@
+// Base.xcconfig — project-wide settings for the SelfControl fork.
+//
+// Put machine/maintainer-specific values in Config/Local.xcconfig (gitignored).
+// See Config/Local.xcconfig.example.
+
+// Sentry crash/error reporting. Empty = Sentry is never started.
+// NOTE: xcconfig treats "//" as a comment, so write URLs as  https:/$()/...
+SENTRY_DSN =
+
+#include? "Local.xcconfig"

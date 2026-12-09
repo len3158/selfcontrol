@@ -3,7 +3,6 @@
 *.swp
 
 release/
-version-header.h
 
 *~.nib
 
@@ -31,3 +30,10 @@ xcuserdata/**/*
 !xcuserdata/**/xcschemes/*
 
 *.moved-aside
+
+# Maintainer-local build config
+Config/Local.xcconfig
+
+# JetBrains IDE / indexing files
+.idea/
+*.iml

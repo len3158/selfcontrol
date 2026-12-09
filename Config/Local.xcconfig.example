@@ -1,0 +1,7 @@
+// Copy to Config/Local.xcconfig (gitignored) and fill in.
+
+// Your Sentry project's DSN. "//" must be written as "/$()/" in xcconfig files.
+// SENTRY_DSN = https:/$()/<key>@<org>.ingest.sentry.io/<project>
+
+// Your Apple Developer team ID (Xcode > Settings > Accounts).
+// DEVELOPMENT_TEAM = ABCDE12345

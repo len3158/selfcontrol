@@ -7,9 +7,21 @@
 
 #import "SCDurationSlider.h"
 #import "SCTimeIntervalFormatter.h"
-#import <TransformerKit/NSValueTransformer+TransformerKit.h>
 
 #define kValueTransformerName @"BlockDurationSliderTransformer"
+
+// Rounds slider float values to whole minutes (replaces the TransformerKit block transformer)
+@interface SCMinutesValueTransformer : NSValueTransformer
+@end
+
+@implementation SCMinutesValueTransformer
++ (Class)transformedValueClass { return [NSNumber class]; }
++ (BOOL)allowsReverseTransformation { return NO; }
+- (id)transformedValue:(id)value {
+    if (![value respondsToSelector: @selector(floatValue)]) return @0;
+    return @(lroundf([value floatValue]));
+}
+@end
 
 @implementation SCDurationSlider
 
@@ -47,15 +59,10 @@
 }
 
 - (void)registerMinutesValueTransformer {
-    [NSValueTransformer registerValueTransformerWithName: kValueTransformerName
-                                   transformedValueClass: [NSNumber class]
-                      returningTransformedValueWithBlock:^id _Nonnull(id  _Nonnull value) {
-        // if it's not a number or convertable to one, IDK man
-        if (![value respondsToSelector: @selector(floatValue)]) return @0;
-        
-        long minutesValue = lroundf([value floatValue]);
-        return @(minutesValue);
-    }];
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        [NSValueTransformer setValueTransformer: [SCMinutesValueTransformer new] forName: kValueTransformerName];
+    });
 }
 
 - (NSInteger)durationValueMinutes {
