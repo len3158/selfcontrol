@@ -124,6 +124,9 @@
         return;
     }
 
+#ifndef TESTING
+    if (!SentrySDK.isEnabled) return;
+#endif
     NSMutableDictionary* defaultsDict = [[[NSUserDefaults standardUserDefaults] persistentDomainForName: SC_APP_BUNDLE_ID] mutableCopy];
 
     // delete blocklist (because PII) and update check time
@@ -145,6 +148,8 @@
 
 + (void)addBreadcrumb:(NSString*)message category:(NSString*)category {
 #ifndef TESTING
+    // Sentry isn't started when no DSN is configured; don't feed it (it logs a fatal per call)
+    if (!SentrySDK.isEnabled) return;
     SentryBreadcrumb* crumb = [[SentryBreadcrumb alloc] init];
     crumb.level = kSentryLevelInfo;
     crumb.category = category;

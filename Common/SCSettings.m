@@ -487,6 +487,9 @@ NSString* const SETTINGS_FILE_DIR = SC_SETTINGS_DIR;
 
 - (void)updateSentryContext {
     // make sure Sentry has the latest context in the event of a crash
+#ifndef TESTING
+    if (!SentrySDK.isEnabled) return;
+#endif
     
     NSMutableDictionary* dictCopy = [self.settingsDict mutableCopy];
     
