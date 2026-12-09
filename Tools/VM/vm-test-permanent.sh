@@ -64,6 +64,17 @@ check_permanent() {
 PLAIN_REMOVED=0
 check_permanent "after enabling"
 
+info "iCloud Private Relay option"
+blocked "mask.icloud.com" && fail "Private Relay blocked while the option is off" || pass "Private Relay untouched while the option is off"
+perm --stoprelay >/dev/null
+sleep 2
+blocked "mask.icloud.com"    && pass "option on: Private Relay names don't resolve" || fail "option on: Private Relay still resolves"
+blocked "mask-h2.icloud.com" && pass "option on: second relay name doesn't resolve" || fail "option on: mask-h2 still resolves"
+blocked "www.icloud.com"     && fail "option on: rest of icloud.com blocked"         || pass "option on: rest of icloud.com still resolves"
+perm --allowrelay >/dev/null
+sleep 2
+blocked "mask.icloud.com" && fail "option off: Private Relay still blocked" || pass "option off: Private Relay resolves again"
+
 info "adding and removing a domain by hand"
 perm --block example.org >/dev/null
 sleep 2
@@ -91,8 +102,9 @@ if (( DO_REBOOT )); then
   vm 'sudo shutdown -r now' >/dev/null 2>&1 || true
   sleep 20
   VM_IP="$(tart ip "$VM_NAME" --wait 300)"
-  for _ in {1..60}; do vm true 2>/dev/null && break; sleep 5; done
-  sleep 25
+  # the VM boots from a USB disk: wait until SSH answers reliably and the helper is up
+  for _ in {1..90}; do vm "pgrep -x selfcontrold >/dev/null" 2>/dev/null && break; sleep 5; done
+  sleep 20
   check_permanent "after reboot"
 fi
 
@@ -105,7 +117,7 @@ vm 'SERIAL=$(ioreg -c IOPlatformExpertDevice -d 2 | awk -F\" "/IOPlatformSerialN
 sleep 3
 vm "test ! -e /usr/local/etc/$PREFIX.permanent-enabled && test ! -e /usr/local/etc/$PREFIX.permanent.plist" && pass "permanent block ended" || fail "permanent block still on"
 blocked "a.example.net" && fail "list domain still blocked after Killer" || pass "list domain unblocked after Killer"
-vm "dig +time=3 +tries=1 +short A example.org @1.1.1.1 | grep -qE '^[0-9.]+\$'" && pass "direct DNS works again" || fail "direct DNS still blocked"
+vm "for i in 1 2 3; do dig +time=3 +tries=1 +short A example.org @1.1.1.1 | grep -qE '^[0-9.]+\$' && exit 0; sleep 3; done; exit 1" && pass "direct DNS works again" || fail "direct DNS still blocked"
 vm "grep -qiE 'example\.net|example\.org' /Library/Logs/$PREFIX.killer.log" && fail "Killer log contains domains" || pass "Killer log has no domains"
 
 print
