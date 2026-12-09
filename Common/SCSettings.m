@@ -181,6 +181,11 @@ NSString* const SETTINGS_FILE_DIR = @"/usr/local/etc/";
         return;
     }
 
+#if TESTING
+    // never read the real secured settings file during unit tests
+    return;
+#endif
+
     @synchronized (self) {
         NSDictionary* settingsFromDisk = [NSDictionary dictionaryWithContentsOfFile: SCSettings.securedSettingsFilePath];
         
@@ -529,37 +534,12 @@ NSString* const SETTINGS_FILE_DIR = @"/usr/local/etc/";
         return;
     }
     
-    if (note.userInfo[@"key"] == nil) {
-        // something's wrong - we don't have a key to set
-        return;
-    }
-    
-    // if this change happened before our latest update, it's kinda unclear what the end state should be
-    // so ignore it and just queue up a sync instead
-    int noteVersionNumber = [note.userInfo[@"versionNumber"] intValue];
-    NSDate* noteSettingUpdated = note.userInfo[@"date"];
-    int ourSettingsVersionNumber = [[self valueForKey: @"SettingsVersionNumber"] intValue];
-    NSDate* ourSettingsLastUpdated = [self valueForKey: @"LastSettingsUpdate"];
-
-    // check by version number, tiebreak by last updated date
-    BOOL noteMoreRecentThanSettings = NO;
-    if (noteVersionNumber == ourSettingsVersionNumber) {
-        noteMoreRecentThanSettings = ([noteSettingUpdated timeIntervalSinceDate: ourSettingsLastUpdated] > 0);
-    } else {
-        noteMoreRecentThanSettings = (noteVersionNumber > ourSettingsVersionNumber);
-    }
-
-    if (!noteMoreRecentThanSettings) {
-        NSLog(@"Ignoring setting change notification as %@ is older than %@", noteSettingUpdated, ourSettingsLastUpdated);
-    } else {
-        NSLog(@"Accepting propagated change (%@ --> %@) since version %d is newer than %d and/or %@ is newer than %@", note.userInfo[@"key"], note.userInfo[@"value"], noteVersionNumber, ourSettingsVersionNumber, noteSettingUpdated, ourSettingsLastUpdated);
-        
-        // mirror the change on our own instance - but don't propagate the change to avoid loopin
-        [self setValue: note.userInfo[@"value"] forKey: note.userInfo[@"key"] stopPropagation: YES];
-    }
-    
-    // regardless of which is more recent, we should really go get the new deal from disk
-    // in the near future (but debounce so we don't do this a million times for rapid changes)
+    // SECURITY: never apply the key/value/version carried in the notification.
+    // Anyone can post this notification, so its payload is untrusted. It's only a
+    // hint that the root daemon changed something; the root-owned settings file
+    // stays the single source of truth, and we re-read it below.
+    // go get the new deal from disk in the near future
+    // (debounced so we don't do this a million times for rapid changes)
     if (self.debouncedChangeTimer != nil) {
         dispatch_source_cancel(self.debouncedChangeTimer);
         self.debouncedChangeTimer = nil;
