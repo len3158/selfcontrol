@@ -1,4 +1,4 @@
 [submodule "ArgumentParser"]
-	path = ArgumentParser
+	path = Vendor/ArgumentParser
 	url = https://github.com/mysteriouspants/ArgumentParser
 	branch = fdf684fa2d9e89f40067217e615f7e54a8267c28
