@@ -13,11 +13,14 @@
 		3A1B01A60993B481B0C875BF /* SCError.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E44F2AF9B805FAD77E8B5374 /* SCError.xcstrings */; };
 		3E17C7C79A1A190CA37BE93E /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CB587E4F0F50FE8800C66A09 /* SystemConfiguration.framework */; };
 		40ED526D4510C26B83E31BD0 /* SCDNSServerTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2AAA0D9709D158FAEA9C82DD /* SCDNSServerTests.m */; };
+		51CEEE4B00CA38CB4A3CD9D7 /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CB587E4F0F50FE8800C66A09 /* SystemConfiguration.framework */; };
 		540ECB72BBC80125091CC3CE /* MainMenu.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 2E1727E1FC91180C0F92A521 /* MainMenu.xcstrings */; };
 		59823E0B4E79BAA12E561E0C /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = 91E2AD9CD6E06367D5CE3D19 /* Sentry */; };
 		5AFE8D18273215D7FC3BAFCD /* PreferencesGeneralViewController.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B07750159CE720BA412B206D /* PreferencesGeneralViewController.xcstrings */; };
 		6157FFEB805069005EC389FB /* SCError.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E44F2AF9B805FAD77E8B5374 /* SCError.xcstrings */; };
+		66FCBD4F4741C54FC5C6865E /* SCSystemDNS.m in Sources */ = {isa = PBXBuildFile; fileRef = 62907E8759FF2F2F3D9F9219 /* SCSystemDNS.m */; };
 		6716573D665437C757416056 /* DomainList.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 9ECDF62C4C2FF923A87AA616 /* DomainList.xcstrings */; };
+		7982C2BC217DAAD73861CCD1 /* SCDNSFirewall.m in Sources */ = {isa = PBXBuildFile; fileRef = 0B935A7E991FEF98824A9059 /* SCDNSFirewall.m */; };
 		802821D4AB4220D47349ED9F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A8DD4ECC4E2710F60087D84C /* Assets.xcassets */; };
 		802945E37B5A334695F96026 /* MoveApplication.strings in Resources */ = {isa = PBXBuildFile; fileRef = 7F1F21092C09D482A8DEA02B /* MoveApplication.strings */; };
 		804FD8DBA33856D887BCD1E4 /* SCBlocklistParser.m in Sources */ = {isa = PBXBuildFile; fileRef = D70EC48772F2315B9D3976DE /* SCBlocklistParser.m */; };
@@ -526,6 +529,7 @@
 				CB9C812A19CFBB8000CDCAE1 /* Foundation.framework in Frameworks */,
 				CB9C812819CFBB7B00CDCAE1 /* Security.framework in Frameworks */,
 				59823E0B4E79BAA12E561E0C /* Sentry in Frameworks */,
+				51CEEE4B00CA38CB4A3CD9D7 /* SystemConfiguration.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1322,6 +1326,8 @@
 				CBB1731B20F05C09007FCAE9 /* SCMiscUtilities.m in Sources */,
 				CB81A9F625B7C5F7006956F7 /* SCBlockFileReaderWriter.m in Sources */,
 				CB5888E425F60DC500B5C64D /* HostFileBlockerSet.m in Sources */,
+				66FCBD4F4741C54FC5C6865E /* SCSystemDNS.m in Sources */,
+				7982C2BC217DAAD73861CCD1 /* SCDNSFirewall.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

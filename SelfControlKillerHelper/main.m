@@ -6,6 +6,8 @@
 //
 //
 
+#import "SCSystemDNS.h"
+#import "SCDNSFirewall.h"
 #import <Foundation/Foundation.h>
 #import <Cocoa/Cocoa.h>
 #import <unistd.h>
@@ -18,14 +20,13 @@
 #import <sysexits.h>
 #import "SCSentry.h"
 
-#define LOG_FILE @"~/Documents/SelfControl-Killer.log"
 
 int main(int argc, char* argv[]) {
 	@autoreleasepool {
         [SCSentry startSentry: @"com.selfcontrolapp.SCKillerHelper"];
         
         // make sure to expand the tilde before we setuid to 0, otherwise this won't work
-        NSString* logFilePath = [LOG_FILE stringByExpandingTildeInPath];
+        NSString* logFilePath = SC_KILLER_LOG_PATH;
         NSMutableString* log = [NSMutableString stringWithString: @"===SelfControl-Killer Log File===\n\n"];
 
 		if(geteuid()) {
@@ -114,13 +115,26 @@ int main(int argc, char* argv[]) {
 		[task waitUntilExit];
 		status = [task terminationStatus];
 		if(defaultsList) {
-			[log appendFormat: @"Current user (%u) defaults:\n\n%@\n", getuid(), defaultsList];
+			// Privacy: the defaults contain the user's blocklist. Never write it to the log
+			// (it's saved in ~/Documents and opened on screen); only say how big it is.
+			// `defaults read` prints an old-style property list, which NSPropertyListSerialization reads
+			NSDictionary* userDefaults = [NSPropertyListSerialization propertyListWithData: [defaultsList dataUsingEncoding: NSUTF8StringEncoding]
+			                                                                       options: 0 format: NULL error: NULL];
+			NSArray* userBlocklist = [userDefaults isKindOfClass: NSDictionary.class] ? userDefaults[@"Blocklist"] : nil;
+			[log appendFormat: @"Current user (%u) defaults: %lu keys, blocklist with %lu entries (contents not logged)\n\n",
+			 controllingUID, (unsigned long)([userDefaults isKindOfClass: NSDictionary.class] ? userDefaults.count : 0),
+			 (unsigned long)([userBlocklist isKindOfClass: NSArray.class] ? userBlocklist.count : 0)];
 		}
 		seteuid(0);
 
         // and print new secured settings, if they exist
         SCSettings* settings = [SCSettings sharedSettings];
-        [log appendFormat: @"Current secured settings:\n\n:%@\n", settings.dictionaryRepresentation];
+        NSMutableDictionary* settingsForLog = [settings.dictionaryRepresentation mutableCopy];
+        for (NSString* key in @[@"ActiveBlocklist", @"Blocklist"]) {
+            id list = settingsForLog[key];
+            if (list != nil) settingsForLog[key] = [NSString stringWithFormat: @"<%lu entries, not logged>", (unsigned long)[list count]];
+        }
+        [log appendFormat: @"Current secured settings:\n\n:%@\n", settingsForLog];
         
 
 		NSFileManager* fileManager = [NSFileManager defaultManager];
@@ -135,11 +149,16 @@ int main(int argc, char* argv[]) {
 
 		// print our pf anchor
 		if([fileManager fileExistsAtPath: SC_PF_ANCHOR_PATH]) {
-			[log appendString: [NSString stringWithFormat: @"Found anchor file with contents:\n\n%@\n\n", [NSString stringWithContentsOfFile: SC_PF_ANCHOR_PATH encoding: NSUTF8StringEncoding error: nil]]];
+			NSString* anchor = [NSString stringWithContentsOfFile: SC_PF_ANCHOR_PATH encoding: NSUTF8StringEncoding error: nil];
+			NSUInteger rules = [[anchor componentsSeparatedByString: @"\n"] filteredArrayUsingPredicate: [NSPredicate predicateWithFormat: @"SELF BEGINSWITH 'block' OR SELF BEGINSWITH 'pass'"]].count;
+			[log appendFormat: @"Found anchor file with %lu rules (contents not logged)\n\n", (unsigned long)rules];
 		}
 
 		// print /etc/hosts contents
-		[log appendFormat: @"Current /etc/hosts contents:\n\n%@\n\n", [NSString stringWithContentsOfFile: @"/etc/hosts" encoding: NSUTF8StringEncoding error: nil]];
+		NSString* hosts = [NSString stringWithContentsOfFile: @"/etc/hosts" encoding: NSUTF8StringEncoding error: nil];
+		BOOL hasBlock = [hosts rangeOfString: SC_HOSTS_BLOCK_HEADER].location != NSNotFound;
+		[log appendFormat: @"/etc/hosts: %lu lines, %@ (contents not logged)\n\n",
+		 (unsigned long)[hosts componentsSeparatedByString: @"\n"].count, hasBlock ? @"contains this app's block section" : @"no block section from this app"];
 
 		/* SECOND TASK: clear the block */
 
@@ -180,6 +199,13 @@ int main(int argc, char* argv[]) {
 				[log appendString: @"\nFailed to remove anchor file.\n"];
 		}
 
+		// undo the local DNS filter: restore the network services' DNS servers and remove
+		// its anti-bypass pf rules (the daemon that ran it was stopped above)
+		BOOL dnsWasRedirected = [SCSystemDNS hasBackup];
+		[SCSystemDNS restore];
+		[SCDNSFirewall remove];
+		[log appendFormat: @"\nDNS filter: %@; anti-bypass pf rules removed.\n", dnsWasRedirected ? @"system DNS restored" : @"system DNS was not redirected"];
+
 		/* FINAL TASK: print any crashlogs we've got */
 
 		if([fileManager fileExistsAtPath: @"/Library/Logs/CrashReporter"]) {
@@ -210,10 +236,15 @@ int main(int argc, char* argv[]) {
 
        [log appendString: @"\n===SelfControl-Killer complete!==="];
 
-       [log writeToFile: logFilePath
-             atomically: YES
-               encoding: NSUTF8StringEncoding
-                  error: nil];
+       // ~/Documents is off limits to a root helper (privacy protections) and may sync to
+       // iCloud, so the log goes to /Library/Logs, readable by admins only
+       NSError* logErr = nil;
+       if ([log writeToFile: logFilePath atomically: YES encoding: NSUTF8StringEncoding error: &logErr]) {
+           [[NSFileManager defaultManager] setAttributes: @{NSFilePosixPermissions: @0640, NSFileOwnerAccountID: @0, NSFileGroupOwnerAccountName: @"admin"}
+                                            ofItemAtPath: logFilePath error: nil];
+       } else {
+           NSLog(@"WARNING: Could not write the Killer log: %@", logErr);
+       }
 
             
         // let the main app know to refresh

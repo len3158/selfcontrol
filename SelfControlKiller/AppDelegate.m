@@ -111,7 +111,7 @@
     } else {
         NSAlert* alert = [[NSAlert alloc] init];
         [alert setMessageText: @"Success!"];
-        [alert setInformativeText:@"The block was cleared successfully.  You can find the log file, named SelfControl-Killer.log, in your Documents folder. If you're still having issues, please check out the SelfControl FAQ on GitHub."];
+        [alert setInformativeText:[NSString stringWithFormat: @"The block was cleared successfully. A diagnostic log (which doesn't include your blocklist) was saved to %@ and can be opened with the View Log button.", SC_KILLER_LOG_PATH]];
         [alert addButtonWithTitle: @"OK"];
         [alert runModal];
     }
@@ -120,7 +120,7 @@
 }
 
 - (void)updateUserInterface {
-	if([[NSFileManager defaultManager] fileExistsAtPath: [@"~/Documents/SelfControl-Killer.log" stringByExpandingTildeInPath]]) {
+	if([[NSFileManager defaultManager] fileExistsAtPath: SC_KILLER_LOG_PATH]) {
 		[self.viewButton setEnabled: YES];
 	}
 }
@@ -152,8 +152,8 @@
 }
 
 - (IBAction)viewButtonClicked:(id)sender {
-	if([[NSFileManager defaultManager] fileExistsAtPath: [@"~/Documents/SelfControl-Killer.log" stringByExpandingTildeInPath]])
-		[[NSWorkspace sharedWorkspace] openFile: [@"~/Documents/SelfControl-Killer.log" stringByExpandingTildeInPath]];
+	if([[NSFileManager defaultManager] fileExistsAtPath: SC_KILLER_LOG_PATH])
+		[[NSWorkspace sharedWorkspace] openFile: SC_KILLER_LOG_PATH];
 }
 
 @end

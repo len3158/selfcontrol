@@ -399,7 +399,7 @@
     // detailed logs disabled for now because the best current method might collect user PII we don't want
     [SCSentry captureMessage: @"User manually cleared SelfControl block from the timer window"];
     //    [SCSentry captureMessage: @"User manually cleared SelfControl block from the timer window" withScopeBlock:^(SentryScope * _Nonnull scope) {
-    //        SentryAttachment* fileAttachment = [[SentryAttachment alloc] initWithPath: [@"~/Documents/SelfControl-Killer.log" stringByExpandingTildeInPath]];
+    //        SentryAttachment* fileAttachment = [[SentryAttachment alloc] initWithPath: SC_KILLER_LOG_PATH];
     //        [scope addAttachment: fileAttachment];
     //    }];
     
@@ -411,7 +411,7 @@
     } else {
         NSAlert* alert = [[NSAlert alloc] init];
         [alert setMessageText: @"Success!"];
-        [alert setInformativeText:@"The block was cleared successfully.  You can find the log file, named SelfControl-Killer.log, in your Documents folder. If you're still having issues, please check out the SelfControl FAQ on GitHub."];
+        [alert setInformativeText: [NSString stringWithFormat: @"The block was cleared successfully. A diagnostic log (which doesn't include your blocklist) was saved to %@.", SC_KILLER_LOG_PATH]];
         [alert addButtonWithTitle: @"OK"];
         [alert runModal];
     }

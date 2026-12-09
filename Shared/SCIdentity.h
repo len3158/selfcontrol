@@ -65,6 +65,10 @@
 // restored (also after a crash, at the next daemon start).
 #define SC_DNS_BACKUP_PATH          @"/usr/local/etc/" SC_BUNDLE_PREFIX_STR ".dns-backup.plist"
 
+// SelfControl Killer's diagnostic log: root-owned, readable by admins (0640 root:admin),
+// never synced or opened automatically, and never contains blocked domains.
+#define SC_KILLER_LOG_PATH          @"/Library/Logs/" SC_BUNDLE_PREFIX_STR ".killer.log"
+
 // ---- Secured settings (root-owned, written only by the daemon) ----
 #define SC_SETTINGS_DIR             @"/usr/local/etc/"
 // salt for the hashed settings file name (hash also includes the serial number)
