@@ -48,13 +48,18 @@ static const uint16_t kDNSPort = 53;
 }
 
 - (BOOL)startWithBlocklist:(NSArray<NSString*>*)entries {
-    NSArray* domains = [SCDNSFilter domainsFromBlocklistEntries: entries];
+    return [self startWithBlockedDomains: [SCDNSFilter domainsFromBlocklistEntries: entries] allowedDomains: @[]];
+}
+
+- (BOOL)startWithBlockedDomains:(NSArray<NSString*>*)domains allowedDomains:(NSArray<NSString*>*)allowed {
     if (self.server == nil) self.server = [SCDNSServer new];
     self.server.blockedDomains = [[SCDomainSet alloc] initWithDomains: domains];
+    self.server.allowedDomains = [[SCDomainSet alloc] initWithDomains: allowed];
     self.server.upstreamServers = [SCSystemDNS upstreamServers];
     // counts only: never log the domains themselves
-    NSLog(@"INFO: DNS filter list: %lu domains (all subdomains included), %lu upstream resolvers",
-          (unsigned long)domains.count, (unsigned long)self.server.upstreamServers.count);
+    NSLog(@"INFO: DNS filter list: %lu domains blocked, %lu allowed (all subdomains included), %lu upstream resolvers",
+          (unsigned long)self.server.blockedDomains.count, (unsigned long)self.server.allowedDomains.count,
+          (unsigned long)self.server.upstreamServers.count);
 
     if (domains.count == 0) {
         [self stop];

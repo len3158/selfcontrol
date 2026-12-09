@@ -21,6 +21,10 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)connectAndExecuteCommandBlock:(void(^)(NSError *))commandBlock;
 
 - (void)getVersion:(void(^)(NSString* version, NSError* error))reply;
+
+// Permanent block and blocklist subscriptions (change keys: see SCPermanentBlock.h)
+- (void)updatePermanentBlock:(NSDictionary*)changes reply:(void(^)(NSError* _Nullable error))reply;
+- (void)permanentBlockStatus:(void(^)(NSDictionary* _Nullable status, NSError* _Nullable error))reply;
 - (void)startBlockWithControllingUID:(uid_t)controllingUID blocklist:(NSArray<NSString*>*)blocklist isAllowlist:(BOOL)isAllowlist endDate:(NSDate*)endDate blockSettings:(NSDictionary*)blockSettings reply:(void(^)(NSError* error))reply;
 - (void)updateBlocklist:(NSArray<NSString*>*)newBlocklist reply:(void(^)(NSError* error))reply;
 - (void)updateBlockEndDate:(NSDate*)newEndDate reply:(void(^)(NSError* error))reply;

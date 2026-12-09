@@ -20,6 +20,12 @@ NS_ASSUME_NONNULL_BEGIN
 // XPC method to extend block
 - (void)updateBlockEndDate:(NSDate*)newEndDate authorization:(NSData *)authData reply:(void(^)(NSError* error))reply;
 
+// XPC method to change the permanent block / blocklist subscriptions (keys in SCPermanentBlock.h)
+- (void)updatePermanentBlock:(NSDictionary*)changes authorization:(NSData *)authData reply:(void(^)(NSError* error))reply;
+
+// XPC method to read the permanent block's status (counts, list URLs and dates; never domains)
+- (void)permanentBlockStatusWithReply:(void(^)(NSDictionary* status))reply;
+
 // XPC method to get version of the installed daemon
 - (void)getVersionWithReply:(void(^)(NSString * version))reply;
 

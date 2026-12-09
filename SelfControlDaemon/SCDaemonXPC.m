@@ -65,6 +65,29 @@
     [SCDaemonBlockMethods updateBlockEndDate: newEndDate authorization: authData reply: reply];
 }
 
+- (void)updatePermanentBlock:(NSDictionary*)changes authorization:(NSData *)authData reply:(void(^)(NSError* error))reply {
+    NSLog(@"XPC method called: updatePermanentBlock");
+    NSError* error = [SCXPCAuthorization checkAuthorization: authData command: _cmd];
+    if (error != nil) {
+        if (![SCMiscUtilities errorIsAuthCanceled: error]) {
+            NSLog(@"ERROR: XPC authorization failed due to error %@", error);
+            [SCSentry captureError: error];
+        }
+        reply(error);
+        return;
+    }
+    if (![changes isKindOfClass: NSDictionary.class]) {
+        reply([SCErr errorWithCode: 310 subDescription: @"invalid request"]);
+        return;
+    }
+    [SCDaemonBlockMethods updatePermanentBlock: changes authorization: authData reply: reply];
+}
+
+// Read-only, no domains in the result: no authorization needed.
+- (void)permanentBlockStatusWithReply:(void(^)(NSDictionary* status))reply {
+    [SCDaemonBlockMethods permanentBlockStatusWithReply: reply];
+}
+
 // Part of the HelperToolProtocol.  Returns the version number of the tool.  Note that never
 // requires authorization.
 - (void)getVersionWithReply:(void(^)(NSString * version))reply {

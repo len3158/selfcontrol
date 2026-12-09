@@ -24,12 +24,29 @@
 #import "SCHelperToolUtilities.h"
 #import "SCSettings.h"
 #import "SCXPCClient.h"
+#import "SCPermanentBlockKeys.h"
 #import "SCBlockFileReaderWriter.h"
 #import <sysexits.h>
 #import "XPMArguments.h"
 
 // The main method which deals which most of the logic flow and execution of
 // the CLI tool.
+// Dates aren't valid JSON: turn them into ISO 8601 strings, recursively.
+static id SCJSONSafe(id obj) {
+    if ([obj isKindOfClass: NSDate.class]) return [[NSISO8601DateFormatter new] stringFromDate: obj];
+    if ([obj isKindOfClass: NSDictionary.class]) {
+        NSMutableDictionary* d = [NSMutableDictionary dictionary];
+        [(NSDictionary*)obj enumerateKeysAndObjectsUsingBlock:^(id k, id v, BOOL* stop) { d[k] = SCJSONSafe(v); }];
+        return d;
+    }
+    if ([obj isKindOfClass: NSArray.class]) {
+        NSMutableArray* a = [NSMutableArray array];
+        for (id v in obj) [a addObject: SCJSONSafe(v)];
+        return a;
+    }
+    return obj;
+}
+
 int main(int argc, char* argv[]) {
     [SCSentry startSentry: SC_CLI_BUNDLE_ID];
 
@@ -44,8 +61,18 @@ int main(int argc, char* argv[]) {
           * printSettingsSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[print-settings --printsettings -p]"],
           * isRunningSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[is-running --isrunning -r]"],
           * versionSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[version --version -v]"],
-          * installHelperSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[install-helper --install-helper]"];
-        NSArray * signatures = @[controllingUIDSig, startSig, blocklistSig, blockEndDateSig, blockSettingsSig, removeSig, printSettingsSig, isRunningSig, versionSig, installHelperSig];
+          * installHelperSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[install-helper --install-helper]"],
+          * permanentSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[permanent --permanent]"],
+          * permEnableSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--enable]"],
+          * permUpdateSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--update]"],
+          * permAddListSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--subscribe]="],
+          * permRemoveListSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--unsubscribe]="],
+          * permAddSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--block]="],
+          * permRemoveSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--unblock]="],
+          * permProtectSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--protect]="],
+          * permUnprotectSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--unprotect]="];
+        NSArray * signatures = @[controllingUIDSig, startSig, blocklistSig, blockEndDateSig, blockSettingsSig, removeSig, printSettingsSig, isRunningSig, versionSig, installHelperSig,
+                                 permanentSig, permEnableSig, permUpdateSig, permAddListSig, permRemoveListSig, permAddSig, permRemoveSig, permProtectSig, permUnprotectSig];
         XPMArgumentPackage * arguments = [[NSProcessInfo processInfo] xpmargs_parseArgumentsWithSignatures:signatures];
         
         // We'll need the controlling UID to know what settings to read
@@ -253,6 +280,60 @@ int main(int argc, char* argv[]) {
                 [[NSRunLoop currentRunLoop] runMode: NSDefaultRunLoopMode beforeDate: [NSDate dateWithTimeIntervalSinceNow: 0.1]];
             }
             exit(status);
+        } else if ([arguments booleanValueForSignature: permanentSig]) {
+            // Permanent block / blocklist subscriptions. Values may be comma-separated.
+            // No changes = print the status (counts, list URLs, dates; never domains).
+            [SCSentry addBreadcrumb: @"CLI method --permanent called" category: @"cli"];
+            NSArray* (^values)(XPMArgumentSignature*) = ^NSArray*(XPMArgumentSignature* sig) {
+                NSString* v = [arguments firstObjectForSignature: sig];
+                if (v.length == 0) return nil;
+                NSMutableArray* out = [NSMutableArray array];
+                for (NSString* part in [v componentsSeparatedByString: @","]) {
+                    NSString* t = [part stringByTrimmingCharactersInSet: NSCharacterSet.whitespaceCharacterSet];
+                    if (t.length) [out addObject: t];
+                }
+                return out;
+            };
+            NSMutableDictionary* changes = [NSMutableDictionary dictionary];
+            if ([arguments booleanValueForSignature: permEnableSig]) changes[SC_PERMANENT_CHANGE_ENABLE] = @YES;
+            if ([arguments booleanValueForSignature: permUpdateSig]) changes[SC_PERMANENT_CHANGE_UPDATE_NOW] = @YES;
+            NSDictionary* listArgs = @{SC_PERMANENT_CHANGE_ADD_SOURCES: permAddListSig, SC_PERMANENT_CHANGE_REMOVE_SOURCES: permRemoveListSig,
+                                       SC_PERMANENT_CHANGE_ADD_DOMAINS: permAddSig, SC_PERMANENT_CHANGE_REMOVE_DOMAINS: permRemoveSig,
+                                       SC_PERMANENT_CHANGE_ADD_PROTECTED: permProtectSig, SC_PERMANENT_CHANGE_REMOVE_PROTECTED: permUnprotectSig};
+            for (NSString* key in listArgs) {
+                NSArray* v = values(listArgs[key]);
+                if (v) changes[key] = v;
+            }
+
+            SCXPCClient* xpc = [SCXPCClient new];
+            __block int status = -1;
+            void (^printStatus)(void) = ^{
+                [xpc permanentBlockStatus:^(NSDictionary* st, NSError* err) {
+                    if (err != nil || st == nil) { NSLog(@"ERROR: Couldn't read the permanent block status: %@", err); status = 1; return; }
+                    NSData* json = [NSJSONSerialization dataWithJSONObject: SCJSONSafe(st) options: NSJSONWritingPrettyPrinted | NSJSONWritingSortedKeys error: nil];
+                    printf("%s\n", [[NSString alloc] initWithData: json encoding: NSUTF8StringEncoding].UTF8String);
+                    status = EX_OK;
+                }];
+            };
+            if (changes.count == 0) {
+                printStatus();
+            } else {
+                [xpc installDaemon:^(NSError* installErr) {
+                    if (installErr != nil) { NSLog(@"ERROR: Failed to install daemon with error %@", installErr); status = EX_SOFTWARE; return; }
+                    [xpc refreshConnectionAndRun:^{
+                        [xpc updatePermanentBlock: changes reply:^(NSError* err) {
+                            if (err != nil) { NSLog(@"ERROR: %@", err.localizedDescription); status = EX_SOFTWARE; return; }
+                            NSLog(@"INFO: Permanent block updated.");
+                            printStatus();
+                        }];
+                    }];
+                }];
+            }
+            NSDate* deadline = [NSDate dateWithTimeIntervalSinceNow: 600];   // list downloads can take a while
+            while (status < 0 && [deadline timeIntervalSinceNow] > 0) {
+                [[NSRunLoop currentRunLoop] runMode: NSDefaultRunLoopMode beforeDate: [NSDate dateWithTimeIntervalSinceNow: 0.1]];
+            }
+            exit(status < 0 ? EX_SOFTWARE : status);
         } else if ([arguments booleanValueForSignature: versionSig]) {
             [SCSentry addBreadcrumb: @"CLI method --version called" category: @"cli"];
             NSLog(SELFCONTROL_VERSION_STRING);
@@ -263,6 +344,9 @@ int main(int argc, char* argv[]) {
             printf("Valid commands:\n");
             printf("\n    start --> starts a SelfControl block\n");
             printf("    install-helper --> (re)registers the helper daemon without starting a block (run with sudo)\n");
+            printf("    permanent --> status of the permanent block; with sudo and any of:\n");
+            printf("        --enable  --update  --subscribe <https:// or file:// list URL>  --unsubscribe <URL>\n");
+            printf("        --block <domain>  --unblock <domain>  --protect <domain>  --unprotect <domain>   (comma-separated lists OK)\n");
             printf("        --blocklist <path to saved blocklist file>\n");
             printf("        --enddate <specified end date for block in ISO8601 format>\n");
             printf("        --settings <other block settings in JSON format>\n");

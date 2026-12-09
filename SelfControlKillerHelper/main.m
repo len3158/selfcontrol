@@ -206,6 +206,13 @@ int main(int argc, char* argv[]) {
 		[SCDNSFirewall remove];
 		[log appendFormat: @"\nDNS filter: %@; anti-bypass pf rules removed.\n", dnsWasRedirected ? @"system DNS restored" : @"system DNS was not redirected"];
 
+		// end the permanent block too: it's the emergency exit for people who are stuck
+		BOOL hadPermanent = [fileManager fileExistsAtPath: SC_PERMANENT_STATE_PATH];
+		[fileManager removeItemAtPath: SC_PERMANENT_STATE_PATH error: nil];
+		[fileManager removeItemAtPath: SC_PERMANENT_MARKER_PATH error: nil];
+		[fileManager removeItemAtPath: SC_PERMANENT_LISTS_DIR error: nil];
+		[log appendFormat: @"Permanent block: %@.\n", hadPermanent ? @"turned off, its lists and settings deleted" : @"none"];
+
 		/* FINAL TASK: print any crashlogs we've got */
 
 		if([fileManager fileExistsAtPath: @"/Library/Logs/CrashReporter"]) {

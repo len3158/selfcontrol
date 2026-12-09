@@ -10,6 +10,7 @@
 #import "SCDaemonXPC.h"
 #import "SCDaemonBlockMethods.h"
 #import "SCDNSFilter.h"
+#import "SCPermanentBlock.h"
 #import "SCFileWatcher.h"
 
 static NSString* serviceName = SC_DAEMON_MACH_SERVICE;
@@ -54,11 +55,12 @@ float const INACTIVITY_LIMIT_SECS = 60 * 2; // 2 minutes
     // we do NOT run checkup if there's no block, because it can result
     // in the daemon actually unloading itself before the app has a chance
     // to start the block
-    if ([SCBlockUtilities anyBlockIsRunning] || [SCBlockUtilities blockRulesFoundOnSystem]) {
+    BOOL permanentEnabled = [SCPermanentBlock sharedBlock].enabled;
+    if ([SCBlockUtilities anyBlockIsRunning] || [SCBlockUtilities blockRulesFoundOnSystem] || permanentEnabled) {
         [self startCheckupTimer];
     }
 
-    if ([SCBlockUtilities anyBlockIsRunning]) {
+    if ([SCBlockUtilities anyBlockIsRunning] || permanentEnabled) {
         // e.g. after a reboot: bring the DNS filter back right away instead of waiting for
         // the first periodic integrity check
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -118,7 +120,7 @@ float const INACTIVITY_LIMIT_SECS = 60 * 2; // 2 minutes
         if ([[NSDate date] timeIntervalSinceDate: self.lastActivityDate] > INACTIVITY_LIMIT_SECS) {
             // if we're inactive but also there's a block running, that's a bad thing
             // start the checkups going again - unclear why they would've stopped
-            if ([SCBlockUtilities anyBlockIsRunning] || [SCBlockUtilities blockRulesFoundOnSystem]) {
+            if ([SCBlockUtilities anyBlockIsRunning] || [SCBlockUtilities blockRulesFoundOnSystem] || [SCPermanentBlock sharedBlock].enabled) {
                 [self startCheckupTimer];
                 [SCDaemonBlockMethods checkupBlock];
                 return;

@@ -200,12 +200,12 @@
       }
     },
     "310" : {
-      "extractionState" : "migrated",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "There was an error switching alert sounds because the system couldn't find that sound."
+            "value" : "The permanent block couldn't be changed: %@"
           }
         }
       }

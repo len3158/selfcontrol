@@ -65,6 +65,14 @@
 // restored (also after a crash, at the next daemon start).
 #define SC_DNS_BACKUP_PATH          @"/usr/local/etc/" SC_BUNDLE_PREFIX_STR ".dns-backup.plist"
 
+// ---- Permanent block and list subscriptions (PermanentBlockDesign.md §4-7) ----
+// Root-only state (sources, manual/removed/protected domains) and cached lists.
+#define SC_PERMANENT_STATE_PATH     @"/usr/local/etc/" SC_BUNDLE_PREFIX_STR ".permanent.plist"
+#define SC_PERMANENT_LISTS_DIR      @"/usr/local/etc/" SC_BUNDLE_PREFIX_STR ".lists"
+// World-readable empty marker that only says "a permanent block is on" (no domains), so
+// clients can check it without asking the daemon.
+#define SC_PERMANENT_MARKER_PATH    @"/usr/local/etc/" SC_BUNDLE_PREFIX_STR ".permanent-enabled"
+
 // SelfControl Killer's diagnostic log: root-owned, readable by admins (0640 root:admin),
 // never synced or opened automatically, and never contains blocked domains.
 #define SC_KILLER_LOG_PATH          @"/Library/Logs/" SC_BUNDLE_PREFIX_STR ".killer.log"

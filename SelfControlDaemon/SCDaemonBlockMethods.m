@@ -13,6 +13,7 @@
 #import "SCDaemon.h"
 #import "HostFileBlockerSet.h"
 #import "SCDNSFilter.h"
+#import "SCPermanentBlock.h"
 
 NSTimeInterval METHOD_LOCK_TIMEOUT = 5.0;
 NSTimeInterval CHECKUP_LOCK_TIMEOUT = 0.5; // use a shorter lock timeout for checkups, because we'd prefer not to have tons pile up
@@ -23,11 +24,69 @@ NSTimeInterval CHECKUP_LOCK_TIMEOUT = 0.5; // use a shorter lock timeout for che
 // blocks are enforced by pf only. Call with the daemon lock held.
 + (void)applyDNSFilterFromSettings {
     SCSettings* settings = [SCSettings sharedSettings];
-    if (![SCBlockUtilities anyBlockIsRunning] || [settings boolForKey: @"ActiveBlockAsWhitelist"]) {
+    SCPermanentBlock* permanent = [SCPermanentBlock sharedBlock];
+    NSMutableArray* blocked = [NSMutableArray array];
+    if ([SCBlockUtilities anyBlockIsRunning] && ![SCBlockUtilities currentBlockIsExpired] && ![settings boolForKey: @"ActiveBlockAsWhitelist"]) {
+        [blocked addObjectsFromArray: [SCDNSFilter domainsFromBlocklistEntries: [settings valueForKey: @"ActiveBlocklist"] ?: @[]]];
+    }
+    [blocked addObjectsFromArray: permanent.blockedDomains];
+    if (blocked.count == 0) {
         [[SCDNSFilter sharedFilter] stop];
         return;
     }
-    [[SCDNSFilter sharedFilter] startWithBlocklist: [settings valueForKey: @"ActiveBlocklist"] ?: @[]];
+    // protected / removed domains only apply to the permanent block's own entries: a timed
+    // block blocks exactly what the user listed
+    NSArray* allowed = permanent.enabled ? permanent.allowedDomains : @[];
+    [[SCDNSFilter sharedFilter] startWithBlockedDomains: blocked allowedDomains: allowed];
+}
+
+// Fetches blocklist sources that are due (at most every 10 minutes), then re-applies the
+// filter if a list changed. Called from the checkup; runs the downloads in the background.
++ (void)updatePermanentListsIfDue {
+    static NSDate* lastCheck;
+    if (![SCPermanentBlock sharedBlock].enabled) return;
+    if (lastCheck != nil && [[NSDate date] timeIntervalSinceDate: lastCheck] < 600) return;
+    lastCheck = [NSDate date];
+    [[SCPermanentBlock sharedBlock] updateSourcesForce: NO completion:^(BOOL changed) {
+        if (!changed) return;
+        if (![SCDaemonBlockMethods lockOrTimeout: nil timeout: CHECKUP_LOCK_TIMEOUT]) return;
+        [SCDaemonBlockMethods applyDNSFilterFromSettings];
+        [self.daemonMethodLock unlock];
+    }];
+}
+
+#pragma mark - Permanent block (XPC)
+
++ (void)updatePermanentBlock:(NSDictionary*)changes authorization:(NSData*)authData reply:(void(^)(NSError* error))reply {
+    if (![SCDaemonBlockMethods lockOrTimeout: reply]) return;
+    NSError* error;
+    if (![[SCPermanentBlock sharedBlock] applyChanges: changes error: &error]) {
+        [self.daemonMethodLock unlock];
+        reply([SCErr errorWithCode: 310 subDescription: error.localizedDescription]);
+        return;
+    }
+    BOOL fetch = [changes[SCPermanentChangeUpdateNow] boolValue] || [changes[SCPermanentChangeAddSources] count] > 0;
+    [SCDaemonBlockMethods applyDNSFilterFromSettings];
+    if ([SCPermanentBlock sharedBlock].enabled) [[SCDaemon sharedDaemon] startCheckupTimer];
+    [[SCDaemon sharedDaemon] resetInactivityTimer];
+    [self.daemonMethodLock unlock];
+
+    if (!fetch) { reply(nil); return; }
+    // fetch new / all sources right away and reply once they're applied
+    [[SCPermanentBlock sharedBlock] updateSourcesForce: YES completion:^(BOOL changed) {
+        if (changed && [SCDaemonBlockMethods lockOrTimeout: nil timeout: CHECKUP_LOCK_TIMEOUT]) {
+            [SCDaemonBlockMethods applyDNSFilterFromSettings];
+            [self.daemonMethodLock unlock];
+        }
+        reply(nil);
+    }];
+}
+
++ (void)permanentBlockStatusWithReply:(void(^)(NSDictionary* status))reply {
+    if (![SCDaemonBlockMethods lockOrTimeout: nil timeout: 5]) { reply(@{}); return; }
+    NSDictionary* status = [[SCPermanentBlock sharedBlock] status];
+    [self.daemonMethodLock unlock];
+    reply(status);
 }
 
 + (NSLock*)daemonMethodLock {
@@ -299,7 +358,22 @@ NSTimeInterval CHECKUP_LOCK_TIMEOUT = 0.5; // use a shorter lock timeout for che
     }
 
     BOOL shouldRunIntegrityCheck = NO;
-    if(![SCBlockUtilities anyBlockIsRunning]) {
+    BOOL permanentEnabled = [SCPermanentBlock sharedBlock].enabled;
+    if (![SCBlockUtilities anyBlockIsRunning] && permanentEnabled) {
+        // only the permanent block is active. Clean up leftovers of a timed block once, then
+        // keep checking the permanent block's integrity and lists.
+        if ([SCBlockUtilities blockRulesFoundOnSystem]) {
+            NSLog(@"INFO: Checkup ran, no timed block but its rules are still on the system; removing them.");
+            [SCHelperToolUtilities removeBlock];
+            [SCDaemonBlockMethods applyDNSFilterFromSettings];
+            [SCHelperToolUtilities sendConfigurationChangedNotification];
+        }
+        if ([[NSDate date] timeIntervalSinceDate: lastBlockIntegrityCheck] > integrityCheckIntervalSecs) {
+            lastBlockIntegrityCheck = [NSDate date];
+            shouldRunIntegrityCheck = YES;
+        }
+        [SCDaemonBlockMethods updatePermanentListsIfDue];
+    } else if(![SCBlockUtilities anyBlockIsRunning]) {
         // No block appears to be running at all in our settings.
         // Most likely, the user removed it trying to get around the block. Boo!
         // but for safety and to avoid permablocks (we no longer know when the block should end)
@@ -310,7 +384,7 @@ NSTimeInterval CHECKUP_LOCK_TIMEOUT = 0.5; // use a shorter lock timeout for che
         [SCSentry captureMessage: @"Checkup ran and no active block found! Removing block, tampering suspected..."];
         
         [SCHelperToolUtilities removeBlock];
-        [[SCDNSFilter sharedFilter] stop];
+        [SCDaemonBlockMethods applyDNSFilterFromSettings];
 
         [SCHelperToolUtilities sendConfigurationChangedNotification];
         
@@ -328,20 +402,22 @@ NSTimeInterval CHECKUP_LOCK_TIMEOUT = 0.5; // use a shorter lock timeout for che
         NSLog(@"INFO: Checkup ran, block expired, removing block.");
         
         [SCHelperToolUtilities removeBlock];
-        [[SCDNSFilter sharedFilter] stop];
+        // keeps the filter running for the permanent block, if there is one
+        [SCDaemonBlockMethods applyDNSFilterFromSettings];
 
         [SCHelperToolUtilities sendConfigurationChangedNotification];
 
         [SCSentry addBreadcrumb: @"Daemon found and cleared expired block" category: @"daemon"];
 
         // once the checkups stop, the daemon will clear itself in a while due to inactivity
-        [[SCDaemon sharedDaemon] stopCheckupTimer];
+        if (!permanentEnabled) [[SCDaemon sharedDaemon] stopCheckupTimer];
     } else if ([[NSDate date] timeIntervalSinceDate: lastBlockIntegrityCheck] > integrityCheckIntervalSecs) {
         lastBlockIntegrityCheck = [NSDate date];
         // The block is still on.  Every once in a while, we should
         // check if anybody removed our rules, and if so
         // re-add them.
         shouldRunIntegrityCheck = YES;
+        [SCDaemonBlockMethods updatePermanentListsIfDue];
     }
     
     [[SCDaemon sharedDaemon] resetInactivityTimer];
@@ -364,7 +440,10 @@ NSTimeInterval CHECKUP_LOCK_TIMEOUT = 0.5; // use a shorter lock timeout for che
     SCSettings* settings = [SCSettings sharedSettings];
     PacketFilter* pf = [[PacketFilter alloc] init];
     HostFileBlockerSet* hostFileBlockerSet = [[HostFileBlockerSet alloc] init];
-    if(![pf containsSelfControlBlock] || (![settings boolForKey: @"ActiveBlockAsWhitelist"] && ![hostFileBlockerSet.defaultBlocker containsSelfControlBlock])) {
+    BOOL timedBlockRunning = [SCBlockUtilities anyBlockIsRunning] && ![SCBlockUtilities currentBlockIsExpired];
+    if(!timedBlockRunning) {
+        // permanent block only: nothing to check in hosts / the timed pf anchor
+    } else if(![pf containsSelfControlBlock] || (![settings boolForKey: @"ActiveBlockAsWhitelist"] && ![hostFileBlockerSet.defaultBlocker containsSelfControlBlock])) {
         NSLog(@"INFO: Block is missing in PF or hosts, re-adding...");
         // The firewall is missing at least the block header.  Let's clear everything
         // before we re-add to make sure everything goes smoothly.
@@ -395,11 +474,11 @@ NSTimeInterval CHECKUP_LOCK_TIMEOUT = 0.5; // use a shorter lock timeout for che
 
         [SCSentry addBreadcrumb: @"Daemon found compromised block integrity and re-added rules" category: @"daemon"];
         NSLog(@"INFO: Integrity check ran; readded block rules.");
-    } else NSLog(@"INFO: Integrity check ran; no action needed.");
+    } else if (timedBlockRunning) NSLog(@"INFO: Integrity check ran; no action needed.");
 
     // the DNS filter: start it if it isn't running (e.g. after a reboot), otherwise put back
     // anything that was undone (system DNS, pf rules) and refresh the upstream resolvers
-    if (![settings boolForKey: @"ActiveBlockAsWhitelist"]) {
+    if (![settings boolForKey: @"ActiveBlockAsWhitelist"] || [SCPermanentBlock sharedBlock].enabled) {
         if ([SCDNSFilter sharedFilter].running) {
             [[SCDNSFilter sharedFilter] ensureRunning];
         } else {
