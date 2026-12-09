@@ -364,7 +364,7 @@ BOOL appendMode = NO;
     // TODO: call CFHostsScheduleWithRunLoop to put this on a background thread, so we can cancel/timeout early
     CFHostStartInfoResolution(cfHost, kCFHostAddresses, &streamErr);
     if (streamErr.error) {
-        NSLog(@"BlockManager: Warning: failed to resolve addresses for %@ with stream error", domainName);
+        NSLog(@"BlockManager: Warning: failed to resolve addresses for one entry (stream error)");
         CFRelease(cfHost);
         return @[];
     }
@@ -379,18 +379,18 @@ BOOL appendMode = NO;
             if (ipStr) {
                 [stringAddresses addObject: ipStr];
             } else {
-                NSLog(@"BlockManager: Warning: Failed to parse IP struct for domain %@ with error %@", domainName, parseErr);
+                NSLog(@"BlockManager: Warning: Failed to parse an IP struct with error %@", parseErr);
             }
         }
     } else {
-        NSLog(@"BlockManager: Warning: failed to resolve addresses for %@", domainName);
+        NSLog(@"BlockManager: Warning: failed to resolve addresses for one entry");
     }
 
 	// log slow resolutions
 	NSDate* finishedResolving  = [NSDate date];
 	NSTimeInterval resolutionTime = [finishedResolving timeIntervalSinceDate: startedResolving];
 	if (resolutionTime > 2.5) {
-		NSLog(@"BlockManager: Warning: took %f seconds to resolve %@", resolutionTime, domainName);
+		NSLog(@"BlockManager: Warning: took %f seconds to resolve one entry", resolutionTime);
 	}
     
     CFRelease(cfHost);
@@ -428,7 +428,7 @@ BOOL appendMode = NO;
         NSDate* finishedScraping  = [NSDate date];
         NSTimeInterval resolutionTime = [finishedScraping timeIntervalSinceDate: startedScraping];
         if (resolutionTime > 5.0) {
-            NSLog(@"BlockManager: Warning: allowlist scraper took %f seconds on %@", resolutionTime, entry.hostname);
+            NSLog(@"BlockManager: Warning: allowlist scraper took %f seconds on one entry", resolutionTime);
         }
         [relatedEntries addObjectsFromArray: scrapedEntries];
     }

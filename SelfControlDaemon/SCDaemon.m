@@ -8,7 +8,8 @@
 #import "SCDaemon.h"
 #import "SCDaemonProtocol.h"
 #import "SCDaemonXPC.h"
-#import"SCDaemonBlockMethods.h"
+#import "SCDaemonBlockMethods.h"
+#import "SCDNSFilter.h"
 #import "SCFileWatcher.h"
 
 static NSString* serviceName = SC_DAEMON_MACH_SERVICE;
@@ -55,6 +56,17 @@ float const INACTIVITY_LIMIT_SECS = 60 * 2; // 2 minutes
     // to start the block
     if ([SCBlockUtilities anyBlockIsRunning] || [SCBlockUtilities blockRulesFoundOnSystem]) {
         [self startCheckupTimer];
+    }
+
+    if ([SCBlockUtilities anyBlockIsRunning]) {
+        // e.g. after a reboot: bring the DNS filter back right away instead of waiting for
+        // the first periodic integrity check
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [SCDaemonBlockMethods checkBlockIntegrity];
+        });
+    } else {
+        // never leave the Mac pointing at a filter that isn't running
+        [SCDNSFilter recoverIfNeeded];
     }
     
     [self startInactivityTimer];

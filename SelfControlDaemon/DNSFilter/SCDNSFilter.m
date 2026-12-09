@@ -1,0 +1,120 @@
+//
+//  SCDNSFilter.m
+//  selfcontrold
+//
+
+#import "SCDNSFilter.h"
+#import "SCDNSServer.h"
+#import "SCSystemDNS.h"
+#import "SCDNSFirewall.h"
+#import "SCBlocklistParser.h"
+#import "SCDomainSet.h"
+#import "SCHelperToolUtilities.h"
+
+static const uint16_t kDNSPort = 53;
+
+@interface SCDNSFilter ()
+@property (nonatomic, strong) SCDNSServer* server;
+@property (nonatomic, readwrite) BOOL running;
+@end
+
+@implementation SCDNSFilter
+
++ (instancetype)sharedFilter {
+    static SCDNSFilter* shared;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ shared = [SCDNSFilter new]; });
+    return shared;
+}
+
++ (NSArray<NSString*>*)domainsFromBlocklistEntries:(NSArray<NSString*>*)entries {
+    NSMutableOrderedSet* domains = [NSMutableOrderedSet orderedSet];
+    for (NSString* entry in entries) {
+        if (![entry isKindOfClass: NSString.class]) continue;
+        NSString* host = [entry stringByTrimmingCharactersInSet: NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        NSRange scheme = [host rangeOfString: @"://"];
+        if (scheme.location != NSNotFound) host = [host substringFromIndex: NSMaxRange(scheme)];
+        // cut a path, then a port ("example.com:443"); IPv6 literals contain ':' and are dropped anyway
+        NSRange slash = [host rangeOfString: @"/"];
+        if (slash.location != NSNotFound) host = [host substringToIndex: slash.location];
+        NSRange colon = [host rangeOfString: @":"];
+        if (colon.location != NSNotFound && [host rangeOfString: @":" options: NSBackwardsSearch].location == colon.location) {
+            host = [host substringToIndex: colon.location];
+        }
+        NSString* d = [SCBlocklistParser normalizedDomain: host];
+        if (d != nil) [domains addObject: d];
+    }
+    return domains.array;
+}
+
+- (BOOL)startWithBlocklist:(NSArray<NSString*>*)entries {
+    NSArray* domains = [SCDNSFilter domainsFromBlocklistEntries: entries];
+    if (self.server == nil) self.server = [SCDNSServer new];
+    self.server.blockedDomains = [[SCDomainSet alloc] initWithDomains: domains];
+    self.server.upstreamServers = [SCSystemDNS upstreamServers];
+    // counts only: never log the domains themselves
+    NSLog(@"INFO: DNS filter list: %lu domains (all subdomains included), %lu upstream resolvers",
+          (unsigned long)domains.count, (unsigned long)self.server.upstreamServers.count);
+
+    if (domains.count == 0) {
+        [self stop];
+        return YES;
+    }
+
+    NSError* err;
+    if (!self.server.running && ![self.server startOnPort: kDNSPort error: &err]) {
+        NSLog(@"ERROR: DNS filter could not start (%@); falling back to hosts/pf only", err.localizedDescription);
+        return NO;
+    }
+    if (![SCSystemDNS redirectToLocalFilter]) {
+        NSLog(@"ERROR: Could not point the system DNS at the filter; restoring");
+        [self stop];
+        return NO;
+    }
+    if (![SCDNSFirewall install]) {
+        NSLog(@"WARNING: DNS filter's anti-bypass pf rules are not active");
+    }
+    self.running = YES;
+    [SCHelperToolUtilities clearOSDNSCache];
+    return YES;
+}
+
+- (void)ensureRunning {
+    if (!self.running || self.server == nil) return;
+    self.server.upstreamServers = [SCSystemDNS upstreamServers];
+    NSError* err;
+    if (!self.server.running && ![self.server startOnPort: kDNSPort error: &err]) {
+        NSLog(@"ERROR: DNS filter server could not restart: %@", err.localizedDescription);
+        return;
+    }
+    if (![SCSystemDNS isRedirected]) {
+        NSLog(@"INFO: System DNS no longer points at the filter; re-applying");
+        [SCSystemDNS redirectToLocalFilter];
+        [SCHelperToolUtilities clearOSDNSCache];
+    }
+    if (![SCDNSFirewall isInstalled]) {
+        NSLog(@"INFO: DNS filter pf rules missing; re-applying");
+        [SCDNSFirewall install];
+    }
+}
+
+- (void)stop {
+    BOOL wasActive = self.running || [SCSystemDNS hasBackup];
+    [SCSystemDNS restore];
+    [SCDNSFirewall remove];
+    [self.server stop];
+    self.running = NO;
+    if (wasActive) {
+        [SCHelperToolUtilities clearOSDNSCache];
+        NSLog(@"INFO: DNS filter stopped");
+    }
+}
+
++ (void)recoverIfNeeded {
+    if ([SCSystemDNS hasBackup] || [SCDNSFirewall isInstalled]) {
+        NSLog(@"INFO: Found DNS filter state left behind with no block running; restoring");
+        [[SCDNSFilter sharedFilter] stop];
+    }
+}
+
+@end

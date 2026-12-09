@@ -55,6 +55,16 @@
 // pfctl -E reference token; releasing someone else's token could disable pf for their block
 #define SC_PF_TOKEN_PATH            @"/etc/" SC_BUNDLE_PREFIX_STR ".pftoken"
 
+// ---- DNS filter (Documentation/PermanentBlockDesign.md, section 2) ----
+// Its own pf anchor (rules that stop apps from bypassing the filter) and pfctl token,
+// separate from the timed block's anchor so neither can remove the other.
+#define SC_DNS_PF_ANCHOR_NAME       @SC_BUNDLE_PREFIX_STR ".dns"
+#define SC_DNS_PF_ANCHOR_PATH       @"/etc/pf.anchors/" SC_BUNDLE_PREFIX_STR ".dns"
+#define SC_DNS_PF_TOKEN_PATH        @"/etc/" SC_BUNDLE_PREFIX_STR ".dns.pftoken"
+// The DNS servers each network service had before the filter took over, so they can be
+// restored (also after a crash, at the next daemon start).
+#define SC_DNS_BACKUP_PATH          @"/usr/local/etc/" SC_BUNDLE_PREFIX_STR ".dns-backup.plist"
+
 // ---- Secured settings (root-owned, written only by the daemon) ----
 #define SC_SETTINGS_DIR             @"/usr/local/etc/"
 // salt for the hashed settings file name (hash also includes the serial number)

@@ -12,11 +12,23 @@
 #import "BlockManager.h"
 #import "SCDaemon.h"
 #import "HostFileBlockerSet.h"
+#import "SCDNSFilter.h"
 
 NSTimeInterval METHOD_LOCK_TIMEOUT = 5.0;
 NSTimeInterval CHECKUP_LOCK_TIMEOUT = 0.5; // use a shorter lock timeout for checkups, because we'd prefer not to have tons pile up
 
 @implementation SCDaemonBlockMethods
+
+// Starts, updates or stops the local DNS filter to match the active block. Allowlist
+// blocks are enforced by pf only. Call with the daemon lock held.
++ (void)applyDNSFilterFromSettings {
+    SCSettings* settings = [SCSettings sharedSettings];
+    if (![SCBlockUtilities anyBlockIsRunning] || [settings boolForKey: @"ActiveBlockAsWhitelist"]) {
+        [[SCDNSFilter sharedFilter] stop];
+        return;
+    }
+    [[SCDNSFilter sharedFilter] startWithBlocklist: [settings valueForKey: @"ActiveBlocklist"] ?: @[]];
+}
 
 + (NSLock*)daemonMethodLock {
     static NSLock* lock = nil;
@@ -104,6 +116,7 @@ NSTimeInterval CHECKUP_LOCK_TIMEOUT = 0.5; // use a shorter lock timeout for che
     NSLog(@"Adding firewall rules...");
     [SCHelperToolUtilities installBlockRulesFromSettings];
     [settings setValue: @YES forKey: @"BlockIsRunning"];
+    [SCDaemonBlockMethods applyDNSFilterFromSettings];
     
     NSError* syncErr = [settings syncSettingsAndWait: 5]; // synchronize ASAP since BlockIsRunning is a really important one
     if (syncErr != nil) {
@@ -170,7 +183,8 @@ NSTimeInterval CHECKUP_LOCK_TIMEOUT = 0.5; // use a shorter lock timeout for che
     
     // throw a warning if something got removed for some reason, since we ignore them
     if (removed.count > 0) {
-        NSLog(@"WARNING: Active blocklist has removed items; these will not be updated. Removed items are %@", removed);
+        // count only: never log blocked domains
+        NSLog(@"WARNING: Active blocklist has %lu removed items; these will not be updated.", (unsigned long)removed.count);
     }
     
     BlockManager* blockManager = [[BlockManager alloc] initAsAllowlist: [settings boolForKey: @"ActiveBlockAsWhitelist"]
@@ -182,6 +196,7 @@ NSTimeInterval CHECKUP_LOCK_TIMEOUT = 0.5; // use a shorter lock timeout for che
     [blockManager finishAppending];
     
     [settings setValue: newBlocklist forKey: @"ActiveBlocklist"];
+    [SCDaemonBlockMethods applyDNSFilterFromSettings];
     
     // make sure everyone knows about our new list
     NSError* syncErr = [settings syncSettingsAndWait: 5];
@@ -295,6 +310,7 @@ NSTimeInterval CHECKUP_LOCK_TIMEOUT = 0.5; // use a shorter lock timeout for che
         [SCSentry captureMessage: @"Checkup ran and no active block found! Removing block, tampering suspected..."];
         
         [SCHelperToolUtilities removeBlock];
+        [[SCDNSFilter sharedFilter] stop];
 
         [SCHelperToolUtilities sendConfigurationChangedNotification];
         
@@ -312,6 +328,7 @@ NSTimeInterval CHECKUP_LOCK_TIMEOUT = 0.5; // use a shorter lock timeout for che
         NSLog(@"INFO: Checkup ran, block expired, removing block.");
         
         [SCHelperToolUtilities removeBlock];
+        [[SCDNSFilter sharedFilter] stop];
 
         [SCHelperToolUtilities sendConfigurationChangedNotification];
 
@@ -379,6 +396,16 @@ NSTimeInterval CHECKUP_LOCK_TIMEOUT = 0.5; // use a shorter lock timeout for che
         [SCSentry addBreadcrumb: @"Daemon found compromised block integrity and re-added rules" category: @"daemon"];
         NSLog(@"INFO: Integrity check ran; readded block rules.");
     } else NSLog(@"INFO: Integrity check ran; no action needed.");
+
+    // the DNS filter: start it if it isn't running (e.g. after a reboot), otherwise put back
+    // anything that was undone (system DNS, pf rules) and refresh the upstream resolvers
+    if (![settings boolForKey: @"ActiveBlockAsWhitelist"]) {
+        if ([SCDNSFilter sharedFilter].running) {
+            [[SCDNSFilter sharedFilter] ensureRunning];
+        } else {
+            [SCDaemonBlockMethods applyDNSFilterFromSettings];
+        }
+    }
     
     [self.daemonMethodLock unlock];
 }

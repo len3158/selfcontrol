@@ -11,6 +11,11 @@
 NSString* const kPfctlExecutablePath = @"/sbin/pfctl";
 NSString* const kPFConfPath = @"/etc/pf.conf";
 NSString* const kPFAnchorCommand = @"anchor \"" SC_BUNDLE_PREFIX_STR "\"";
+// The anchor name and path as they appear in pf.conf, *with* the closing quote, so these
+// never match other anchors whose names start with the same prefix (e.g. the DNS filter's
+// "<prefix>.dns" anchor).
+static NSString* const kQuotedAnchorName = @"\"" SC_BUNDLE_PREFIX_STR "\"";
+static NSString* const kQuotedAnchorPath = @"\"/etc/pf.anchors/" SC_BUNDLE_PREFIX_STR "\"";
 
 @implementation PacketFilter
 
@@ -196,7 +201,7 @@ NSFileHandle* appendFileHandle;
 	NSArray* lines = [mainConf componentsSeparatedByString: @"\n"];
 	NSMutableString* newConf = [NSMutableString stringWithCapacity: [mainConf length]];
 	for (NSString* line in lines) {
-		if ([line rangeOfString: SC_PF_ANCHOR_NAME].location == NSNotFound) {
+		if ([line rangeOfString: kQuotedAnchorName].location == NSNotFound) {
 			[newConf appendFormat: @"%@\n", line];
 		}
 	}
@@ -227,7 +232,7 @@ NSFileHandle* appendFileHandle;
 - (void)addSelfControlConfig {
 	NSMutableString* pfConf = [NSMutableString stringWithContentsOfFile: @"/etc/pf.conf" encoding: NSUTF8StringEncoding error: nil];
 
-	if ([pfConf rangeOfString: SC_PF_ANCHOR_PATH].location == NSNotFound) {
+	if ([pfConf rangeOfString: kQuotedAnchorPath].location == NSNotFound) {
 		[pfConf appendString: @"\n"
 		 "anchor \"" SC_BUNDLE_PREFIX_STR "\"\n"
 		 "load anchor \"" SC_BUNDLE_PREFIX_STR "\" from \"/etc/pf.anchors/" SC_BUNDLE_PREFIX_STR "\"\n"];
@@ -238,7 +243,7 @@ NSFileHandle* appendFileHandle;
 
 - (BOOL)containsSelfControlBlock {
 	NSString* mainConf = [NSString stringWithContentsOfFile: @"/etc/pf.conf" encoding: NSUTF8StringEncoding error: nil];
-	return mainConf != nil && [mainConf rangeOfString: SC_PF_ANCHOR_NAME].location != NSNotFound;
+	return mainConf != nil && [mainConf rangeOfString: kQuotedAnchorName].location != NSNotFound;
 }
 
 @end
