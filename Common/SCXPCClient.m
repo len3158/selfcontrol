@@ -164,10 +164,17 @@
     return [SMAppService daemonServiceWithPlistName: SC_DAEMON_PLIST_NAME];
 }
 
-// Makes sure the helper daemon is registered with launchd via SMAppService.
+// Makes sure the helper daemon is registered with launchd via SMAppService AND answers.
 // Unlike the old SMJobBless flow, this does NOT remove and reinstall the daemon on
 // every block: once registered (and approved in Login Items) it stays registered,
 // so users are no longer asked to "install a helper" each time.
+//
+// "Registered" isn't enough, though: launchd keeps a reference to the app bundle the
+// daemon was registered from. When the app is replaced (an update, or a fresh copy in
+// /Applications), that reference can go stale and launchd fails to start the daemon
+// forever ("copy_bundle_path ... Invalid or missing Program"), while SMAppService still
+// reports it as enabled. So when it's enabled we ask the daemon for its version, and
+// re-register if it doesn't answer in time or is older than this app.
 - (void)installDaemon:(void(^)(NSError*))callback {
     NSError* authErr = [self acquireStartBlockRight];
     if (authErr != nil) {
@@ -178,13 +185,83 @@
     SMAppService* service = [self daemonService];
     NSLog(@"Helper daemon status before registering: %ld", (long)service.status);
 
-    if (service.status == SMAppServiceStatusEnabled) {
-        callback(nil);
+    if (service.status != SMAppServiceStatusEnabled) {
+        [self registerDaemonService: callback];
         return;
     }
 
+    [self checkDaemonResponds:^(BOOL responds) {
+        if (responds) {
+            callback(nil);
+            return;
+        }
+        NSLog(@"Helper daemon is registered but not answering (or out of date); re-registering it");
+        [SCSentry addBreadcrumb: @"Re-registering unresponsive daemon" category: @"xpc"];
+        [service unregisterWithCompletionHandler:^(NSError * _Nullable unregisterErr) {
+            if (unregisterErr != nil) {
+                NSLog(@"WARNING: Unregistering helper daemon failed with error %@", unregisterErr);
+            }
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [self registerDaemonService: callback];
+            });
+        }];
+    }];
+}
+
+// How long a registered daemon gets to answer before we consider its registration stale.
+// launchd starts it on demand, which normally takes well under a second.
+static const NSTimeInterval SCDaemonResponseTimeout = 8.0;
+
+// Calls back exactly once, on the main queue: YES if the daemon answered with a version
+// at least as new as ours within SCDaemonResponseTimeout.
+- (void)checkDaemonResponds:(void(^)(BOOL responds))callback {
+    __block BOOL done = NO;
+    void (^finish)(BOOL) = ^(BOOL responds) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (done) return;
+            done = YES;
+            if (!responds) {
+                // drop the connection that is stuck waiting on launchd
+                [self.daemonConnection invalidate];
+            }
+            callback(responds);
+        });
+    };
+
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(SCDaemonResponseTimeout * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        if (!done) NSLog(@"Helper daemon did not answer within %.0f seconds", SCDaemonResponseTimeout);
+        finish(NO);
+    });
+
+    [self getVersion:^(NSString* version, NSError* error) {
+        if (error != nil || version == nil) {
+            finish(NO);
+            return;
+        }
+        BOOL upToDate = [version compare: SELFCONTROL_VERSION_STRING options: NSNumericSearch] != NSOrderedAscending;
+        if (!upToDate) NSLog(@"Helper daemon version %@ is older than the app (%@)", version, SELFCONTROL_VERSION_STRING);
+        finish(upToDate);
+    }];
+}
+
+- (void)registerDaemonService:(void(^)(NSError*))callback {
+    [self registerDaemonService: callback attemptsLeft: 5];
+}
+
+// Right after an unregister, macOS can still be tearing the old registration down and
+// register fails with a transient internal error, so retry a few times with a short pause.
+- (void)registerDaemonService:(void(^)(NSError*))callback attemptsLeft:(int)attemptsLeft {
+    SMAppService* service = [self daemonService];
     NSError* registerErr = nil;
     BOOL registered = [service registerAndReturnError: &registerErr];
+
+    if (!registered && service.status == SMAppServiceStatusNotRegistered && attemptsLeft > 1) {
+        NSLog(@"Registering helper daemon failed with %@, retrying", registerErr);
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 1 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+            [self registerDaemonService: callback attemptsLeft: attemptsLeft - 1];
+        });
+        return;
+    }
 
     if (service.status == SMAppServiceStatusRequiresApproval) {
         // macOS needs the user to allow the background item once

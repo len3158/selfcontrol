@@ -172,6 +172,13 @@ int main(int argc, char* argv[]) {
             // while our blocks are still running
             dispatch_semaphore_t installingBlockSema = dispatch_semaphore_create(0);
 
+            // never hang forever: if the daemon can't be reached (e.g. launchd can't start it),
+            // fail with an error instead of waiting indefinitely
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 120 * NSEC_PER_SEC), dispatch_get_global_queue(QOS_CLASS_DEFAULT, 0), ^{
+                NSLog(@"ERROR: Timed out after 120 seconds waiting for the SelfControl daemon to start the block.");
+                exit(EX_SOFTWARE);
+            });
+
             [xpc installDaemon:^(NSError * _Nonnull error) {
                 if (error != nil) {
                     NSLog(@"ERROR: Failed to install daemon with error %@", error);
