@@ -34,6 +34,7 @@ NS_ASSUME_NONNULL_BEGIN
 // Permanent block and blocklist subscriptions (see SCPermanentBlock.h for the change keys)
 + (void)updatePermanentBlock:(NSDictionary*)changes authorization:(NSData*)authData reply:(void(^)(NSError* error))reply;
 + (void)permanentBlockStatusWithReply:(void(^)(NSDictionary* status))reply;
++ (void)permanentBlockManualDomainsWithReply:(void(^)(NSArray<NSString*>* domains))reply;
 
 @end
 

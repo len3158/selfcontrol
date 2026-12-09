@@ -12,7 +12,7 @@ static NSString* const kConfirmPhrase = @"I understand this block is permanent";
 
 // What the user is told before turning the Private Relay option on (design doc §3).
 static NSString* SCPrivateRelayExplanation(void) {
-    return NSLocalizedString(@"iCloud Private Relay hides your IP address from websites and hides the sites you visit from your internet provider. Because it routes Safari around this Mac's DNS, it can also route around the block.\n\nWith this option on, while a block is active Safari connects directly instead: websites see your IP address and your provider can see which sites you look up. Pages stay encrypted (HTTPS). Turning the option off again goes through the same waiting period as other changes that weaken the block.", nil);
+    return NSLocalizedString(@"iCloud Private Relay is an Apple privacy feature for Safari. It sends your browsing through Apple's servers, which can also let Safari slip past the block.\n\nWith this option on, Safari can't use Private Relay while a block is active.\n\u2022 What you give up: websites can see your internet address, and your internet provider can see which sites you visit, as on most networks.\n\u2022 What stays the same: the pages themselves are still encrypted.\n\nYou can turn it off later, after the usual waiting period.", nil);
 }
 
 @interface SCPermanentBlockWindowController () <NSTableViewDataSource, NSTableViewDelegate>
@@ -29,6 +29,9 @@ static NSString* SCPrivateRelayExplanation(void) {
 @property (nonatomic, strong) NSButton* privateRelayCheckbox;
 @property (nonatomic, strong) NSProgressIndicator* spinner;
 @property (nonatomic, strong) NSTextField* messageLabel;
+@property (nonatomic, strong) NSTextField* myDomainsLabel;
+@property (nonatomic, strong) NSButton* showDomainsButton;
+@property (nonatomic, strong) NSTextField* myDomainsList;
 @end
 
 @implementation SCPermanentBlockWindowController
@@ -47,6 +50,7 @@ static NSString* SCPrivateRelayExplanation(void) {
     window.title = NSLocalizedString(@"Permanent Block", nil);
     window.minSize = NSMakeSize(560, 240);
     if (!(self = [super initWithWindow: window])) return nil;
+    window.delegate = (id<NSWindowDelegate>)self;
     [self buildUI];
     return self;
 }
@@ -113,12 +117,20 @@ static NSStackView* SCRow(NSArray<NSView*>* views) {
     self.domainField = SCField(NSLocalizedString(@"domain.example", nil));
     NSButton* block = [NSButton buttonWithTitle: NSLocalizedString(@"Block", nil) target: self action: @selector(blockDomain:)];
 
+    // the domains you added yourself: hidden until you ask (screenshots, screen sharing)
+    self.myDomainsLabel = SCText(@"", 13, NO);
+    self.showDomainsButton = [NSButton buttonWithTitle: NSLocalizedString(@"Show", nil) target: self action: @selector(toggleMyDomains:)];
+    self.myDomainsList = SCText(@"", 13, NO);
+    self.myDomainsList.selectable = YES;
+    self.myDomainsList.hidden = YES;
+
     self.privateRelayCheckbox = [NSButton checkboxWithTitle: NSLocalizedString(@"Also prevent iCloud Private Relay from bypassing the block", nil) target: self action: @selector(togglePrivateRelay:)];
     NSTextField* relayHint = SCText(NSLocalizedString(@"Off by default. Turning it on asks you to confirm what it changes.", nil), 11, NO);
     relayHint.textColor = NSColor.secondaryLabelColor;
 
     self.onStack = [NSStackView stackViewWithViews: @[listsTitle, scroll, SCRow(@[self.listURLField, subscribe, updateNow]),
                                                       domainTitle, SCRow(@[self.domainField, block]),
+                                                      SCRow(@[self.myDomainsLabel, self.showDomainsButton]), self.myDomainsList,
                                                       self.privateRelayCheckbox, relayHint]];
 
     self.spinner = [NSProgressIndicator new];
@@ -175,8 +187,14 @@ static NSStackView* SCRow(NSArray<NSView*>* views) {
         NSDate* since = self.status[@"enabledAt"];
         NSString* sinceText = since ? [NSDateFormatter localizedStringFromDate: since dateStyle: NSDateFormatterMediumStyle timeStyle: NSDateFormatterNoStyle] : @"";
         // counts only, never domains
-        self.statusLabel.stringValue = [NSString stringWithFormat: NSLocalizedString(@"Permanent block on since %@: %lu entries from %lu lists and your own domains", nil),
-                                        sinceText, (unsigned long)[self.status[@"blockedCount"] unsignedIntegerValue], (unsigned long)[self.status[@"sources"] count]];
+        NSUInteger entries = [self.status[@"blockedCount"] unsignedIntegerValue], lists = [self.status[@"sources"] count];
+        self.statusLabel.stringValue = [NSString stringWithFormat: NSLocalizedString(@"Permanent block on since %@ \u2014 %lu %@ blocked, from %lu %@ and your own domains", nil),
+                                        sinceText, (unsigned long)entries, entries == 1 ? NSLocalizedString(@"entry", nil) : NSLocalizedString(@"entries", nil),
+                                        (unsigned long)lists, lists == 1 ? NSLocalizedString(@"list", nil) : NSLocalizedString(@"lists", nil)];
+        NSUInteger mine = [self.status[@"manualCount"] unsignedIntegerValue];
+        self.myDomainsLabel.stringValue = [NSString stringWithFormat: NSLocalizedString(@"Your own domains: %lu", nil), (unsigned long)mine];
+        self.showDomainsButton.enabled = mine > 0;
+        if (!self.myDomainsList.hidden) [self loadMyDomains];
     } else {
         self.statusLabel.stringValue = NSLocalizedString(@"Permanent block: off", nil);
     }
@@ -212,6 +230,27 @@ static NSStackView* SCRow(NSArray<NSView*>* views) {
 }
 
 #pragma mark - Actions
+
+- (void)toggleMyDomains:(id)sender {
+    BOOL show = self.myDomainsList.hidden;
+    self.myDomainsList.hidden = !show;
+    self.showDomainsButton.title = show ? NSLocalizedString(@"Hide", nil) : NSLocalizedString(@"Show", nil);
+    if (show) [self loadMyDomains];
+    [self updateUI];
+}
+
+- (void)loadMyDomains {
+    [[SCPermanentClient sharedClient] fetchManualDomains:^(NSArray<NSString*>* domains) {
+        self.myDomainsList.stringValue = domains.count ? [domains componentsJoinedByString: @"\n"] : NSLocalizedString(@"(none)", nil);
+    }];
+}
+
+// hide the list again whenever the window closes
+- (void)windowWillClose:(NSNotification*)note {
+    self.myDomainsList.hidden = YES;
+    self.myDomainsList.stringValue = @"";
+    self.showDomainsButton.title = NSLocalizedString(@"Show", nil);
+}
 
 // The user's current blocklist, reduced to plain domains (IP addresses and ports are
 // handled by timed blocks only).

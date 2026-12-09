@@ -217,6 +217,10 @@ static void SCAddUnique(NSMutableArray* array, NSArray* items) {
     return allowed;
 }
 
+- (NSArray<NSString*>*)manualDomains {
+    return [[self.state[@"manualDomains"] copy] sortedArrayUsingSelector: @selector(compare:)];
+}
+
 - (NSDictionary*)status {
     NSMutableArray* sources = [NSMutableArray array];
     for (NSDictionary* s in self.state[@"sources"]) {

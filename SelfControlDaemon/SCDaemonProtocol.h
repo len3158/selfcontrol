@@ -26,6 +26,10 @@ NS_ASSUME_NONNULL_BEGIN
 // XPC method to read the permanent block's status (counts, list URLs and dates; never domains)
 - (void)permanentBlockStatusWithReply:(void(^)(NSDictionary* status))reply;
 
+// XPC method to read the domains the user added by hand to the permanent block (for the
+// app's "Show" button; the connection only accepts the signed app and CLI)
+- (void)permanentBlockManualDomainsWithReply:(void(^)(NSArray<NSString*>* domains))reply;
+
 // XPC method to get version of the installed daemon
 - (void)getVersionWithReply:(void(^)(NSString * version))reply;
 

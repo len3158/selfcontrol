@@ -86,6 +86,13 @@ NSTimeInterval CHECKUP_LOCK_TIMEOUT = 0.5; // use a shorter lock timeout for che
     }];
 }
 
++ (void)permanentBlockManualDomainsWithReply:(void(^)(NSArray<NSString*>* domains))reply {
+    if (![SCDaemonBlockMethods lockOrTimeout: nil timeout: 5]) { reply(@[]); return; }
+    NSArray* domains = [[SCPermanentBlock sharedBlock] manualDomains];
+    [self.daemonMethodLock unlock];
+    reply(domains);
+}
+
 + (void)permanentBlockStatusWithReply:(void(^)(NSDictionary* status))reply {
     if (![SCDaemonBlockMethods lockOrTimeout: nil timeout: 5]) { reply(@{}); return; }
     NSDictionary* status = [[SCPermanentBlock sharedBlock] status];

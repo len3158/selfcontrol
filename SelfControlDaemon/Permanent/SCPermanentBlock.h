@@ -51,6 +51,10 @@ extern NSString* const SCPermanentChangeUpdateNow;       // @YES: fetch every so
 - (NSArray<NSString*>*)blockedDomains;
 - (NSArray<NSString*>*)allowedDomains;
 
+// The domains the user added by hand (not the subscribed lists' contents), for the app's
+// "Show" button. Only ever sent to the signed app on request; never logged.
+- (NSArray<NSString*>*)manualDomains;
+
 // Counts, URLs and dates only (never domains). Safe to send to the app.
 - (NSDictionary*)status;
 

@@ -88,6 +88,10 @@
     [SCDaemonBlockMethods permanentBlockStatusWithReply: reply];
 }
 
+- (void)permanentBlockManualDomainsWithReply:(void(^)(NSArray<NSString*>* domains))reply {
+    [SCDaemonBlockMethods permanentBlockManualDomainsWithReply: reply];
+}
+
 // Part of the HelperToolProtocol.  Returns the version number of the tool.  Note that never
 // requires authorization.
 - (void)getVersionWithReply:(void(^)(NSString * version))reply {

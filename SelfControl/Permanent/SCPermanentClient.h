@@ -19,6 +19,9 @@ NS_ASSUME_NONNULL_BEGIN
 // nil status if the daemon isn't installed or didn't answer.
 - (void)fetchStatus:(void(^)(NSDictionary* _Nullable status))completion;
 
+// The domains the user added by hand; nil if the daemon didn't answer.
+- (void)fetchManualDomains:(void(^)(NSArray<NSString*>* _Nullable domains))completion;
+
 // Installs/registers the helper if needed, then applies the change. Fetching lists can
 // take a while when sources are added or updated.
 - (void)applyChanges:(NSDictionary*)changes completion:(void(^)(NSError* _Nullable error))completion;
