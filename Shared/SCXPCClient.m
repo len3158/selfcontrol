@@ -190,6 +190,16 @@
         return;
     }
 
+    // Ad-hoc builds (no DEVELOPMENT_TEAM): the registration is pinned to the exact
+    // daemon binary that was registered, not to a team + identifier. After any rebuild
+    // or update, launchd refuses the new binary at the next boot, even if the old daemon
+    // is still running and answering now. So re-register on every install.
+    if (SC_TEAM_ID.length == 0) {
+        NSLog(@"Ad-hoc build: re-registering the helper daemon so it matches this build");
+        [self unregisterThenRegister: service callback: callback];
+        return;
+    }
+
     [self checkDaemonResponds:^(BOOL responds) {
         if (responds) {
             callback(nil);
@@ -197,14 +207,18 @@
         }
         NSLog(@"Helper daemon is registered but not answering (or out of date); re-registering it");
         [SCSentry addBreadcrumb: @"Re-registering unresponsive daemon" category: @"xpc"];
-        [service unregisterWithCompletionHandler:^(NSError * _Nullable unregisterErr) {
-            if (unregisterErr != nil) {
-                NSLog(@"WARNING: Unregistering helper daemon failed with error %@", unregisterErr);
-            }
-            dispatch_async(dispatch_get_main_queue(), ^{
-                [self registerDaemonService: callback];
-            });
-        }];
+        [self unregisterThenRegister: service callback: callback];
+    }];
+}
+
+- (void)unregisterThenRegister:(SMAppService*)service callback:(void(^)(NSError*))callback {
+    [service unregisterWithCompletionHandler:^(NSError * _Nullable unregisterErr) {
+        if (unregisterErr != nil) {
+            NSLog(@"WARNING: Unregistering helper daemon failed with error %@", unregisterErr);
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self registerDaemonService: callback];
+        });
     }];
 }
 

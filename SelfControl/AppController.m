@@ -370,19 +370,17 @@
     // in any case, let's go try to reinstall the daemon
     // (we debounce this call so it happens only once, after the connection has been invalidated for an extended period)
     if ([SCBlockUtilities modernBlockIsRunning]) {
+        // checkDaemonResponds has a timeout: if launchd can't start the daemon, a plain
+        // getVersion call never returns (no reply and no error), and the block would never
+        // be removed.
         [NSTimer scheduledTimerWithTimeInterval: 0.5 repeats: NO block:^(NSTimer * _Nonnull timer) {
-            [self.xpc getVersion:^(NSString * _Nonnull daemonVersion, NSError * _Nonnull error) {
-                if (error == nil) {
-                    if ([SELFCONTROL_VERSION_STRING compare: daemonVersion options: NSNumericSearch] == NSOrderedDescending) {
-                        NSLog(@"Daemon version of %@ is out of date (current version is %@).", daemonVersion, SELFCONTROL_VERSION_STRING);
-                        [SCSentry addBreadcrumb: @"Detected out-of-date daemon" category: @"app"];
-                        [self reinstallDaemon];
-                    } else {
-                        [SCSentry addBreadcrumb: @"Detected up-to-date daemon" category:@"app"];
-                        NSLog(@"Daemon version of %@ is up-to-date!", daemonVersion);
-                    }
+            [self.xpc checkDaemonResponds:^(BOOL responds) {
+                if (responds) {
+                    [SCSentry addBreadcrumb: @"Detected up-to-date daemon" category:@"app"];
+                    NSLog(@"Daemon is running and up-to-date");
                 } else {
-                    NSLog(@"ERROR: Fetching daemon version failed with error %@", error);
+                    NSLog(@"ERROR: Daemon isn't answering or is out of date; reinstalling it");
+                    [SCSentry addBreadcrumb: @"Daemon unresponsive or out of date" category: @"app"];
                     [self reinstallDaemon];
                 }
             }];

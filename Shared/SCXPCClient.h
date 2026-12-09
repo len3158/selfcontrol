@@ -16,6 +16,9 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)connectToHelperTool;
 - (void)installDaemon:(void(^)(NSError*))callback;
 - (void)reinstallDaemon:(void(^)(NSError*))callback;
+// Calls back on the main queue: YES if the daemon answers with a version at least as new
+// as the app's within a few seconds. Never waits forever.
+- (void)checkDaemonResponds:(void(^)(BOOL responds))callback;
 - (void)refreshConnectionAndRun:(void(^)(void))callback;
 - (void)connectAndExecuteCommandBlock:(void(^)(NSError *))commandBlock;
 
