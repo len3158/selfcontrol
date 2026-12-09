@@ -29,21 +29,23 @@ Requirements: an Apple Silicon Mac running macOS 14 or later, and a recent Xcode
 3. Open `SelfControl.xcodeproj`. Dependencies (Sentry, MASPreferences) are fetched automatically by Swift Package Manager. LetsMove is vendored in `Vendor/LetsMove`. CocoaPods is no longer used.
 4. Build the `SelfControl` scheme, or from the command line: `xcodebuild -project SelfControl.xcodeproj -scheme SelfControl build`.
 
-**Don't run blocks or the test suite on a Mac where you rely on a real SelfControl block.** Starting a block, installing the helper daemon and changing `/etc/hosts` or pf are system-wide. Test those in a macOS virtual machine (for example with [Tart](https://github.com/cirruslabs/tart)); `Tools/vm/` has scripts for that.
+**Don't run blocks or the test suite on a Mac where you rely on a real SelfControl block.** Starting a block, installing the helper daemon and changing `/etc/hosts` or pf are system-wide. Test those in a macOS virtual machine (for example with [Tart](https://github.com/cirruslabs/tart)); `Tools/VM/` has scripts for that.
 
 ### Project layout
 
+The layout follows Xcode's own templates: one folder per target, named like the target, plus `Shared/` for code compiled into several targets.
+
 | Folder | What's in it |
 |---|---|
-| `App/` | The SelfControl app; `App/Resources/` holds the xibs, translations (`*.lproj`), icons and other app resources |
-| `CLI/` | `selfcontrol-cli`, the command-line tool |
-| `Common/` | Code shared by several targets: settings, XPC client, error handling, `BlockManagement/` (hosts file and pf blocking), `Utility/` |
-| `Daemon/` | `selfcontrold`, the root helper daemon that applies and enforces blocks |
-| `Killer/` | SelfControl Killer, the emergency tool that removes a block (`App/`) and its root helper (`Helper/`) |
-| `Tests/` | Unit tests |
+| `SelfControl/` | The app. `Resources/` holds `Assets.xcassets` (app icon), the String Catalogs (`*.xcstrings`, every translation in one file per table), the xibs in `Base.lproj`, and files that must stay files (the wallpaper image, the document icon) |
+| `SelfControlCLI/` | The command-line tool (built as `selfcontrol-cli`) |
+| `SelfControlDaemon/` | The root helper daemon that applies and enforces blocks (built as `selfcontrold`) |
+| `SelfControlKiller/`, `SelfControlKillerHelper/` | SelfControl Killer, the emergency tool that removes a block, and its root helper |
+| `SelfControlTests/` | Unit tests |
+| `Shared/` | Code used by several targets: settings, XPC client, errors, `BlockManagement/` (hosts file and pf), `Utility/` |
 | `Vendor/` | Third-party code: ArgumentParser (git submodule), Sparkle.framework, LetsMove |
-| `Config/` | Shared build settings (`Base.xcconfig`) and the template for your local overrides |
-| `Tools/` | VM test scripts (`vm/`) and upstream's release script (`release/`) |
-| `docs/` | Design notes and icon source files |
+| `Config/` | Shared build settings (`Base.xcconfig`) and the template for local overrides |
+| `Tools/` | `VM/` test scripts and upstream's `Release/` script |
+| `Documentation/` | Design notes (`PermanentBlockDesign.md`) and icon sources (`Design/`) |
 
 [website]: https://selfcontrolapp.com/
