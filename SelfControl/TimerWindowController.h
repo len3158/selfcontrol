@@ -21,7 +21,7 @@
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 #import <Cocoa/Cocoa.h>
-@class SCRollingTimeView, SCHeimdallIconView;
+@class HDTimerModel;
 #import "AppController.h"
 #import "SCDurationSlider.h"
 
@@ -30,8 +30,7 @@
 @interface TimerWindowController : NSWindowController {
     SCSettings* settings_;
 	IBOutlet NSTextField* timerLabel_;
-    SCRollingTimeView* rollingTimeView_;
-    SCHeimdallIconView* heimdallIconView_;
+    HDTimerModel* timerModel_;
     IBOutlet NSTextField* blocklistTeaserLabel_;
 	NSTimer* timerUpdater_;
 	NSDate* blockEndingDate_;

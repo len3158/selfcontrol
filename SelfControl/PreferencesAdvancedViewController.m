@@ -8,7 +8,7 @@
 
 #import "PreferencesAdvancedViewController.h"
 #import "SCSettings.h"
-#import "SCExceptionsWindowController.h"
+#import "Heimdall-Swift.h"
 
 @interface PreferencesAdvancedViewController ()
 
@@ -47,7 +47,7 @@
 }
 
 - (void)openExceptions:(id)sender {
-    [[SCExceptionsWindowController sharedController] showAndRefresh];
+    [[HDPermanentWindows shared] showExceptions];
 }
     
 #pragma mark MASPreferencesViewController

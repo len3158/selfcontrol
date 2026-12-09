@@ -22,8 +22,7 @@
 
 #import "AppController.h"
 #import "MASPreferencesWindowController.h"
-#import "SCPermanentBlockWindowController.h"
-#import "SCExceptionsWindowController.h"
+#import "Heimdall-Swift.h"
 #import "PreferencesGeneralViewController.h"
 #import "PreferencesAdvancedViewController.h"
 #import "SCTimeIntervalFormatter.h"
@@ -352,20 +351,6 @@
 }
 
 - (void)addPermanentBlockEntryPoints {
-    // main window: a "Permanent…" button in the top-right corner (functional placement;
-    // the visual design comes with the branding pass)
-    NSButton* permanent = [NSButton buttonWithTitle: NSLocalizedString(@"Permanent\u2026", nil) target: self action: @selector(showPermanentBlock:)];
-    permanent.controlSize = NSControlSizeSmall;
-    permanent.font = [NSFont systemFontOfSize: NSFont.smallSystemFontSize];
-    permanent.toolTip = NSLocalizedString(@"Start a block with no end date, fed by blocklists you subscribe to", nil);
-    permanent.translatesAutoresizingMaskIntoConstraints = NO;
-    NSView* content = initialWindow_.contentView;
-    [content addSubview: permanent];
-    [NSLayoutConstraint activateConstraints: @[
-        [permanent.topAnchor constraintEqualToAnchor: content.topAnchor constant: 8],
-        [permanent.trailingAnchor constraintEqualToAnchor: content.trailingAnchor constant: -10],
-    ]];
-
     // and a menu item in the application menu, below Settings
     NSMenu* appMenu = NSApp.mainMenu.itemArray.firstObject.submenu;
     NSMenuItem* item = [[NSMenuItem alloc] initWithTitle: NSLocalizedString(@"Permanent Block\u2026", nil) action: @selector(showPermanentBlock:) keyEquivalent: @""];
@@ -378,7 +363,7 @@
 }
 
 - (IBAction)showPermanentBlock:(id)sender {
-    [[SCPermanentBlockWindowController sharedController] showAndRefresh];
+    [[HDPermanentWindows shared] showPermanentBlock];
 }
 
 - (void)applicationDidFinishLaunching:(NSNotification *)aNotification {
@@ -452,9 +437,11 @@
     
     blocklistTeaserLabel_.stringValue = [SCUIUtilities blockTeaserStringWithMaxLength: 60];
     [self addPermanentBlockEntryPoints];
+    // the Liquid Glass interface replaces the window's old controls (outlets stay for the logic)
+    [HDMainWindow installIn: initialWindow_ actions: self];
     // launch arguments for screenshots / design review: -SCShowPermanentBlock YES, -SCShowExceptions YES
     if ([[NSUserDefaults standardUserDefaults] boolForKey: @"SCShowPermanentBlock"]) [self showPermanentBlock: self];
-    if ([[NSUserDefaults standardUserDefaults] boolForKey: @"SCShowExceptions"]) [[SCExceptionsWindowController sharedController] showAndRefresh];
+    if ([[NSUserDefaults standardUserDefaults] boolForKey: @"SCShowExceptions"]) [[HDPermanentWindows shared] showExceptions];
 
 	[self refreshUserInterface];
     

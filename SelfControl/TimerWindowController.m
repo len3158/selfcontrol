@@ -23,8 +23,7 @@
 
 
 #import "TimerWindowController.h"
-#import "SCHeimdallIconView.h"
-#import "SCRollingTimeView.h"
+#import "Heimdall-Swift.h"
 #import "SCUIUtilities.h"
 
 @interface TimerWindowController ()
@@ -125,26 +124,20 @@
 // Heimdall: the animated mark in place of the static icon, and the rolling countdown in
 // place of the plain time label (the label stays, hidden: the logic below reads it).
 - (void)installHeimdallViews {
-    if (rollingTimeView_ != nil) return;
-    NSView* content = self.window.contentView;
-    for (NSView* v in content.subviews) {
-        if ([v isKindOfClass: NSImageView.class]) {
-            heimdallIconView_ = [[SCHeimdallIconView alloc] initWithFrame: NSInsetRect(v.frame, -4, -4)];
-            heimdallIconView_.autoresizingMask = v.autoresizingMask;
-            [content addSubview: heimdallIconView_ positioned: NSWindowAbove relativeTo: v];
-            v.hidden = YES;
-            break;
-        }
-    }
-    // play the transformation once the window is on screen
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        [self->heimdallIconView_ setGuarding: YES animated: YES];
-    });
+    if (timerModel_ != nil) return;
+    timerModel_ = [HDTimerModel new];
+    [HDTimerWindow installIn: self.window model: timerModel_ actions: self];
+}
 
-    rollingTimeView_ = [[SCRollingTimeView alloc] initWithFrame: timerLabel_.frame];
-    rollingTimeView_.autoresizingMask = NSViewWidthSizable | NSViewMinYMargin;
-    [content addSubview: rollingTimeView_];
-    timerLabel_.alphaValue = 0;
+// Mirrors the (now hidden) classic controls into the SwiftUI view's model.
+- (void)syncTimerModelWithTime:(NSString*)timeString {
+    timerModel_.timeText = timeString;
+    NSString* teaser = [SCUIUtilities blockTeaserStringWithMaxLength: 45];
+    NSString* ends = [NSDateFormatter localizedStringFromDate: blockEndingDate_ dateStyle: NSDateFormatterNoStyle timeStyle: NSDateFormatterShortStyle];
+    timerModel_.subtitle = blockEndingDate_ ? [NSString stringWithFormat: @"%@ \u00B7 %@", teaser, [NSString stringWithFormat: NSLocalizedString(@"ends at %@", nil), ends]] : teaser;
+    timerModel_.canAddOrExtend = !addToBlockButton_.hidden && !extendBlockButton_.hidden;
+    timerModel_.showStopManually = !killBlockButton_.hidden;
+    timerModel_.notice = legacyBlockWarningLabel_.hidden ? @"" : legacyBlockWarningLabel_.stringValue;
 }
 
 - (void)blockEnded {
@@ -204,6 +197,7 @@
 			killBlockButton_.hidden = NO;
 		}
 
+        [self syncTimerModelWithTime: timerLabel_.stringValue];
 		return;
 	}
 
@@ -232,9 +226,7 @@
 
 	[timerLabel_ sizeToFit];
 	[timerLabel_ setFrame:NSRectFromCGRect(CGRectMake(0, timerLabel_.frame.origin.y, self.window.frame.size.width, timerLabel_.frame.size.height))];
-    // the rolling countdown sits where the label is, a little taller so digits can roll
-    rollingTimeView_.frame = NSInsetRect(timerLabel_.frame, 0, -8);
-    [rollingTimeView_ setText: timeString animated: YES];
+    [self syncTimerModelWithTime: timeString];
 	[self resetStrikes];
     
 	if([[NSUserDefaults standardUserDefaults] boolForKey: @"BadgeApplicationIcon"] && [blockEndingDate_ timeIntervalSinceNow] > 0) {
