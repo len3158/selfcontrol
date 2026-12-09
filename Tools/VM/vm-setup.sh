@@ -1,6 +1,6 @@
 #!/bin/zsh
 # One-time setup of a Tart test VM: SSH key login + test-only authorization rights.
-# Usage: Tools/vm/vm-setup.sh [vm-name]   (VM must be running; default login admin/admin)
+# Usage: Tools/VM/vm-setup.sh [vm-name]   (VM must be running; default login admin/admin)
 source "${0:A:h}/common.sh"
 
 if [[ ! -f "$VM_KEY" ]]; then

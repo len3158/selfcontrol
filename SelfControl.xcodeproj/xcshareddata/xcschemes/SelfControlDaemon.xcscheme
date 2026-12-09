@@ -16,7 +16,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "CB74D1052480E506002B2079"
                BuildableName = "selfcontrold"
-               BlueprintName = "selfcontrold"
+               BlueprintName = "SelfControlDaemon"
                ReferencedContainer = "container:SelfControl.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -46,7 +46,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "CB74D1052480E506002B2079"
             BuildableName = "selfcontrold"
-            BlueprintName = "selfcontrold"
+            BlueprintName = "SelfControlDaemon"
             ReferencedContainer = "container:SelfControl.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -63,7 +63,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "CB74D1052480E506002B2079"
             BuildableName = "selfcontrold"
-            BlueprintName = "selfcontrold"
+            BlueprintName = "SelfControlDaemon"
             ReferencedContainer = "container:SelfControl.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

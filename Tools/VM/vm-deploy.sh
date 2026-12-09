@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Build a Release SelfControl.app and install it into the VM's /Applications.
-# Usage: Tools/vm/vm-deploy.sh [vm-name]
+# Usage: Tools/VM/vm-deploy.sh [vm-name]
 source "${0:A:h}/common.sh"
 
 REPO="${0:A:h:h:h}"

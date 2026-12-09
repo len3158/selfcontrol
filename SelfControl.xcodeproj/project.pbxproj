@@ -71,7 +71,6 @@
 		CB5DFCBA2251DD1F0084CEC2 /* SCConstants.m in Sources */ = {isa = PBXBuildFile; fileRef = CB5DFCB62251DD1F0084CEC2 /* SCConstants.m */; };
 		CB5DFCBB2251DD1F0084CEC2 /* SCConstants.m in Sources */ = {isa = PBXBuildFile; fileRef = CB5DFCB62251DD1F0084CEC2 /* SCConstants.m */; };
 		CB5DFCBC2251DD1F0084CEC2 /* SCConstants.m in Sources */ = {isa = PBXBuildFile; fileRef = CB5DFCB62251DD1F0084CEC2 /* SCConstants.m */; };
-		CB62FC3024B11A4F00ADBC40 /* selfcontrold-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = CB62FC2F24B11A4F00ADBC40 /* selfcontrold-Info.plist */; };
 		CB62FC3E24B1298500ADBC40 /* SCDaemonBlockMethods.m in Sources */ = {isa = PBXBuildFile; fileRef = CB62FC3D24B1298500ADBC40 /* SCDaemonBlockMethods.m */; };
 		CB62FC3F24B1327A00ADBC40 /* SCMiscUtilities.m in Sources */ = {isa = PBXBuildFile; fileRef = CBB1731320F041F4007FCAE9 /* SCMiscUtilities.m */; };
 		CB62FC4024B1327D00ADBC40 /* SCSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = CBF3B573217BADD7006D5F52 /* SCSettings.m */; };
@@ -585,7 +584,7 @@
 		CB5888B225F6056400B5C64D /* HostFileBlockerSet.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = HostFileBlockerSet.m; sourceTree = "<group>"; };
 		CB5DFCB52251DD1F0084CEC2 /* SCConstants.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SCConstants.h; sourceTree = "<group>"; };
 		CB5DFCB62251DD1F0084CEC2 /* SCConstants.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SCConstants.m; sourceTree = "<group>"; };
-		CB62FC2F24B11A4F00ADBC40 /* selfcontrold-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "selfcontrold-Info.plist"; sourceTree = "<group>"; };
+		CB62FC2F24B11A4F00ADBC40 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		CB62FC3924B124B900ADBC40 /* SCXPCClient.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SCXPCClient.h; sourceTree = "<group>"; };
 		CB62FC3A24B124B900ADBC40 /* SCXPCClient.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SCXPCClient.m; sourceTree = "<group>"; };
 		CB62FC3C24B1298500ADBC40 /* SCDaemonBlockMethods.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SCDaemonBlockMethods.h; sourceTree = "<group>"; };
@@ -848,12 +847,12 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		0537DE9EF3940A0CD37F550E /* Helper */ = {
+		0537DE9EF3940A0CD37F550E /* SelfControlKillerHelper */ = {
 			isa = PBXGroup;
 			children = (
 				CB9C811D19CFBA8500CDCAE1 /* main.m */,
 			);
-			path = Helper;
+			path = SelfControlKillerHelper;
 			sourceTree = "<group>";
 		};
 		0A2A419EF6D43D0AB4DCA1C3 /* Resources */ = {
@@ -894,12 +893,13 @@
 		29B97314FDCFA39411CA2CEA = {
 			isa = PBXGroup;
 			children = (
-				6BFBC0417A52539BBB1CDF6A /* App */,
-				2AD59498CBC2FD598F9CCE76 /* CLI */,
-				CB1CA64C25ABA5990084A551 /* Common */,
-				CB74D121248371E7002B2079 /* Daemon */,
-				49A7DAE118A01BE3D47C8C95 /* Killer */,
-				4AC9E5CBCA89B83AEC7015E6 /* Tests */,
+				6BFBC0417A52539BBB1CDF6A /* SelfControl */,
+				2AD59498CBC2FD598F9CCE76 /* SelfControlCLI */,
+				CB74D121248371E7002B2079 /* SelfControlDaemon */,
+				3BC1AFE43EE6ED4ED91A5C8A /* SelfControlKiller */,
+				0537DE9EF3940A0CD37F550E /* SelfControlKillerHelper */,
+				4AC9E5CBCA89B83AEC7015E6 /* SelfControlTests */,
+				CB1CA64C25ABA5990084A551 /* Shared */,
 				995DFE8E25ED07DFF569EB92 /* Vendor */,
 				EA9145B7D9F95A00C15469AA /* Config */,
 				29B97323FDCFA39411CA2CEA /* Frameworks */,
@@ -926,16 +926,16 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
-		2AD59498CBC2FD598F9CCE76 /* CLI */ = {
+		2AD59498CBC2FD598F9CCE76 /* SelfControlCLI */ = {
 			isa = PBXGroup;
 			children = (
 				CB1CA68425ABAA360084A551 /* Info.plist */,
 				CBA2AFD80F39EC46005AFEBE /* main.m */,
 			);
-			path = CLI;
+			path = SelfControlCLI;
 			sourceTree = "<group>";
 		};
-		3BC1AFE43EE6ED4ED91A5C8A /* App */ = {
+		3BC1AFE43EE6ED4ED91A5C8A /* SelfControlKiller */ = {
 			isa = PBXGroup;
 			children = (
 				CB9C80FD19CFB79700CDCAE1 /* AppDelegate.h */,
@@ -945,25 +945,16 @@
 				CB9C810219CFB79700CDCAE1 /* MainMenu.xib */,
 				CB6840A4247A3E5500E51564 /* SelfControlKillerIcon.icns */,
 			);
-			path = App;
+			path = SelfControlKiller;
 			sourceTree = "<group>";
 		};
-		49A7DAE118A01BE3D47C8C95 /* Killer */ = {
-			isa = PBXGroup;
-			children = (
-				3BC1AFE43EE6ED4ED91A5C8A /* App */,
-				0537DE9EF3940A0CD37F550E /* Helper */,
-			);
-			path = Killer;
-			sourceTree = "<group>";
-		};
-		4AC9E5CBCA89B83AEC7015E6 /* Tests */ = {
+		4AC9E5CBCA89B83AEC7015E6 /* SelfControlTests */ = {
 			isa = PBXGroup;
 			children = (
 				CB0EEF6120FD8CE00024D27B /* Info.plist */,
 				CB0EEF7720FE49020024D27B /* SCUtilityTests.m */,
 			);
-			path = Tests;
+			path = SelfControlTests;
 			sourceTree = "<group>";
 		};
 		67105C70E3BA2FEB5FC058D8 /* ArgumentParser */ = {
@@ -980,7 +971,7 @@
 			path = ArgumentParser;
 			sourceTree = "<group>";
 		};
-		6BFBC0417A52539BBB1CDF6A /* App */ = {
+		6BFBC0417A52539BBB1CDF6A /* SelfControl */ = {
 			isa = PBXGroup;
 			children = (
 				CB529BBD0F32B7ED00564FB8 /* AppController.h */,
@@ -1003,7 +994,7 @@
 				CBEE50C00F48C21F00F5DF1C /* TimerWindowController.m */,
 				0A2A419EF6D43D0AB4DCA1C3 /* Resources */,
 			);
-			path = App;
+			path = SelfControl;
 			sourceTree = "<group>";
 		};
 		971C01B3D55FF32FB74C22DE /* release */ = {
@@ -1066,7 +1057,7 @@
 			path = LetsMove;
 			sourceTree = "<group>";
 		};
-		CB1CA64C25ABA5990084A551 /* Common */ = {
+		CB1CA64C25ABA5990084A551 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
 				CB81AAB625B7E6C7006956F7 /* DeprecationSilencers.h */,
@@ -1093,10 +1084,10 @@
 				FB4B575F6FDF5D8D00066778 /* Resources */,
 				CB81A9E325B7C2B9006956F7 /* Utility */,
 			);
-			path = Common;
+			path = Shared;
 			sourceTree = "<group>";
 		};
-		CB74D121248371E7002B2079 /* Daemon */ = {
+		CB74D121248371E7002B2079 /* SelfControlDaemon */ = {
 			isa = PBXGroup;
 			children = (
 				CB74D1032480E4D9002B2079 /* DaemonMain.m */,
@@ -1107,9 +1098,9 @@
 				CB74D122248374E6002B2079 /* SCDaemonProtocol.h */,
 				CB8086D224837607004B88BD /* SCDaemonXPC.h */,
 				CB8086D324837607004B88BD /* SCDaemonXPC.m */,
-				CB62FC2F24B11A4F00ADBC40 /* selfcontrold-Info.plist */,
+				CB62FC2F24B11A4F00ADBC40 /* Info.plist */,
 			);
-			path = Daemon;
+			path = SelfControlDaemon;
 			sourceTree = "<group>";
 		};
 		CB81A9E325B7C2B9006956F7 /* Utility */ = {
@@ -1313,9 +1304,9 @@
 			productReference = CB0EEF5D20FD8CE00024D27B /* SelfControlTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		CB74D1052480E506002B2079 /* selfcontrold */ = {
+		CB74D1052480E506002B2079 /* SelfControlDaemon */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = CB74D11A2480E506002B2079 /* Build configuration list for PBXNativeTarget "selfcontrold" */;
+			buildConfigurationList = CB74D11A2480E506002B2079 /* Build configuration list for PBXNativeTarget "SelfControlDaemon" */;
 			buildPhases = (
 				CB74D1072480E506002B2079 /* Sources */,
 				CB74D1142480E506002B2079 /* Frameworks */,
@@ -1324,7 +1315,7 @@
 			);
 			dependencies = (
 			);
-			name = selfcontrold;
+			name = SelfControlDaemon;
 			packageProductDependencies = (
 				D7CDB5014C21D2D201351BD5 /* Sentry */,
 			);
@@ -1332,9 +1323,9 @@
 			productReference = CB74D11D2480E506002B2079 /* selfcontrold */;
 			productType = "com.apple.product-type.tool";
 		};
-		CB9C80F619CFB79700CDCAE1 /* SelfControl Killer */ = {
+		CB9C80F619CFB79700CDCAE1 /* SelfControlKiller */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = CB9C811119CFB79700CDCAE1 /* Build configuration list for PBXNativeTarget "SelfControl Killer" */;
+			buildConfigurationList = CB9C811119CFB79700CDCAE1 /* Build configuration list for PBXNativeTarget "SelfControlKiller" */;
 			buildPhases = (
 				CB9C80F319CFB79700CDCAE1 /* Sources */,
 				CB9C80F419CFB79700CDCAE1 /* Frameworks */,
@@ -1346,7 +1337,7 @@
 			dependencies = (
 				9E4DCD38CD096224BD9DF9B5 /* PBXTargetDependency */,
 			);
-			name = "SelfControl Killer";
+			name = SelfControlKiller;
 			packageProductDependencies = (
 				B480E140807F133DDB153E15 /* Sentry */,
 			);
@@ -1354,9 +1345,9 @@
 			productReference = CB9C80F719CFB79700CDCAE1 /* SelfControl Killer.app */;
 			productType = "com.apple.product-type.application";
 		};
-		CB9C811A19CFBA8500CDCAE1 /* SCKillerHelper */ = {
+		CB9C811A19CFBA8500CDCAE1 /* SelfControlKillerHelper */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = CB9C811F19CFBA8500CDCAE1 /* Build configuration list for PBXNativeTarget "SCKillerHelper" */;
+			buildConfigurationList = CB9C811F19CFBA8500CDCAE1 /* Build configuration list for PBXNativeTarget "SelfControlKillerHelper" */;
 			buildPhases = (
 				CB9C811719CFBA8500CDCAE1 /* Sources */,
 				CB9C811819CFBA8500CDCAE1 /* Frameworks */,
@@ -1365,7 +1356,7 @@
 			);
 			dependencies = (
 			);
-			name = SCKillerHelper;
+			name = SelfControlKillerHelper;
 			packageProductDependencies = (
 				91E2AD9CD6E06367D5CE3D19 /* Sentry */,
 			);
@@ -1373,9 +1364,9 @@
 			productReference = CB9C811B19CFBA8500CDCAE1 /* SCKillerHelper */;
 			productType = "com.apple.product-type.tool";
 		};
-		CBA2AFD10F39EC12005AFEBE /* selfcontrol-cli */ = {
+		CBA2AFD10F39EC12005AFEBE /* SelfControlCLI */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = CBA2AFD60F39EC33005AFEBE /* Build configuration list for PBXNativeTarget "selfcontrol-cli" */;
+			buildConfigurationList = CBA2AFD60F39EC33005AFEBE /* Build configuration list for PBXNativeTarget "SelfControlCLI" */;
 			buildPhases = (
 				CBA2AFCF0F39EC12005AFEBE /* Sources */,
 				CB54D4490F93E32B00AA22E9 /* Frameworks */,
@@ -1384,7 +1375,7 @@
 			);
 			dependencies = (
 			);
-			name = "selfcontrol-cli";
+			name = SelfControlCLI;
 			packageProductDependencies = (
 				4BAD0FF9A4729DE6CFA33B3C /* Sentry */,
 			);
@@ -1486,11 +1477,11 @@
 			projectRoot = "";
 			targets = (
 				8D1107260486CEB800E47090 /* SelfControl */,
-				CBA2AFD10F39EC12005AFEBE /* selfcontrol-cli */,
-				CB9C80F619CFB79700CDCAE1 /* SelfControl Killer */,
-				CB9C811A19CFBA8500CDCAE1 /* SCKillerHelper */,
+				CBA2AFD10F39EC12005AFEBE /* SelfControlCLI */,
+				CB9C80F619CFB79700CDCAE1 /* SelfControlKiller */,
+				CB9C811A19CFBA8500CDCAE1 /* SelfControlKillerHelper */,
 				CB0EEF5C20FD8CE00024D27B /* SelfControlTests */,
-				CB74D1052480E506002B2079 /* selfcontrold */,
+				CB74D1052480E506002B2079 /* SelfControlDaemon */,
 			);
 		};
 /* End PBXProject section */
@@ -1760,7 +1751,6 @@
 				CB9366E80F85BEF100EF284E /* NSRemoveTemplate.jpg in Resources */,
 				CB9366E90F85BEF100EF284E /* NSAddTemplate.jpg in Resources */,
 				CBDB118C2084239D0010397E /* FirstTime.xib in Resources */,
-				CB62FC3024B11A4F00ADBC40 /* selfcontrold-Info.plist in Resources */,
 				CBBF4EE515830D7300E364D9 /* TimerWindow.xib in Resources */,
 				CB0385E219D77051004614B6 /* PreferencesGeneralViewController.xib in Resources */,
 				CB40A8680FBC7DE700167727 /* SelfControlBlocklist.icns in Resources */,
@@ -1804,7 +1794,7 @@
 			inputFileListPaths = (
 			);
 			inputPaths = (
-				"$(SRCROOT)/Daemon/generate-launchd-plist.sh",
+				"$(SRCROOT)/SelfControlDaemon/generate-launchd-plist.sh",
 				"$(SRCROOT)/Config/Base.xcconfig",
 			);
 			name = "Generate helper daemon launchd plist";
@@ -1815,7 +1805,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "exec \"${SRCROOT}/Daemon/generate-launchd-plist.sh\"";
+			shellScript = "exec \"${SRCROOT}/SelfControlDaemon/generate-launchd-plist.sh\"";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -2012,7 +2002,7 @@
 		9E4DCD38CD096224BD9DF9B5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = SCKillerHelper;
-			target = CB9C811A19CFBA8500CDCAE1 /* SCKillerHelper */;
+			target = CB9C811A19CFBA8500CDCAE1 /* SelfControlKillerHelper */;
 			targetProxy = 7128922C5FE362F6944EE0C5 /* PBXContainerItemProxy */;
 		};
 		CB0EEF6320FD8CE00024D27B /* PBXTargetDependency */ = {
@@ -2219,8 +2209,8 @@
 				GCC_MODEL_TUNING = G5;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
-				GCC_PREFIX_HEADER = Common/SelfControl_Prefix.pch;
-				INFOPLIST_FILE = App/Info.plist;
+				GCC_PREFIX_HEADER = Shared/SelfControl_Prefix.pch;
+				INFOPLIST_FILE = SelfControl/Info.plist;
 				INSTALL_PATH = "$(HOME)/Applications";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX)";
@@ -2247,8 +2237,8 @@
 				);
 				GCC_MODEL_TUNING = G5;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
-				GCC_PREFIX_HEADER = Common/SelfControl_Prefix.pch;
-				INFOPLIST_FILE = App/Info.plist;
+				GCC_PREFIX_HEADER = Shared/SelfControl_Prefix.pch;
+				INFOPLIST_FILE = SelfControl/Info.plist;
 				INSTALL_PATH = "$(HOME)/Applications";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX)";
@@ -2386,7 +2376,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_OPTIMIZATION_LEVEL = 0;
-				GCC_PREFIX_HEADER = Common/SelfControl_Prefix.pch;
+				GCC_PREFIX_HEADER = Shared/SelfControl_Prefix.pch;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
 					"TESTING=1",
@@ -2394,7 +2384,7 @@
 				);
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				INFOPLIST_FILE = Tests/Info.plist;
+				INFOPLIST_FILE = SelfControlTests/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
 				MTL_ENABLE_DEBUG_INFO = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).tests";
@@ -2419,14 +2409,14 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				ENABLE_NS_ASSERTIONS = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_PREFIX_HEADER = Common/SelfControl_Prefix.pch;
+				GCC_PREFIX_HEADER = Shared/SelfControl_Prefix.pch;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"TESTING=1",
 					"$(inherited)",
 				);
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				INFOPLIST_FILE = Tests/Info.plist;
+				INFOPLIST_FILE = SelfControlTests/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
 				MTL_ENABLE_DEBUG_INFO = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).tests";
@@ -2449,9 +2439,9 @@
 				GCC_NO_COMMON_BLOCKS = NO;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
-				GCC_PREFIX_HEADER = Common/SelfControl_Prefix.pch;
+				GCC_PREFIX_HEADER = Shared/SelfControl_Prefix.pch;
 				GCC_VERSION = "";
-				INFOPLIST_FILE = "Daemon/selfcontrold-Info.plist";
+				INFOPLIST_FILE = SelfControlDaemon/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).daemon";
 				PRODUCT_NAME = selfcontrold;
@@ -2474,9 +2464,9 @@
 				GCC_MODEL_TUNING = G5;
 				GCC_NO_COMMON_BLOCKS = NO;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
-				GCC_PREFIX_HEADER = Common/SelfControl_Prefix.pch;
+				GCC_PREFIX_HEADER = Shared/SelfControl_Prefix.pch;
 				GCC_VERSION = "";
-				INFOPLIST_FILE = "Daemon/selfcontrold-Info.plist";
+				INFOPLIST_FILE = SelfControlDaemon/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).daemon";
 				PRODUCT_NAME = selfcontrold;
@@ -2509,7 +2499,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_OPTIMIZATION_LEVEL = 0;
-				GCC_PREFIX_HEADER = Common/SelfControl_Prefix.pch;
+				GCC_PREFIX_HEADER = Shared/SelfControl_Prefix.pch;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
 					"$(inherited)",
@@ -2520,11 +2510,11 @@
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
-				INFOPLIST_FILE = Killer/App/Info.plist;
+				INFOPLIST_FILE = SelfControlKiller/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MTL_ENABLE_DEBUG_INFO = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).killer";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "SelfControl Killer";
 			};
 			name = Debug;
 		};
@@ -2550,17 +2540,17 @@
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
-				GCC_PREFIX_HEADER = Common/SelfControl_Prefix.pch;
+				GCC_PREFIX_HEADER = Shared/SelfControl_Prefix.pch;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
-				INFOPLIST_FILE = Killer/App/Info.plist;
+				INFOPLIST_FILE = SelfControlKiller/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MTL_ENABLE_DEBUG_INFO = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).killer";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = "SelfControl Killer";
 			};
 			name = Release;
 		};
@@ -2585,7 +2575,7 @@
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = NO;
 				GCC_OPTIMIZATION_LEVEL = 0;
-				GCC_PREFIX_HEADER = Common/SelfControl_Prefix.pch;
+				GCC_PREFIX_HEADER = Shared/SelfControl_Prefix.pch;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
 					"$(inherited)",
@@ -2598,7 +2588,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).killer-helper";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = SCKillerHelper;
 				SKIP_INSTALL = YES;
 			};
 			name = Debug;
@@ -2624,7 +2614,7 @@
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_NO_COMMON_BLOCKS = NO;
-				GCC_PREFIX_HEADER = Common/SelfControl_Prefix.pch;
+				GCC_PREFIX_HEADER = Shared/SelfControl_Prefix.pch;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
@@ -2632,7 +2622,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).killer-helper";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_NAME = SCKillerHelper;
 				SKIP_INSTALL = YES;
 			};
 			name = Release;
@@ -2652,13 +2642,13 @@
 				GCC_NO_COMMON_BLOCKS = NO;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
-				GCC_PREFIX_HEADER = Common/SelfControl_Prefix.pch;
+				GCC_PREFIX_HEADER = Shared/SelfControl_Prefix.pch;
 				GCC_VERSION = "";
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SRCROOT)/Vendor/ArgumentParser/ArgumentParser",
 				);
-				INFOPLIST_FILE = CLI/Info.plist;
+				INFOPLIST_FILE = SelfControlCLI/Info.plist;
 				INFOPLIST_PREPROCESS = YES;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).cli";
@@ -2682,13 +2672,13 @@
 				GCC_MODEL_TUNING = G5;
 				GCC_NO_COMMON_BLOCKS = NO;
 				GCC_PRECOMPILE_PREFIX_HEADER = YES;
-				GCC_PREFIX_HEADER = Common/SelfControl_Prefix.pch;
+				GCC_PREFIX_HEADER = Shared/SelfControl_Prefix.pch;
 				GCC_VERSION = "";
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SRCROOT)/Vendor/ArgumentParser/ArgumentParser",
 				);
-				INFOPLIST_FILE = CLI/Info.plist;
+				INFOPLIST_FILE = SelfControlCLI/Info.plist;
 				INFOPLIST_PREPROCESS = YES;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).cli";
@@ -2729,7 +2719,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		CB74D11A2480E506002B2079 /* Build configuration list for PBXNativeTarget "selfcontrold" */ = {
+		CB74D11A2480E506002B2079 /* Build configuration list for PBXNativeTarget "SelfControlDaemon" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				CB74D11B2480E506002B2079 /* Debug */,
@@ -2738,7 +2728,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		CB9C811119CFB79700CDCAE1 /* Build configuration list for PBXNativeTarget "SelfControl Killer" */ = {
+		CB9C811119CFB79700CDCAE1 /* Build configuration list for PBXNativeTarget "SelfControlKiller" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				CB9C811219CFB79700CDCAE1 /* Debug */,
@@ -2747,7 +2737,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		CB9C811F19CFBA8500CDCAE1 /* Build configuration list for PBXNativeTarget "SCKillerHelper" */ = {
+		CB9C811F19CFBA8500CDCAE1 /* Build configuration list for PBXNativeTarget "SelfControlKillerHelper" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				CB9C812019CFBA8500CDCAE1 /* Debug */,
@@ -2756,7 +2746,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		CBA2AFD60F39EC33005AFEBE /* Build configuration list for PBXNativeTarget "selfcontrol-cli" */ = {
+		CBA2AFD60F39EC33005AFEBE /* Build configuration list for PBXNativeTarget "SelfControlCLI" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				CBA2AFD40F39EC14005AFEBE /* Debug */,

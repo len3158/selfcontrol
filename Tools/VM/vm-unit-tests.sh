@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Build the unit-test bundle and run it inside the VM (no Xcode needed there):
 # Xcode's XCTest runtime is copied over alongside the bundle.
-# Usage: Tools/vm/vm-unit-tests.sh [vm-name]
+# Usage: Tools/VM/vm-unit-tests.sh [vm-name]
 source "${0:A:h}/common.sh"
 
 REPO="${0:A:h:h:h}"

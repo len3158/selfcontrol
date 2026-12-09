@@ -13,7 +13,7 @@ Fixed constraints:
 - NextDNS stays a separate, optional layer. The permanent block must not depend on it.
 - Never fetch or visit adult sites, in code or in tests. Only the blocklist file is
   downloaded. Tests use `example.com`-style domains.
-- Test in the VM (`Tools/vm/`) before installing anywhere else.
+- Test in the VM (`Tools/VM/`) before installing anywhere else.
 - Decided: new list entries become permanent immediately.
 
 ## 1. How it fits the existing code
@@ -176,5 +176,5 @@ and shares only the daemon:
 3. CLI commands (`permanent status/enable/request-removal/confirm-removal/emergency`) for
    scripted VM tests.
 4. App UI: enable flow with typed confirmation, emergency code display, removal requests.
-5. VM end-to-end tests (extending `Tools/vm/vm-test-block.sh`), including reboot,
+5. VM end-to-end tests (extending `Tools/VM/vm-test-block.sh`), including reboot,
    tampering and a rejected bad update, all with harmless domains.

@@ -1,6 +1,6 @@
 #!/bin/zsh
 # End-to-end block test inside a Tart VM. Only uses example.com.
-# Usage: Tools/vm/vm-test-block.sh [vm-name] [--reboot]
+# Usage: Tools/VM/vm-test-block.sh [vm-name] [--reboot]
 #   --reboot  also restart the VM mid-block and check the block is re-applied
 source "${0:A:h}/common.sh"
 

@@ -13,16 +13,16 @@ Test only against harmless domains such as `example.com`.
 export TART_HOME="/Volumes/<APFS volume>/tart"     # VM images are ~30 GB; keep them off the boot disk if needed
 tart clone ghcr.io/cirruslabs/macos-tahoe-vanilla:26.6.2 sc-tahoe
 tart run sc-tahoe &                                 # with a window: needed once for the approval below
-Tools/vm/vm-setup.sh sc-tahoe                       # installs an SSH key (default login admin/admin)
+Tools/VM/vm-setup.sh sc-tahoe                       # installs an SSH key (default login admin/admin)
 ```
 
 ## Every change
 
 ```sh
-Tools/vm/vm-deploy.sh sc-tahoe                      # build Release and install into the VM's /Applications
-Tools/vm/vm-test-block.sh sc-tahoe                  # end-to-end block test
-Tools/vm/vm-test-block.sh sc-tahoe --reboot         # also checks the block survives a restart
-Tools/vm/vm-unit-tests.sh sc-tahoe                  # unit tests, run inside the VM
+Tools/VM/vm-deploy.sh sc-tahoe                      # build Release and install into the VM's /Applications
+Tools/VM/vm-test-block.sh sc-tahoe                  # end-to-end block test
+Tools/VM/vm-test-block.sh sc-tahoe --reboot         # also checks the block survives a restart
+Tools/VM/vm-unit-tests.sh sc-tahoe                  # unit tests, run inside the VM
 ```
 
 ## Approving the helper (once per VM, needs the VM window)
