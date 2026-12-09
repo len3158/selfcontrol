@@ -45,7 +45,7 @@ The layout follows Xcode's own templates: one folder per target, named like the 
 | `Shared/` | Code used by several targets: settings, XPC client, errors, `BlockManagement/` (hosts file and pf), `Utility/` |
 | `Vendor/` | Third-party code: ArgumentParser (git submodule), Sparkle.framework, LetsMove |
 | `Config/` | Shared build settings (`Base.xcconfig`) and the template for local overrides |
-| `Tools/` | `VM/` test scripts and upstream's `Release/` script |
+| `Tools/` | `VM/`: scripts to build, install and test in a macOS VM |
 | `Documentation/` | Design notes (`PermanentBlockDesign.md`) and icon sources (`Design/`) |
 
 [website]: https://selfcontrolapp.com/
