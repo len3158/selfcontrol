@@ -30,11 +30,30 @@ pf_has_rules() { vm "sudo pfctl -a '$PREFIX' -sr 2>/dev/null | grep -q block"; }
 reachable()    { vm "curl -s -m 8 -o /dev/null https://$DOMAIN"; }
 daemon_up()    { vm "sudo launchctl print system/$LABEL 2>/dev/null | grep -q 'state = running'"; }
 
+# DNS filter (Documentation/PermanentBlockDesign.md section 2). RANDOM_SUB is a made-up
+# subdomain: /etc/hosts can't block it, only the filter's wildcard matching can.
+RANDOM_SUB="zz$RANDOM$RANDOM.sub.$DOMAIN"
+OTHER=example.org   # never blocked; must keep resolving through the filter
+resolves_to()   { vm "dscacheutil -q host -a name $1 2>/dev/null | awk '/^ip_address/ {print \$2; exit}'"; }
+dns_redirected(){ vm "networksetup -listallnetworkservices | tail -n +2 | grep -v '^\*' | while read -r s; do networksetup -getdnsservers \"\$s\"; done | grep -qx 127.0.0.1"; }
+direct_dns_ok() { vm "dig +time=3 +tries=1 +short A $OTHER @1.1.1.1 | grep -qE '^[0-9.]+\$'"; }   # as the normal user
+
+check_dns_filter() {
+  local when="$1"
+  [[ "$(resolves_to $RANDOM_SUB)" == "0.0.0.0" ]] && pass "$when: random subdomain of $DOMAIN blocked by the DNS filter" \
+                                                    || fail "$when: random subdomain of $DOMAIN not blocked ($(resolves_to $RANDOM_SUB))"
+  local other="$(resolves_to $OTHER)"
+  [[ -n "$other" && "$other" != "0.0.0.0" ]] && pass "$when: unblocked names still resolve" || fail "$when: $OTHER doesn't resolve ($other)"
+  dns_redirected && pass "$when: system DNS points at the filter" || fail "$when: system DNS not redirected"
+  direct_dns_ok  && fail "$when: a normal user can query 1.1.1.1 directly (bypass)" || pass "$when: direct DNS to other servers is blocked"
+}
+
 check_blocked() {
   local when="$1"
   [[ "$(is_running)" == "YES" ]] && pass "$when: CLI reports block running" || fail "$when: CLI does not report a block"
   hosts_has    && pass "$when: /etc/hosts has $DOMAIN inside our markers" || fail "$when: hosts entries missing"
   pf_has_rules && pass "$when: pf anchor $PREFIX has block rules"       || fail "$when: pf rules missing"
+  vm "sudo pfctl -s info 2>/dev/null | grep -q 'Status: Enabled'" && pass "$when: pf is enabled" || fail "$when: pf is disabled (rules not enforced)"
   reachable    && fail "$when: $DOMAIN is still reachable"                || pass "$when: $DOMAIN is unreachable"
   daemon_up    && pass "$when: daemon running"                            || fail "$when: daemon not running"
 }
@@ -55,6 +74,13 @@ if print -r -- "$OUT" | grep -q "ERROR"; then
 fi
 sleep 5
 check_blocked "after start"
+check_dns_filter "after start"
+
+info "killing the daemon mid-block: launchd must restart it and the filter must come back"
+vm "sudo pkill -9 -x selfcontrold" || true
+sleep 15
+daemon_up && pass "daemon restarted after being killed" || fail "daemon did not restart"
+check_dns_filter "after daemon kill"
 
 info "security (#946): forged settings notification from an unprivileged process"
 vm "osascript -l JavaScript -e '
@@ -78,6 +104,7 @@ if (( DO_REBOOT )); then
   for _ in {1..60}; do vm true 2>/dev/null && break; sleep 5; done
   sleep 20
   check_blocked "after reboot"
+  check_dns_filter "after reboot"
 fi
 
 info "waiting for the block to end"
@@ -90,6 +117,10 @@ sleep 10
 hosts_has    && fail "hosts entries left behind"                       || pass "hosts entries removed"
 pf_has_rules && fail "pf rules left behind"                            || pass "pf rules removed"
 reachable    && pass "$DOMAIN reachable again"                         || fail "$DOMAIN still unreachable"
+dns_redirected && fail "system DNS still points at the filter" || pass "system DNS restored"
+vm "test ! -e /usr/local/etc/$PREFIX.dns-backup.plist" && pass "DNS backup removed" || fail "DNS backup left behind"
+direct_dns_ok  && pass "direct DNS works again" || fail "direct DNS still blocked"
+r="$(resolves_to $RANDOM_SUB)"; [[ "$r" != "0.0.0.0" ]] && pass "subdomain no longer blocked" || fail "subdomain still blocked"
 
 info "daemon should exit by itself when idle (up to ~3 min)"
 for _ in {1..40}; do daemon_up || break; sleep 5; done
