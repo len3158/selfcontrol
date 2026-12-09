@@ -241,9 +241,26 @@ NSFileHandle* appendFileHandle;
 	[pfConf writeToFile: @"/etc/pf.conf" atomically: true encoding: NSUTF8StringEncoding error: nil];
 }
 
++ (BOOL)isEnabled {
+	NSTask* task = [NSTask new];
+	task.executableURL = [NSURL fileURLWithPath: kPfctlExecutablePath];
+	task.arguments = @[@"-s", @"info"];
+	NSPipe* pipe = [NSPipe pipe];
+	task.standardOutput = pipe;
+	task.standardError = [NSFileHandle fileHandleWithNullDevice];
+	if (![task launchAndReturnError: nil]) return NO;
+	NSData* out = [pipe.fileHandleForReading readDataToEndOfFile];
+	[task waitUntilExit];
+	NSString* info = [[NSString alloc] initWithData: out encoding: NSUTF8StringEncoding];
+	return [info rangeOfString: @"Status: Enabled"].location != NSNotFound;
+}
+
 - (BOOL)containsSelfControlBlock {
 	NSString* mainConf = [NSString stringWithContentsOfFile: @"/etc/pf.conf" encoding: NSUTF8StringEncoding error: nil];
-	return mainConf != nil && [mainConf rangeOfString: kQuotedAnchorName].location != NSNotFound;
+	if (mainConf == nil || [mainConf rangeOfString: kQuotedAnchorName].location == NSNotFound) return NO;
+	// After a reboot macOS loads pf.conf but leaves pf disabled, so the rules are there but
+	// not enforced. Report that as "missing" so the integrity check re-enables pf.
+	return [PacketFilter isEnabled];
 }
 
 @end

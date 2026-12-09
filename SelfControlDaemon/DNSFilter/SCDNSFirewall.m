@@ -4,6 +4,7 @@
 //
 
 #import "SCDNSFirewall.h"
+#import "PacketFilter.h"
 
 static NSString* const kPfctl = @"/sbin/pfctl";
 static NSString* const kPfConf = @"/etc/pf.conf";
@@ -39,7 +40,8 @@ static NSString* const kQuotedName = @"\"" SC_BUNDLE_PREFIX_STR ".dns\"";
     NSString* conf = [NSString stringWithContentsOfFile: kPfConf encoding: NSUTF8StringEncoding error: nil];
     if ([conf rangeOfString: kQuotedName].location == NSNotFound) return NO;
     NSString* loaded = [self pfctl: @[@"-a", SC_DNS_PF_ANCHOR_NAME, @"-sr"] status: NULL];
-    return [loaded rangeOfString: @"block drop out quick"].location != NSNotFound;
+    // rules loaded but pf disabled (e.g. after a reboot) means not enforced
+    return [loaded rangeOfString: @"block drop out quick"].location != NSNotFound && [PacketFilter isEnabled];
 }
 
 + (BOOL)install {
@@ -61,7 +63,9 @@ static NSString* const kQuotedName = @"\"" SC_BUNDLE_PREFIX_STR ".dns\"";
     }
 
     // Enable pf with our own reference token (released in -remove), and load the rules.
-    BOOL haveToken = [NSFileManager.defaultManager fileExistsAtPath: SC_DNS_PF_TOKEN_PATH];
+    // A token file from before a reboot is stale (pf starts disabled), so take a new one
+    // whenever pf isn't enabled.
+    BOOL haveToken = [NSFileManager.defaultManager fileExistsAtPath: SC_DNS_PF_TOKEN_PATH] && [PacketFilter isEnabled];
     int status = 0;
     NSString* out = [self pfctl: haveToken ? @[@"-f", kPfConf] : @[@"-E", @"-f", kPfConf] status: &status];
     if (!haveToken) {

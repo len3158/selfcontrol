@@ -25,6 +25,8 @@
 - (int)startBlock;
 - (int)stopBlock:(BOOL)force;
 - (void)addSelfControlConfig;
+// YES if pf is currently enabled (pfctl -s info)
++ (BOOL)isEnabled;
 - (BOOL)containsSelfControlBlock;
 - (void)enterAppendMode;
 - (void)finishAppending;
