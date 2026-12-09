@@ -36,58 +36,15 @@
         }
     }
     
-    NSString* startStr;
+    // Privacy: never show any blocked domain in the UI (screenshots and screen sharing
+    // would expose it). Only the count is shown. maxStringLen is kept for callers.
+    (void)maxStringLen;
+    NSUInteger count = blocklist.count;
+    NSString* sites = [NSString stringWithFormat: @"%lu %@", (unsigned long)count, count == 1 ? @"site" : @"sites"];
     if (isAllowlist) {
-        startStr = @"Blocking the entire Internet EXCEPT ";
-    } else {
-        startStr = @"Blocking ";
+        return [NSString stringWithFormat: @"Blocking the entire Internet except %@", sites];
     }
-    
-    NSMutableString* siteStr = [NSMutableString stringWithCapacity: (NSUInteger)maxStringLen];
-    NSInteger ESTIMATED_OTHERS_STR_LEN = 15; // this is a guesstimate of how long the end-string will be - we don't really know yet
-    NSInteger MAX_SITE_CHARS = (NSInteger)maxStringLen - (NSInteger)startStr.length - ESTIMATED_OTHERS_STR_LEN;
-    NSInteger MAX_HOSTS_IN_STRING = 3;
-    NSInteger hostsInString = 0;
-    NSInteger curIndex = 0;
-
-    for (NSString* hostString in blocklist) {
-        // don't go over our max host allotment
-        if (hostsInString + 1 > MAX_HOSTS_IN_STRING) break;
-
-        // don't go over our max string length
-        if ((NSInteger)hostString.length + (NSInteger)siteStr.length > MAX_SITE_CHARS) break;
-
-        if (hostsInString > 0) {
-            if (blocklist.count > 2) {
-                [siteStr appendString: @", "];
-            } else {
-                [siteStr appendString: @" "];
-            }
-        }
-        
-        if (curIndex == ((NSInteger)blocklist.count - 1) && (NSInteger)blocklist.count > 1) {
-            [siteStr appendFormat: @"and %@", hostString];
-        } else {
-            [siteStr appendString: hostString];
-        }
-
-        hostsInString++;
-
-        curIndex++;
-    }
-    
-    NSInteger numOthers = (NSInteger)blocklist.count - hostsInString;
-    if (numOthers > 0) {
-        if (hostsInString == 0) {
-            [siteStr appendFormat: @"%ld %@", (long)numOthers, numOthers > 1 ? @"sites" : @"site"];
-        } else if (hostsInString <= 2) {
-            [siteStr appendFormat: @" and %ld %@", (long)numOthers, numOthers > 1 ? @"others" : @"other"];
-        } else {
-            [siteStr appendFormat: @", and %ld %@", (long)numOthers, numOthers > 1 ? @"others" : @"other"];
-        }
-    }
-
-    return [startStr stringByAppendingString: siteStr];
+    return [NSString stringWithFormat: @"Blocking %@", sites];
 }
 
 + (BOOL)networkConnectionIsAvailable {
