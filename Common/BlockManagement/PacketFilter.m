@@ -244,6 +244,13 @@ NSFileHandle* appendFileHandle;
 
 	NSTask* task = [NSTask launchedTaskWithLaunchPath: kPfctlExecutablePath arguments: args];
 	[task waitUntilExit];
+
+	// Reloading pf.conf drops the reference to our anchor, but the rules already loaded
+	// into the anchor stay in the kernel. They're inert without the reference; flush them
+	// anyway so no stale block rules are left behind.
+	NSTask* flushTask = [NSTask launchedTaskWithLaunchPath: kPfctlExecutablePath arguments: @[@"-a", SC_PF_ANCHOR_NAME, @"-F", @"rules"]];
+	[flushTask waitUntilExit];
+
 	return [task terminationStatus];
 }
 
