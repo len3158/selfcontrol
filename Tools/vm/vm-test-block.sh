@@ -1,0 +1,98 @@
+#!/bin/zsh
+# End-to-end block test inside a Tart VM. Only uses example.com.
+# Usage: Tools/vm/vm-test-block.sh [vm-name] [--reboot]
+#   --reboot  also restart the VM mid-block and check the block is re-applied
+source "${0:A:h}/common.sh"
+
+DO_REBOOT=0
+[[ "${2:-}" == "--reboot" ]] && DO_REBOOT=1
+
+CLI=/Applications/SelfControl.app/Contents/MacOS/selfcontrol-cli
+LABEL="$PREFIX.daemon"
+ANCHOR="/etc/pf.anchors/$PREFIX"
+DOMAIN=example.com
+BLOCK_MINUTES=$(( DO_REBOOT ? 5 : 3 ))
+
+vm "cat > /tmp/sc-test.selfcontrol" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>HostBlacklist</key><array><string>$DOMAIN</string></array>
+<key>BlockAsWhitelist</key><false/>
+</dict></plist>
+EOF
+
+is_running()   { vm "$CLI is-running 2>/dev/null | tail -1"; }
+hosts_has()    { vm "grep -q '^0.0.0.0 $DOMAIN\$' /etc/hosts && grep -qF '[$PREFIX]' /etc/hosts"; }
+pf_has_rules() { vm "sudo pfctl -a '$PREFIX' -sr 2>/dev/null | grep -q block"; }
+reachable()    { vm "curl -s -m 8 -o /dev/null https://$DOMAIN"; }
+daemon_up()    { vm "sudo launchctl print system/$LABEL 2>/dev/null | grep -q 'state = running'"; }
+
+check_blocked() {
+  local when="$1"
+  [[ "$(is_running)" == "YES" ]] && pass "$when: CLI reports block running" || fail "$when: CLI does not report a block"
+  hosts_has    && pass "$when: /etc/hosts has $DOMAIN inside our markers" || fail "$when: hosts entries missing"
+  pf_has_rules && pass "$when: pf anchor $PREFIX has block rules"       || fail "$when: pf rules missing"
+  reachable    && fail "$when: $DOMAIN is still reachable"                || pass "$when: $DOMAIN is unreachable"
+  daemon_up    && pass "$when: daemon running"                            || fail "$when: daemon not running"
+}
+
+info "precondition: no block running"
+if [[ "$(is_running)" == "YES" ]]; then fail "a block is already running in the VM; wait for it to end"; exit 1; fi
+
+END="$(vm "date -u -v+${BLOCK_MINUTES}M +%Y-%m-%dT%H:%M:%SZ")"
+info "starting a ${BLOCK_MINUTES}-minute block on $DOMAIN (ends $END)"
+OUT="$(vm "sudo $CLI --uid \$(id -u) start --blocklist /tmp/sc-test.selfcontrol --enddate $END 2>&1" || true)"
+if print -r -- "$OUT" | grep -q "Code=502"; then
+  fail "the helper needs approval: VM window > System Settings > General > Login Items & Extensions > Allow in the Background > SelfControl, then re-run"
+  exit 2
+fi
+if print -r -- "$OUT" | grep -q "ERROR"; then
+  print -r -- "$OUT" | grep ERROR | cut -c1-240
+  fail "block did not start"; exit 1
+fi
+sleep 5
+check_blocked "after start"
+
+info "security (#946): forged settings notification from an unprivileged process"
+vm "osascript -l JavaScript -e '
+ObjC.import(\"Foundation\");
+var c = \$.NSDistributedNotificationCenter.defaultCenter;
+[[\"BlockIsRunning\", \$.NSNumber.numberWithBool(false)], [\"BlockEndDate\", \$.NSDate.distantPast]].forEach(function (kv) {
+  var info = \$.NSDictionary.dictionaryWithObjectsForKeys(
+    \$([kv[1], kv[0], \$.NSNumber.numberWithInt(999999), \$.NSDate.date]),
+    \$([\"value\", \"key\", \"versionNumber\", \"date\"]));
+  c.postNotificationNameObjectUserInfoOptions(\"$PREFIX.SCSettingsValueChanged\", \"forged\", info, 3);
+});
+\"posted\"'" >/dev/null
+sleep 20
+check_blocked "after forged notification"
+
+if (( DO_REBOOT )); then
+  info "rebooting the VM mid-block"
+  vm 'sudo shutdown -r now' >/dev/null 2>&1 || true
+  sleep 20
+  VM_IP="$(tart ip "$VM_NAME" --wait 300)"
+  for _ in {1..60}; do vm true 2>/dev/null && break; sleep 5; done
+  sleep 20
+  check_blocked "after reboot"
+fi
+
+info "waiting for the block to end"
+for _ in {1..120}; do
+  [[ "$(is_running)" == "NO" ]] && break
+  sleep 5
+done
+sleep 10
+[[ "$(is_running)" == "NO" ]] && pass "block ended on time"            || fail "block still running after its end date"
+hosts_has    && fail "hosts entries left behind"                       || pass "hosts entries removed"
+pf_has_rules && fail "pf rules left behind"                            || pass "pf rules removed"
+reachable    && pass "$DOMAIN reachable again"                         || fail "$DOMAIN still unreachable"
+
+info "daemon should exit by itself when idle (up to ~3 min)"
+for _ in {1..40}; do daemon_up || break; sleep 5; done
+daemon_up && fail "daemon still running while idle" || pass "daemon exited when idle"
+
+print
+(( FAILURES == 0 )) && pass "ALL CHECKS PASSED" || fail "$FAILURES check(s) failed"
+exit $(( FAILURES > 0 ))
