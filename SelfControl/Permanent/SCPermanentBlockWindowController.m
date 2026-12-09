@@ -78,7 +78,7 @@ static NSStackView* SCRow(NSArray<NSView*>* views) {
     self.statusLabel = SCText(@"", 15, YES);
 
     // --- turning it on
-    NSTextField* explain = SCText(NSLocalizedString(@"A permanent block has no end date and no stop button. It blocks the domains you choose and the blocklists you subscribe to, including every subdomain, and it stays on through restarts. You can add to it at any time. Anything that weakens it (removing a domain or a list) is possible but deliberately slow, and SelfControl Killer remains the emergency exit.", nil), 13, NO);
+    NSTextField* explain = SCText(NSLocalizedString(@"A permanent block has no end date and no stop button. It blocks the domains you choose and the blocklists you subscribe to, including every subdomain, and it stays on through restarts. You can add to it at any time. Anything that weakens it (removing a domain or a list) is possible but deliberately slow, and Heimdall Killer remains the emergency exit.", nil), 13, NO);
     self.includeCurrentCheckbox = [NSButton checkboxWithTitle: NSLocalizedString(@"Include the sites in my current blocklist", nil) target: nil action: nil];
     self.includeCurrentCheckbox.state = NSControlStateValueOn;
     NSTextField* prompt = SCText([NSString stringWithFormat: NSLocalizedString(@"To turn it on, type: %@", nil), kConfirmPhrase], 13, NO);

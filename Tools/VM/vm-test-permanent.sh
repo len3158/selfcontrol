@@ -14,7 +14,7 @@ source "${0:A:h}/common.sh"
 
 DO_REBOOT=0
 [[ "${2:-}" == "--reboot" ]] && DO_REBOOT=1
-CLI=/Applications/SelfControl.app/Contents/MacOS/selfcontrol-cli
+CLI=/Applications/Heimdall.app/Contents/MacOS/selfcontrol-cli
 # A local list file (file://): macOS won't trust a test HTTPS certificate over SSH, and the
 # app keeps full certificate checks for https:// sources.
 LIST_URL="file:///tmp/sclists/list.txt"
@@ -113,7 +113,7 @@ Tools_dir="${0:A:h}"
 vm 'SERIAL=$(ioreg -c IOPlatformExpertDevice -d 2 | awk -F\" "/IOPlatformSerialNumber/ {print \$4}");
     NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ); DESC=$(date -u -j -f %Y-%m-%dT%H:%M:%SZ "$NOW" "+%Y-%m-%d %H:%M:%S +0000");
     KEY=$(printf "%s" "SelfControlKillerKey${SERIAL}${DESC}" | shasum -a 1 | cut -d" " -f1);
-    sudo "/Applications/SelfControl Killer.app/Contents/MacOS/SCKillerHelper" "$KEY" "$NOW" $(id -u) >/dev/null 2>&1; echo "helper exit $?"' >/dev/null
+    sudo "/Applications/Heimdall Killer.app/Contents/MacOS/SCKillerHelper" "$KEY" "$NOW" $(id -u) >/dev/null 2>&1; echo "helper exit $?"' >/dev/null
 sleep 3
 vm "test ! -e /usr/local/etc/$PREFIX.permanent-enabled && test ! -e /usr/local/etc/$PREFIX.permanent.plist" && pass "permanent block ended" || fail "permanent block still on"
 blocked "a.example.net" && fail "list domain still blocked after Killer" || pass "list domain unblocked after Killer"

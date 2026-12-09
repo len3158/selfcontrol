@@ -176,73 +176,73 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skjul SelfControl"
+            "value" : "Skjul Heimdall"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl verstecken"
+            "value" : "Heimdall verstecken"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hide SelfControl"
+            "value" : "Hide Heimdall"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esconder SelfControl"
+            "value" : "Esconder Heimdall"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masquer SelfControl"
+            "value" : "Masquer Heimdall"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nascondi SelfControl"
+            "value" : "Nascondi Heimdall"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl を隠す"
+            "value" : "Heimdall を隠す"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl 가리기"
+            "value" : "Heimdall 가리기"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verberg SelfControl"
+            "value" : "Verberg Heimdall"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esconder o  SelfControl"
+            "value" : "Esconder o  Heimdall"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Göm SelfControl"
+            "value" : "Göm Heimdall"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl'ü gizle"
+            "value" : "Heimdall'ü gizle"
           }
         },
         "zh-Hans" : {
@@ -260,73 +260,73 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afslut SelfControl"
+            "value" : "Afslut Heimdall"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl beenden"
+            "value" : "Heimdall beenden"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quit SelfControl"
+            "value" : "Quit Heimdall"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dejar SelfControl"
+            "value" : "Dejar Heimdall"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quitter SelfControl"
+            "value" : "Quitter Heimdall"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esci da SelfControl"
+            "value" : "Esci da Heimdall"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl を終了"
+            "value" : "Heimdall を終了"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl 종료"
+            "value" : "Heimdall 종료"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stop SelfControl"
+            "value" : "Stop Heimdall"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sair do SelfControl"
+            "value" : "Sair do Heimdall"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avsluta SelfControl"
+            "value" : "Avsluta Heimdall"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl'ü kapat"
+            "value" : "Heimdall'ü kapat"
           }
         },
         "zh-Hans" : {
@@ -848,79 +848,79 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         }
       }
@@ -1856,73 +1856,73 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "zh-Hans" : {
@@ -1940,73 +1940,73 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl"
+            "value" : "Heimdall"
           }
         },
         "zh-Hans" : {
@@ -2024,73 +2024,73 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Om SelfControl"
+            "value" : "Om Heimdall"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Über SelfControl"
+            "value" : "Über Heimdall"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "About SelfControl"
+            "value" : "About Heimdall"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sobre SelfControl"
+            "value" : "Sobre Heimdall"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À propos de SelfControl"
+            "value" : "À propos de Heimdall"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Informazioni su SelfControl"
+            "value" : "Informazioni su Heimdall"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl について"
+            "value" : "Heimdall について"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl에 관하여"
+            "value" : "Heimdall에 관하여"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Over SelfControl"
+            "value" : "Over Heimdall"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sobre SelfControl"
+            "value" : "Sobre Heimdall"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Om SelfControl"
+            "value" : "Om Heimdall"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl hakkında"
+            "value" : "Heimdall hakkında"
           }
         },
         "zh-Hans" : {
@@ -4220,13 +4220,13 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl FAQ"
+            "value" : "Heimdall FAQ"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl FAQ"
+            "value" : "Heimdall FAQ"
           }
         },
         "en" : {
@@ -4244,37 +4244,37 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foire aux questions SelfControl"
+            "value" : "Foire aux questions Heimdall"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FAQ su SelfControl"
+            "value" : "FAQ su Heimdall"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl FAQ"
+            "value" : "Heimdall FAQ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl FAQ"
+            "value" : "Heimdall FAQ"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl FAQ"
+            "value" : "Heimdall FAQ"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl FAQ"
+            "value" : "Heimdall FAQ"
           }
         },
         "sv" : {
@@ -4286,7 +4286,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl FAQ"
+            "value" : "Heimdall FAQ"
           }
         }
       }
@@ -4316,13 +4316,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl FAQ"
+            "value" : "Heimdall FAQ"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl FAQ"
+            "value" : "Heimdall FAQ"
           }
         }
       }

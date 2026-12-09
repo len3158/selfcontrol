@@ -3,13 +3,13 @@
 # Starts a block, runs the Killer's root helper the way the Killer app does, and checks
 # that everything is undone (block, hosts, pf, DNS filter) and that the Killer's log
 # (written to ~/Documents and opened on screen) doesn't contain the blocked domain.
-# Needs SelfControl Killer.app in the VM: Tools/VM/vm-deploy.sh installs only the main app,
+# Needs Heimdall Killer.app in the VM: Tools/VM/vm-deploy.sh installs only the main app,
 # so this script copies the Killer built by Xcode into /Applications first.
 # Usage: Tools/VM/vm-test-killer.sh [vm-name]
 source "${0:A:h}/common.sh"
 
 REPO="${0:A:h:h:h}"
-CLI=/Applications/SelfControl.app/Contents/MacOS/selfcontrol-cli
+CLI=/Applications/Heimdall.app/Contents/MacOS/selfcontrol-cli
 KILLER_DIR="$REPO/build/vm-killer"
 DOMAIN=example.com
 
@@ -17,11 +17,11 @@ info "building SelfControl Killer"
 xcodebuild -project "$REPO/SelfControl.xcodeproj" -target SelfControlKiller -configuration Release \
   SYMROOT="$KILLER_DIR" build -quiet 2>&1 | grep -E " error:" || true
 TARBALL="$(mktemp -t killer).tgz"
-tar -C "$KILLER_DIR/Release" -czf "$TARBALL" "SelfControl Killer.app"
+tar -C "$KILLER_DIR/Release" -czf "$TARBALL" "Heimdall Killer.app"
 vm_copy "$TARBALL" /tmp/killer.tgz
 rm -f "$TARBALL"
-vm 'cd /tmp && rm -rf "SelfControl Killer.app" && tar -xzf killer.tgz && sudo rm -rf "/Applications/SelfControl Killer.app" && sudo mv "SelfControl Killer.app" /Applications/'
-HELPER='/Applications/SelfControl Killer.app/Contents/MacOS/SCKillerHelper'
+vm 'cd /tmp && rm -rf "Heimdall Killer.app" && tar -xzf killer.tgz && sudo rm -rf "/Applications/Heimdall Killer.app" && sudo mv "Heimdall Killer.app" /Applications/'
+HELPER='/Applications/Heimdall Killer.app/Contents/MacOS/SCKillerHelper'
 
 vm "cat > /tmp/sc-test.selfcontrol" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -42,7 +42,7 @@ sleep 5
 [[ "$(is_running)" == "YES" ]] && pass "block running" || { fail "block not running"; exit 1; }
 vm "test -e /usr/local/etc/$PREFIX.dns-backup.plist" && pass "DNS filter active (backup present)" || fail "DNS filter not active"
 
-info "running the Killer's root helper (as SelfControl Killer.app does)"
+info "running the Killer's root helper (as Heimdall Killer.app does)"
 # key = sha1("SelfControlKillerKey" + serial number + -[NSDate description]) for a date within 10 s
 vm 'SERIAL=$(ioreg -c IOPlatformExpertDevice -d 2 | awk -F\" "/IOPlatformSerialNumber/ {print \$4}");
     NOW=$(date -u +%Y-%m-%dT%H:%M:%SZ); DESC=$(date -u -j -f %Y-%m-%dT%H:%M:%SZ "$NOW" "+%Y-%m-%d %H:%M:%S +0000");

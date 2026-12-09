@@ -19,10 +19,10 @@
         </customObject>
         <menu title="AMainMenu" systemMenu="main" id="29" userLabel="MainMenu">
             <items>
-                <menuItem title="SelfControl" id="56">
-                    <menu key="submenu" title="SelfControl" systemMenu="apple" id="57">
+                <menuItem title="Heimdall" id="56">
+                    <menu key="submenu" title="Heimdall" systemMenu="apple" id="57">
                         <items>
-                            <menuItem title="About SelfControl" id="58">
+                            <menuItem title="About Heimdall" id="58">
                                 <modifierMask key="keyEquivalentModifierMask"/>
                                 <connections>
                                     <action selector="orderFrontStandardAboutPanel:" target="-2" id="142"/>
@@ -69,7 +69,7 @@
                             <menuItem isSeparatorItem="YES" id="144">
                                 <modifierMask key="keyEquivalentModifierMask" command="YES"/>
                             </menuItem>
-                            <menuItem title="Hide SelfControl" keyEquivalent="h" id="134">
+                            <menuItem title="Hide Heimdall" keyEquivalent="h" id="134">
                                 <connections>
                                     <action selector="hide:" target="-1" id="367"/>
                                 </connections>
@@ -101,7 +101,7 @@
                                     </items>
                                 </menu>
                             </menuItem>
-                            <menuItem title="Quit SelfControl" keyEquivalent="q" id="136" userLabel="1111">
+                            <menuItem title="Quit Heimdall" keyEquivalent="q" id="136" userLabel="1111">
                                 <connections>
                                     <action selector="terminate:" target="-3" id="449"/>
                                 </connections>
@@ -236,7 +236,7 @@
             </items>
             <point key="canvasLocation" x="140" y="137"/>
         </menu>
-        <window title="SelfControl" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" releasedWhenClosed="NO" visibleAtLaunch="NO" animationBehavior="default" id="371">
+        <window title="Heimdall" allowsToolTipsWhenApplicationIsInactive="NO" autorecalculatesKeyViewLoop="NO" releasedWhenClosed="NO" visibleAtLaunch="NO" animationBehavior="default" id="371">
             <windowStyleMask key="styleMask" titled="YES" closable="YES" miniaturizable="YES"/>
             <windowPositionMask key="initialPositionMask" leftStrut="YES" rightStrut="YES" topStrut="YES" bottomStrut="YES"/>
             <rect key="contentRect" x="451" y="331" width="620" height="154"/>

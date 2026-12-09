@@ -16,6 +16,7 @@
 		40ED526D4510C26B83E31BD0 /* SCDNSServerTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 2AAA0D9709D158FAEA9C82DD /* SCDNSServerTests.m */; };
 		51CEEE4B00CA38CB4A3CD9D7 /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CB587E4F0F50FE8800C66A09 /* SystemConfiguration.framework */; };
 		540ECB72BBC80125091CC3CE /* MainMenu.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 2E1727E1FC91180C0F92A521 /* MainMenu.xcstrings */; };
+		571DDF0EE8310BA919F2DC61 /* SCHeimdallIconView.m in Sources */ = {isa = PBXBuildFile; fileRef = DBF16BD176D6347115C45BD0 /* SCHeimdallIconView.m */; };
 		59823E0B4E79BAA12E561E0C /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = 91E2AD9CD6E06367D5CE3D19 /* Sentry */; };
 		5AFE8D18273215D7FC3BAFCD /* PreferencesGeneralViewController.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B07750159CE720BA412B206D /* PreferencesGeneralViewController.xcstrings */; };
 		5FE767D5BEC0E627F1D61A0E /* SCExceptionsWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = 5FB5154C12C905613669A92B /* SCExceptionsWindowController.m */; };
@@ -31,6 +32,7 @@
 		8D11072D0486CEB800E47090 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 29B97316FDCFA39411CA2CEA /* main.m */; settings = {ATTRIBUTES = (); }; };
 		8D11072F0486CEB800E47090 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1058C7A1FEA54F0111CA2CBB /* Cocoa.framework */; };
 		991E85CD192AB9AD40129A42 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6F0C4D6498C4FE5F3304C85E /* Localizable.xcstrings */; };
+		9AE864CAC63FD94B76E0015F /* SCRollingTimeView.m in Sources */ = {isa = PBXBuildFile; fileRef = 914B8462FA7F38AB0C67D903 /* SCRollingTimeView.m */; };
 		A743C36C97166CDF61C1798E /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = 9E84F314A031E6AC716F9592 /* Sentry */; };
 		AC75314395FD3DF09069CC24 /* SCDNSServer.m in Sources */ = {isa = PBXBuildFile; fileRef = 82BA3FE062DD0CA922610A42 /* SCDNSServer.m */; };
 		AD4775A9DEA963A4C98ACB7B /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = F89524D15D13AC0256567EEC /* InfoPlist.xcstrings */; };
@@ -316,6 +318,7 @@
 		2AAA0D9709D158FAEA9C82DD /* SCDNSServerTests.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = SCDNSServerTests.m; sourceTree = "<group>"; };
 		2E1727E1FC91180C0F92A521 /* MainMenu.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json.xcstrings; path = MainMenu.xcstrings; sourceTree = "<group>"; };
 		32CA4F630368D1EE00C91783 /* SelfControl_Prefix.pch */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SelfControl_Prefix.pch; sourceTree = "<group>"; };
+		344DF936901239D6238D2B72 /* SCHeimdallIconView.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCHeimdallIconView.h; sourceTree = "<group>"; };
 		3BF29CE6473ACCEEE0DFBB94 /* SCChallengeSheet.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = SCChallengeSheet.m; sourceTree = "<group>"; };
 		3C3104EE1C226223AB863D14 /* zh-Hans */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/MoveApplication.strings"; sourceTree = "<group>"; };
 		439D1CFDC03A77CB5B25FC7B /* SCSystemDNS.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCSystemDNS.h; sourceTree = "<group>"; };
@@ -323,6 +326,7 @@
 		4E92DDFAF1BE2289817CA0C7 /* es */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/MoveApplication.strings; sourceTree = "<group>"; };
 		4F63FB748C1EAFE816B1AFE0 /* fr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/MoveApplication.strings; sourceTree = "<group>"; };
 		516057417EA2E8BBE91DE6FE /* PFMoveApplication.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = PFMoveApplication.h; sourceTree = "<group>"; };
+		5B3DB0BA9585821ADA80DA36 /* SCRollingTimeView.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCRollingTimeView.h; sourceTree = "<group>"; };
 		5E158E00CBD54042780402D6 /* SCPermanentBlock.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCPermanentBlock.h; sourceTree = "<group>"; };
 		5FB5154C12C905613669A92B /* SCExceptionsWindowController.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = SCExceptionsWindowController.m; sourceTree = "<group>"; };
 		62907E8759FF2F2F3D9F9219 /* SCSystemDNS.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = SCSystemDNS.m; sourceTree = "<group>"; };
@@ -343,8 +347,9 @@
 		8A55BA902244D59243D40EDD /* SCDNSFirewall.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCDNSFirewall.h; sourceTree = "<group>"; };
 		8A8F28C5E9E151FD47BA9246 /* SCPermanentClient.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCPermanentClient.h; sourceTree = "<group>"; };
 		8D1107310486CEB800E47090 /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		8D1107320486CEB800E47090 /* SelfControl.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SelfControl.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8D1107320486CEB800E47090 /* Heimdall.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Heimdall.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8E7D15B00D903C98DDBE1C6F /* SCDNSFilter.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCDNSFilter.h; sourceTree = "<group>"; };
+		914B8462FA7F38AB0C67D903 /* SCRollingTimeView.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = SCRollingTimeView.m; sourceTree = "<group>"; };
 		9DFDFA8BDCA96E0C6162DFF8 /* SCIdentity.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCIdentity.h; sourceTree = "<group>"; };
 		9ECDF62C4C2FF923A87AA616 /* DomainList.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json.xcstrings; path = DomainList.xcstrings; sourceTree = "<group>"; };
 		A8DD4ECC4E2710F60087D84C /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -411,7 +416,7 @@
 		CB9365610F8581B000EF284E /* dsa_pub.pem */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = dsa_pub.pem; sourceTree = "<group>"; };
 		CB953112262BC64F000C8309 /* SCDurationSlider.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SCDurationSlider.h; sourceTree = "<group>"; };
 		CB953113262BC64F000C8309 /* SCDurationSlider.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SCDurationSlider.m; sourceTree = "<group>"; };
-		CB9C80F719CFB79700CDCAE1 /* SelfControl Killer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "SelfControl Killer.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		CB9C80F719CFB79700CDCAE1 /* Heimdall Killer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Heimdall Killer.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		CB9C80FA19CFB79700CDCAE1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		CB9C80FB19CFB79700CDCAE1 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		CB9C80FD19CFB79700CDCAE1 /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppDelegate.h; sourceTree = "<group>"; };
@@ -469,6 +474,7 @@
 		CBF3B572217BADD7006D5F52 /* SCSettings.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SCSettings.h; sourceTree = "<group>"; };
 		CBF3B573217BADD7006D5F52 /* SCSettings.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SCSettings.m; sourceTree = "<group>"; };
 		D70EC48772F2315B9D3976DE /* SCBlocklistParser.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = SCBlocklistParser.m; sourceTree = "<group>"; };
+		DBF16BD176D6347115C45BD0 /* SCHeimdallIconView.m */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.objc; path = SCHeimdallIconView.m; sourceTree = "<group>"; };
 		DF0AC9F7BF0950171427C1BC /* SCPermanentBlockWindowController.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCPermanentBlockWindowController.h; sourceTree = "<group>"; };
 		E44F2AF9B805FAD77E8B5374 /* SCError.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json.xcstrings; path = SCError.xcstrings; sourceTree = "<group>"; };
 		EDA383F93BE416A464216C15 /* SCPermanentBlockKeys.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCPermanentBlockKeys.h; sourceTree = "<group>"; };
@@ -593,8 +599,8 @@
 			isa = PBXGroup;
 			children = (
 				CB9C811B19CFBA8500CDCAE1 /* SCKillerHelper */,
-				8D1107320486CEB800E47090 /* SelfControl.app */,
-				CB9C80F719CFB79700CDCAE1 /* SelfControl Killer.app */,
+				8D1107320486CEB800E47090 /* Heimdall.app */,
+				CB9C80F719CFB79700CDCAE1 /* Heimdall Killer.app */,
 				CBA2AFD20F39EC12005AFEBE /* selfcontrol-cli */,
 				CB74D11D2480E506002B2079 /* selfcontrold */,
 				CB0EEF5D20FD8CE00024D27B /* SelfControlTests.xctest */,
@@ -696,6 +702,18 @@
 			path = Permanent;
 			sourceTree = "<group>";
 		};
+		55FEC5D559867C2DD7075EF7 /* Heimdall */ = {
+			isa = PBXGroup;
+			children = (
+				344DF936901239D6238D2B72 /* SCHeimdallIconView.h */,
+				DBF16BD176D6347115C45BD0 /* SCHeimdallIconView.m */,
+				5B3DB0BA9585821ADA80DA36 /* SCRollingTimeView.h */,
+				914B8462FA7F38AB0C67D903 /* SCRollingTimeView.m */,
+			);
+			name = Heimdall;
+			path = Heimdall;
+			sourceTree = "<group>";
+		};
 		67105C70E3BA2FEB5FC058D8 /* ArgumentParser */ = {
 			isa = PBXGroup;
 			children = (
@@ -725,6 +743,7 @@
 				F5B8CBED19EE21C30026F3A5 /* SCTimeIntervalFormatter.m */,
 				CBEE50BF0F48C21F00F5DF1C /* TimerWindowController.h */,
 				CBEE50C00F48C21F00F5DF1C /* TimerWindowController.m */,
+				55FEC5D559867C2DD7075EF7 /* Heimdall */,
 				8DC48183BA800D941D09C7C7 /* Permanent */,
 				0A2A419EF6D43D0AB4DCA1C3 /* Resources */,
 			);
@@ -951,7 +970,7 @@
 			);
 			productInstallPath = "$(HOME)/Applications";
 			productName = SelfControl;
-			productReference = 8D1107320486CEB800E47090 /* SelfControl.app */;
+			productReference = 8D1107320486CEB800E47090 /* Heimdall.app */;
 			productType = "com.apple.product-type.application";
 		};
 		CB0EEF5C20FD8CE00024D27B /* SelfControlTests */ = {
@@ -1012,7 +1031,7 @@
 				B480E140807F133DDB153E15 /* Sentry */,
 			);
 			productName = "SelfControl Killer";
-			productReference = CB9C80F719CFB79700CDCAE1 /* SelfControl Killer.app */;
+			productReference = CB9C80F719CFB79700CDCAE1 /* Heimdall Killer.app */;
 			productType = "com.apple.product-type.application";
 		};
 		CB9C811A19CFBA8500CDCAE1 /* SelfControlKillerHelper */ = {
@@ -1264,6 +1283,8 @@
 				F70E774F216B172FB8F6A5A5 /* SCPermanentBlockWindowController.m in Sources */,
 				5FE767D5BEC0E627F1D61A0E /* SCExceptionsWindowController.m in Sources */,
 				BCA37B95F2BC6692D9F6932D /* SCBlocklistParser.m in Sources */,
+				571DDF0EE8310BA919F2DC61 /* SCHeimdallIconView.m in Sources */,
+				9AE864CAC63FD94B76E0015F /* SCRollingTimeView.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1551,7 +1572,7 @@
 				INSTALL_PATH = "$(HOME)/Applications";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX)";
-				PRODUCT_NAME = SelfControl;
+				PRODUCT_NAME = Heimdall;
 				SDKROOT = macosx;
 				SWIFT_OBJC_BRIDGING_HEADER = "SelfControl-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -1580,7 +1601,7 @@
 				INSTALL_PATH = "$(HOME)/Applications";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX)";
-				PRODUCT_NAME = SelfControl;
+				PRODUCT_NAME = Heimdall;
 				SDKROOT = macosx;
 				SWIFT_OBJC_BRIDGING_HEADER = "SelfControl-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
@@ -1851,7 +1872,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MTL_ENABLE_DEBUG_INFO = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).killer";
-				PRODUCT_NAME = "SelfControl Killer";
+				PRODUCT_NAME = "Heimdall Killer";
 			};
 			name = Debug;
 		};
@@ -1888,7 +1909,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MTL_ENABLE_DEBUG_INFO = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).killer";
-				PRODUCT_NAME = "SelfControl Killer";
+				PRODUCT_NAME = "Heimdall Killer";
 			};
 			name = Release;
 		};

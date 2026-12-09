@@ -7,7 +7,7 @@ source "${0:A:h}/common.sh"
 DO_REBOOT=0
 [[ "${2:-}" == "--reboot" ]] && DO_REBOOT=1
 
-CLI=/Applications/SelfControl.app/Contents/MacOS/selfcontrol-cli
+CLI=/Applications/Heimdall.app/Contents/MacOS/selfcontrol-cli
 LABEL="$PREFIX.daemon"
 ANCHOR="/etc/pf.anchors/$PREFIX"
 DOMAIN=example.com

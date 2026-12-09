@@ -31,7 +31,7 @@ build_flavor() {   # $1 = name, $2 = arch, $3 = appcast file
     -derivedDataPath "$derived" ARCHS="$arch" ONLY_ACTIVE_ARCH=NO \
     SC_APPCAST_URL="$FEED_BASE/$appcast" build -quiet 2>&1 | grep -E "error:" || true
 
-  local app="$derived/Build/Products/Release/SelfControl.app"
+  local app="$derived/Build/Products/Release/Heimdall.app"
   [[ -d "$app" ]] || { print -P "%F{red}FAIL%f $name: no app built"; exit 1; }
 
   # every executable in the bundle must be exactly the requested architecture
@@ -46,10 +46,10 @@ build_flavor() {   # $1 = name, $2 = arch, $3 = appcast file
   codesign --verify --deep --strict "$app"
 
   mkdir -p "$OUT"
-  local zip="$OUT/SelfControl-$VERSION-$name.zip"
+  local zip="$OUT/Heimdall-$VERSION-$name.zip"
   rm -f "$zip"
   ditto -c -k --keepParent "$app" "$zip"
-  print -P "%F{green}PASS%f $zip ($(lipo -archs "$app/Contents/MacOS/SelfControl"), feed $appcast)"
+  print -P "%F{green}PASS%f $zip ($(lipo -archs "$app/Contents/MacOS/Heimdall"), feed $appcast)"
 }
 
 build_flavor AppleSilicon arm64 appcast.xml

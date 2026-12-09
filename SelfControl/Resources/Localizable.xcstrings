@@ -91,6 +91,17 @@
         }
       }
     },
+    "A permanent block has no end date and no stop button. It blocks the domains you choose and the blocklists you subscribe to, including every subdomain, and it stays on through restarts. You can add to it at any time. Anything that weakens it (removing a domain or a list) is possible but deliberately slow, and SelfControl Killer remains the emergency exit." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A permanent block has no end date and no stop button. It blocks the domains you choose and the blocklists you subscribe to, including every subdomain, and it stays on through restarts. You can add to it at any time. Anything that weakens it (removing a domain or a list) is possible but deliberately slow, and Heimdall Killer remains the emergency exit."
+          }
+        }
+      }
+    },
     "A whitelist block means that everything on the internet BESIDES your specified list will be blocked.  This includes the web, email, SSH, and anything else your computer accesses via the internet.  If a web site requires resources such as images or scripts from a site that is not on your whitelist, the site may not work properly." : {
       "comment" : "Whitelist block explanation",
       "extractionState" : "migrated",
@@ -1075,6 +1086,50 @@
         }
       }
     },
+    "SelfControl can automatically send bug reports to help us improve the software. All data is anonymized, your blocklist is never shared, and no identifying information is sent." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heimdall can automatically send bug reports to help us improve the software. All data is anonymized, your blocklist is never shared, and no identifying information is sent."
+          }
+        }
+      }
+    },
+    "SelfControl needs your username and password to modify the block" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heimdall needs your username and password to modify the block"
+          }
+        }
+      }
+    },
+    "SelfControl needs your username and password to start the block." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heimdall needs your username and password to start the block."
+          }
+        }
+      }
+    },
+    "SelfControl's block may not work properly in Firefox until you restart the browser. Do you want to quit Firefox now?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heimdall's block may not work properly in Firefox until you restart the browser. Do you want to quit Firefox now?"
+          }
+        }
+      }
+    },
     "Start" : {
       "comment" : "Start button",
       "extractionState" : "migrated",
@@ -1363,31 +1418,31 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Denne version af SelfControl understøtter kun Mac OS X version %@ eller højere. For at downloade en version til ældre operativsystemer gå da til www.selfcontrolapp.com"
+            "value" : "Denne version af Heimdall understøtter kun Mac OS X version %@ eller højere. For at downloade en version til ældre operativsystemer gå da til www.selfcontrolapp.com"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This version of SelfControl only supports Mac OS X version %@ or higher. To download a version for older operating systems, please go to www.selfcontrolapp.com"
+            "value" : "This version of Heimdall only supports Mac OS X version %@ or higher. To download a version for older operating systems, please go to www.selfcontrolapp.com"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette version de SelfControl supporte uniquement Mac OS X %@ ou une version ultérieure. Pour télécharger une version pour des systèmes d'exploitation plus anciens, veuillez consulter www.selfcontrolapp.com"
+            "value" : "Cette version de Heimdall supporte uniquement Mac OS X %@ ou une version ultérieure. Pour télécharger une version pour des systèmes d'exploitation plus anciens, veuillez consulter www.selfcontrolapp.com"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deze versie van SelfControl ondersteunt enkel Mac OS X versie %@ of hoger. Gaat u alstublieft naar www.selfcontrolapp.com om een versie voor oudere besturingssystemen te downloaden."
+            "value" : "Deze versie van Heimdall ondersteunt enkel Mac OS X versie %@ of hoger. Gaat u alstublieft naar www.selfcontrolapp.com om een versie voor oudere besturingssystemen te downloaden."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SelfControl uygulamasının bu sürümü sadece Mac OS X'in %@ veya daha yeni sürümlerini desteklemektedir. Daha eski işletim sistemlerinde çalışan sürümler için lütfen www.selfcontrolapp.com adresine gidin."
+            "value" : "Heimdall uygulamasının bu sürümü sadece Mac OS X'in %@ veya daha yeni sürümlerini desteklemektedir. Daha eski işletim sistemlerinde çalışan sürümler için lütfen www.selfcontrolapp.com adresine gidin."
           }
         }
       }

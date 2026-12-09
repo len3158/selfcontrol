@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>English</string>
 	<key>CFBundleDisplayName</key>
-	<string>SelfControl</string>
+	<string>Heimdall</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -16,7 +16,7 @@
 			<key>CFBundleTypeIconFile</key>
 			<string>SelfControlBlocklist.icns</string>
 			<key>CFBundleTypeName</key>
-			<string>SelfControl Blocklist</string>
+			<string>Heimdall Blocklist</string>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSTypeIsPackage</key>

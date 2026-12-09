@@ -19,7 +19,7 @@ NSString *const kSelfControlErrorDomain = @"SelfControlErrorDomain";
     // we're in the daemon or somewhere else where .strings aren't available.
     // flag that so the app can fill in the details later
     if ([description isEqualToString: SC_ERROR_KEY(errorCode)]) {
-        description = [NSString stringWithFormat: @"SelfControl hit an unknown error with code %ld.", errorCode];
+        description = [NSString stringWithFormat: @"Heimdall hit an unknown error with code %ld.", errorCode];
         descriptionNotFound = YES;
     }
 

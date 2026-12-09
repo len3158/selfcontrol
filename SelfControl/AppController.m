@@ -180,6 +180,12 @@
 	BOOL blockWasOn = blockIsOn;
 	blockIsOn = [SCUIUtilities blockIsRunning];
 
+    // Heimdall: the Dock shows the "on guard" icon (skull over the triangle) while a block
+    // runs, and the regular icon otherwise
+    if (blockIsOn != blockWasOn || NSApp.applicationIconImage == nil) {
+        NSApp.applicationIconImage = blockIsOn ? [NSImage imageNamed: @"GuardIcon"] : nil;
+    }
+
 	if(blockIsOn) { // block is on
 		if(!blockWasOn) { // if we just switched states to on...
 			[self closeTimerWindow];
@@ -212,7 +218,7 @@
             // (but we can't send it from the selfcontrold process, because it's running as root)
             NSUserNotificationCenter* userNoteCenter = [NSUserNotificationCenter defaultUserNotificationCenter];
             NSUserNotification* endedNote = [NSUserNotification new];
-            endedNote.title = @"Your SelfControl block has ended!";
+            endedNote.title = @"Your Heimdall block has ended!";
             endedNote.informativeText = @"All sites are now accessible.";
             [userNoteCenter deliverNotification: endedNote];
 
