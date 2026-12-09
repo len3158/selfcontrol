@@ -136,10 +136,14 @@ static void SCPut32(NSMutableData* d, uint32_t v) { uint8_t b[4] = { (uint8_t)(v
     fcntl(_tcpSocket, F_SETFL, O_NONBLOCK);
 
     __weak typeof(self) weakSelf = self;
-    _udpSource = dispatch_source_create(DISPATCH_SOURCE_TYPE_READ, (uintptr_t)_udpSocket, 0, _queue);
+    int udp = _udpSocket, tcp = _tcpSocket;
+    _udpSource = dispatch_source_create(DISPATCH_SOURCE_TYPE_READ, (uintptr_t)udp, 0, _queue);
     dispatch_source_set_event_handler(_udpSource, ^{ [weakSelf readUDP]; });
-    _tcpSource = dispatch_source_create(DISPATCH_SOURCE_TYPE_READ, (uintptr_t)_tcpSocket, 0, _queue);
+    // a socket may only be closed once its dispatch source is fully cancelled
+    dispatch_source_set_cancel_handler(_udpSource, ^{ close(udp); });
+    _tcpSource = dispatch_source_create(DISPATCH_SOURCE_TYPE_READ, (uintptr_t)tcp, 0, _queue);
     dispatch_source_set_event_handler(_tcpSource, ^{ [weakSelf acceptTCP]; });
+    dispatch_source_set_cancel_handler(_tcpSource, ^{ close(tcp); });
     dispatch_resume(_udpSource);
     dispatch_resume(_tcpSource);
 
@@ -157,10 +161,14 @@ static void SCPut32(NSMutableData* d, uint32_t v) { uint8_t b[4] = { (uint8_t)(v
 }
 
 - (void)stop {
+    // with a dispatch source, its cancel handler closes the socket; without one (start
+    // failed before the sources were created), close it here
     if (_udpSource) { dispatch_source_cancel(_udpSource); _udpSource = nil; }
+    else if (_udpSocket >= 0) close(_udpSocket);
     if (_tcpSource) { dispatch_source_cancel(_tcpSource); _tcpSource = nil; }
-    if (_udpSocket >= 0) { close(_udpSocket); _udpSocket = -1; }
-    if (_tcpSocket >= 0) { close(_tcpSocket); _tcpSocket = -1; }
+    else if (_tcpSocket >= 0) close(_tcpSocket);
+    _udpSocket = -1;
+    _tcpSocket = -1;
     _running = NO;
 }
 
@@ -170,12 +178,13 @@ static void SCPut32(NSMutableData* d, uint32_t v) { uint8_t b[4] = { (uint8_t)(v
     uint8_t buf[kMaxUDPMessage];
     struct sockaddr_storage from;
     socklen_t fromLen = sizeof(from);
-    ssize_t n = recvfrom(_udpSocket, buf, sizeof(buf), 0, (struct sockaddr*)&from, &fromLen);
+    int sock = _udpSocket;
+    if (sock < 0) return;
+    ssize_t n = recvfrom(sock, buf, sizeof(buf), 0, (struct sockaddr*)&from, &fromLen);
     if (n <= 0) return;
 
     NSData* query = [NSData dataWithBytes: buf length: (size_t)n];
     NSData* blocked = [self blockedResponseForQuery: query];
-    int sock = _udpSocket;
     if (blocked != nil) {
         sendto(sock, blocked.bytes, blocked.length, 0, (struct sockaddr*)&from, fromLen);
         return;
@@ -273,6 +282,7 @@ static BOOL SCWriteTCPMessage(int s, NSData* msg) {
 }
 
 - (void)acceptTCP {
+    if (_tcpSocket < 0) return;
     int client = accept(_tcpSocket, NULL, NULL);
     if (client < 0) return;
     int flags = fcntl(client, F_GETFL);
