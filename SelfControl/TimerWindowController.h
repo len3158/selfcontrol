@@ -73,9 +73,6 @@
 // the sheet and try to add the host to the block.
 - (IBAction) performAddSite:(id)sender;
 
-// Delegate method for the sheet.  Just closes the sheet.
-- (void)didEndSheet:(NSWindow *)sheet returnCode:(int)returnCode contextInfo:(void *)contextInfo;
-
 - (IBAction)killBlock:(id)sender;
 
 - (void)resetStrikes;

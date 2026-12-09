@@ -33,11 +33,6 @@
 // path to the Thunderbird support folder (usually ~/Library/Thunderbird)
 + (NSString*)pathToSupportFolder;
 
-// Returns YES if Thunderbird is detected as being installed (opened at least
-// once, and therefore preferences initialized) on the current system, or NO
-// if Thunderbird's preferences were not found.
-+ (BOOL)thunderbirdIsInstalled;
-
 // Returns an autoreleased instance of NSString containing the full, absolute
 // path to the Thunderbird default profile folder, or the profile named "default"
 // if no profile folder is marked as default, or the first profile if no folder

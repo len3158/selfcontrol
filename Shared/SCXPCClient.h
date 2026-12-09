@@ -11,8 +11,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface SCXPCClient : NSObject
 
-@property (readonly, getter=isConnected) BOOL connected;
-
 - (void)connectToHelperTool;
 - (void)installDaemon:(void(^)(NSError*))callback;
 - (void)reinstallDaemon:(void(^)(NSError*))callback;

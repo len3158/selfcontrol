@@ -32,11 +32,6 @@ NSString* const kThunderbirdSupportFolderPath = @"~/Library/Thunderbird";
   return [kThunderbirdSupportFolderPath stringByExpandingTildeInPath];
 }
 
-+ (BOOL)thunderbirdIsInstalled {
-  NSString* profilesIniPath = [[self pathToSupportFolder] stringByAppendingPathComponent: @"profiles.ini"];
-  return [[NSFileManager defaultManager] isReadableFileAtPath: profilesIniPath];
-}
-
 + (NSString*)pathToDefaultProfile {
   NSString* profilesIniPath = [[self pathToSupportFolder] stringByAppendingPathComponent: @"profiles.ini"];
   if(![[NSFileManager defaultManager] isReadableFileAtPath: profilesIniPath])

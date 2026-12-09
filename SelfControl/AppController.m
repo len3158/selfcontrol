@@ -569,14 +569,6 @@
 	return initialWindow_;
 }
 
-- (id)domainListWindowController {
-	return domainListWindowController_;
-}
-
-- (void)setDomainListWindowController:(id)newController {
-	domainListWindowController_ = newController;
-}
-
 - (void)installBlock {
     [SCSentry addBreadcrumb: @"App running installBlock method" category:@"app"];
 	@autoreleasepool {

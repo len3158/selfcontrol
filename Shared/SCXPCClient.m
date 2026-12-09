@@ -135,10 +135,6 @@
     }
 }
 
-- (BOOL)isConnected {
-    return (self.daemonConnection != nil);
-}
-
 // Acquire the startBlock right up front so the user is prompted (password or
 // Touch ID) once, before we talk to the daemon.
 - (NSError*)acquireStartBlockRight {
@@ -313,10 +309,6 @@ static const NSTimeInterval SCDaemonResponseTimeout = 8.0;
     }];
 }
 
-- (BOOL)connectionIsActive {
-    return (self.daemonConnection != nil);
-}
-
 - (void)refreshConnectionAndRun:(void(^)(void))callback {
     // when we're refreshing the connection, we can end up in a slightly awkward situation:
     // if we call invalidate, but immediately start to reconnect before daemonConnection can be nil'd out
@@ -441,34 +433,6 @@ static const NSTimeInterval SCDaemonResponseTimeout = 8.0;
             }];
         }
     }];
-}
-
-- (NSString*)selfControlHelperToolPath {
-    static NSString* path;
-
-    // Cache the path so it doesn't have to be searched for again.
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        NSBundle* thisBundle = [NSBundle mainBundle];
-        path = [thisBundle.bundlePath stringByAppendingString: @"/Contents/Library/LaunchServices/selfcontrold"];
-    });
-
-    return path;
-}
-
-- (char*)selfControlHelperToolPathUTF8String {
-    static char* path;
-
-    // Cache the converted path so it doesn't have to be converted again
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        path = malloc(512);
-        [[self selfControlHelperToolPath] getCString: path
-                                           maxLength: 512
-                                            encoding: NSUTF8StringEncoding];
-    });
-
-    return path;
 }
 
 @end

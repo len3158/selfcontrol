@@ -11,7 +11,6 @@
 #import "PacketFilter.h"
 #import "BlockManager.h"
 #import "SCDaemon.h"
-#import "LaunchctlHelper.h"
 #import "HostFileBlockerSet.h"
 
 NSTimeInterval METHOD_LOCK_TIMEOUT = 5.0;

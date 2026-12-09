@@ -309,10 +309,6 @@
     [self updateTimerDisplay: nil];
 }
 
-- (void)didEndSheet:(NSWindow *)sheet returnCode:(int)returnCode contextInfo:(void *)contextInfo {
-	[sheet orderOut:self];
-}
-
 // see updateTimerDisplay: for an explanation
 - (void)resetStrikes {
 	numStrikes = 0;

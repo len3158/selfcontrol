@@ -138,36 +138,6 @@ NSFileHandle* appendFileHandle;
     appendFileHandle = nil;
 }
 
-- (void)appendRulesToCurrentBlockConfiguration:(NSArray<NSDictionary*>*)newEntryDicts {
-    if (newEntryDicts.count < 1) return;
-    if (isAllowlist) {
-        NSLog(@"WARNING: Can't append rules to allowlist blocks - ignoring");
-        return;
-    }
-
-    // open the file and prepare to write to the very bottom (no footer since it's not an allowlist)
-    // NOTE FOR FUTURE: NSFileHandle can't append lines to the middle of the file anyway,
-    // would need to read in the whole thing + write out again
-    NSFileHandle* fileHandle = [NSFileHandle fileHandleForWritingAtPath: SC_PF_ANCHOR_PATH];
-    if (!fileHandle) {
-        NSLog(@"ERROR: Failed to get handle for pf.anchors file while attempting to append rules");
-        return;
-    }
-
-    [fileHandle seekToEndOfFile];
-    for (NSDictionary* entryHostInfo in newEntryDicts) {
-        NSString* hostName = entryHostInfo[@"hostName"];
-        int portNum = [entryHostInfo[@"port"] intValue];
-        int maskLen = [entryHostInfo[@"maskLen"] intValue];
-
-        NSArray<NSString*>* ruleStrings = [self ruleStringsForIP: hostName port: portNum maskLen: maskLen];
-        for (NSString* ruleString in ruleStrings) {
-            [fileHandle writeData: [ruleString dataUsingEncoding:NSUTF8StringEncoding]];
-        }
-    }
-    [fileHandle closeFile];
-}
-
 - (int)startBlock {
 	[self addSelfControlConfig];
 	[self writeConfiguration];
