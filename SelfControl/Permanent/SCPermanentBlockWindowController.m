@@ -45,7 +45,7 @@ static NSString* SCPrivateRelayExplanation(void) {
                                                    styleMask: NSWindowStyleMaskTitled | NSWindowStyleMaskClosable | NSWindowStyleMaskResizable
                                                      backing: NSBackingStoreBuffered defer: YES];
     window.title = NSLocalizedString(@"Permanent Block", nil);
-    window.minSize = NSMakeSize(560, 460);
+    window.minSize = NSMakeSize(560, 240);
     if (!(self = [super initWithWindow: window])) return nil;
     [self buildUI];
     return self;
@@ -82,7 +82,7 @@ static NSStackView* SCRow(NSArray<NSView*>* views) {
     self.includeCurrentCheckbox = [NSButton checkboxWithTitle: NSLocalizedString(@"Include the sites in my current blocklist", nil) target: nil action: nil];
     self.includeCurrentCheckbox.state = NSControlStateValueOn;
     NSTextField* prompt = SCText([NSString stringWithFormat: NSLocalizedString(@"To turn it on, type: %@", nil), kConfirmPhrase], 13, NO);
-    self.confirmField = SCField(kConfirmPhrase);
+    self.confirmField = SCField(NSLocalizedString(@"Type the sentence above", nil));
     self.turnOnButton = [NSButton buttonWithTitle: NSLocalizedString(@"Turn On Permanent Block", nil) target: self action: @selector(turnOn:)];
     self.offStack = [NSStackView stackViewWithViews: @[explain, self.includeCurrentCheckbox, prompt, self.confirmField, self.turnOnButton]];
 
@@ -182,6 +182,17 @@ static NSStackView* SCRow(NSArray<NSView*>* views) {
     }
     self.privateRelayCheckbox.state = [self.status[@"blockPrivateRelay"] boolValue] ? NSControlStateValueOn : NSControlStateValueOff;
     [self.listsTable reloadData];
+
+    // fit the window to what's shown (the "off" view is much shorter than the "on" view)
+    [self.window.contentView layoutSubtreeIfNeeded];
+    NSView* root = self.window.contentView.subviews.firstObject;
+    CGFloat height = root.fittingSize.height + 40;
+    NSRect frame = self.window.frame;
+    NSRect content = [self.window contentRectForFrameRect: frame];
+    CGFloat delta = height - content.size.height;
+    frame.size.height += delta;
+    frame.origin.y -= delta;   // keep the title bar where it is
+    [self.window setFrame: frame display: YES animate: self.window.isVisible];
 }
 
 - (void)run:(NSDictionary*)changes message:(NSString*)message done:(nullable void(^)(void))done {
