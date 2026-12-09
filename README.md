@@ -33,6 +33,8 @@ Requirements: an Apple Silicon Mac running macOS 14 or later, and a recent Xcode
 
 ### Project layout
 
+See [Documentation/ForkChanges.md](Documentation/ForkChanges.md) for everything this fork changes compared with upstream, and why.
+
 The layout follows Xcode's own templates: one folder per target, named like the target, plus `Shared/` for code compiled into several targets.
 
 | Folder | What's in it |
@@ -45,7 +47,7 @@ The layout follows Xcode's own templates: one folder per target, named like the 
 | `Shared/` | Code used by several targets: settings, XPC client, errors, `BlockManagement/` (hosts file and pf), `Utility/` |
 | `Vendor/` | Third-party code: ArgumentParser (git submodule), Sparkle.framework, LetsMove |
 | `Config/` | Shared build settings (`Base.xcconfig`) and the template for local overrides |
-| `Tools/` | `VM/`: scripts to build, install and test in a macOS VM |
+| `Tools/` | `VM/`: scripts to build, install and test in a macOS VM; `Release/build-release.sh`: builds the Apple Silicon and Intel release zips |
 | `Documentation/` | Design notes (`PermanentBlockDesign.md`) and icon sources (`Design/`) |
 
 [website]: https://selfcontrolapp.com/
