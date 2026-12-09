@@ -14,13 +14,6 @@
 static NSString* serviceName = SC_DAEMON_MACH_SERVICE;
 float const INACTIVITY_LIMIT_SECS = 60 * 2; // 2 minutes
 
-@interface NSXPCConnection(PrivateAuditToken)
-
-// This property exists, but it's private. Make it available:
-@property (nonatomic, readonly) audit_token_t auditToken;
-
-@end
-
 @interface SCDaemon () <NSXPCListenerDelegate>
 
 @property (nonatomic, strong, readwrite) NSXPCListener* listener;
@@ -146,32 +139,12 @@ float const INACTIVITY_LIMIT_SECS = 60 * 2; // 2 minutes
 #pragma mark - NSXPCListenerDelegate
 
 - (BOOL)listener:(NSXPCListener *)listener shouldAcceptNewConnection:(NSXPCConnection *)newConnection {
-    // There is a potential security issue / race condition with matching based on PID, so we use the (technically private) auditToken instead
-    audit_token_t auditToken = newConnection.auditToken;
-    NSDictionary* guestAttributes = @{
-        (id)kSecGuestAttributeAudit: [NSData dataWithBytes: &auditToken length: sizeof(audit_token_t)]
-    };
-    SecCodeRef guest;
-    if (SecCodeCopyGuestWithAttributes(NULL, (__bridge CFDictionaryRef _Nullable)(guestAttributes), kSecCSDefaultFlags, &guest) != errSecSuccess) {
-        return NO;
-    }
-    
-    SecRequirementRef isSelfControlApp;
-    // versions before 4.0 didn't have hardened code signing, so aren't trustworthy to talk to the daemon
-    // (plus the daemon didn't exist before 4.0 so there's really no reason they should want to run it!)
-    SecRequirementCreateWithString(CFSTR("anchor apple generic and (identifier \"org.eyebeam.SelfControl\" or identifier \"org.eyebeam.selfcontrol-cli\") and info [CFBundleVersion] >= \"407\" and (certificate leaf[field.1.2.840.113635.100.6.1.9] /* exists */ or certificate 1[field.1.2.840.113635.100.6.2.6] /* exists */ and certificate leaf[field.1.2.840.113635.100.6.1.13] /* exists */ and certificate leaf[subject.OU] = EG6ZYP3AQH)"), kSecCSDefaultFlags, &isSelfControlApp);
-    OSStatus clientValidityStatus = SecCodeCheckValidity(guest, kSecCSDefaultFlags, isSelfControlApp);
-    
-    CFRelease(guest);
-    CFRelease(isSelfControlApp);
-    
-    if (clientValidityStatus) {
-        NSError* error = [NSError errorWithDomain: NSOSStatusErrorDomain code: clientValidityStatus userInfo: nil];
-        NSLog(@"Rejecting XPC connection because of invalid client signing. Error was %@", error);
-        [SCSentry captureError: error];
-        return NO;
-    }
-    
+    // Only our own app and CLI may talk to the daemon. The requirement is enforced by
+    // the XPC runtime for every message (macOS 13+), which replaces the old private
+    // auditToken + SecCodeCheckValidity check and its hard-coded upstream team ID.
+    NSString* requirement = [SCMiscUtilities codeSigningRequirementForIdentifiers: @[SC_APP_BUNDLE_ID, SC_CLI_BUNDLE_ID]];
+    [newConnection setCodeSigningRequirement: requirement];
+
     SCDaemonXPC* scdXPC = [[SCDaemonXPC alloc] init];
     newConnection.exportedInterface = [NSXPCInterface interfaceWithProtocol: @protocol(SCDaemonProtocol)];
     newConnection.exportedObject = scdXPC;

@@ -79,8 +79,10 @@
     [self setupAuthorization];
     
     if (self.daemonConnection == nil) {
-        self.daemonConnection = [[NSXPCConnection alloc] initWithMachServiceName: @"org.eyebeam.selfcontrold" options: NSXPCConnectionPrivileged];
+        self.daemonConnection = [[NSXPCConnection alloc] initWithMachServiceName: SC_DAEMON_MACH_SERVICE options: NSXPCConnectionPrivileged];
         self.daemonConnection.remoteObjectInterface = [NSXPCInterface interfaceWithProtocol:@protocol(SCDaemonProtocol)];
+        // only talk to our own daemon
+        [self.daemonConnection setCodeSigningRequirement: [SCMiscUtilities codeSigningRequirementForIdentifiers: @[SC_DAEMON_BUNDLE_ID]]];
         #pragma clang diagnostic push
         #pragma clang diagnostic ignored "-Warc-retain-cycles"
         // We can ignore the retain cycle warning because a) the retain taken by the
@@ -137,88 +139,87 @@
     return (self.daemonConnection != nil);
 }
 
-- (void)installDaemon:(void(^)(NSError*))callback {
-    // make sure authorization is set up (if we haven't connected yet)
+// Acquire the startBlock right up front so the user is prompted (password or
+// Touch ID) once, before we talk to the daemon.
+- (NSError*)acquireStartBlockRight {
     [self setupAuthorization];
-    
-    AuthorizationItem blessRight = {
-        kSMRightBlessPrivilegedHelper, 0, NULL, 0
-    };
-    AuthorizationItem startBlockRight = {
-        "org.eyebeam.SelfControl.startBlock", 0, NULL, 0
-    };
-    AuthorizationItem rightsArr[] = { blessRight, startBlockRight };
 
-    AuthorizationRights authRights;
-    authRights.count = 2;
-    authRights.items = rightsArr;
+    AuthorizationItem startBlockRight = { SC_AUTH_RIGHT_START_BLOCK, 0, NULL, 0 };
+    AuthorizationRights authRights = { 1, &startBlockRight };
+    AuthorizationFlags flags = kAuthorizationFlagDefaults | kAuthorizationFlagExtendRights | kAuthorizationFlagInteractionAllowed;
 
-    AuthorizationFlags myFlags = kAuthorizationFlagDefaults |
-    kAuthorizationFlagExtendRights |
-    kAuthorizationFlagInteractionAllowed;
-    OSStatus status;
-    
-    status = AuthorizationCopyRights(
-                                           self->_authRef,
-                                           &authRights,
-                                           kAuthorizationEmptyEnvironment,
-                                           myFlags,
-                                           NULL
-                                       );
+    OSStatus status = AuthorizationCopyRights(self->_authRef, &authRights, kAuthorizationEmptyEnvironment, flags, NULL);
+    if (status == errAuthorizationSuccess) return nil;
 
-    if(status) {
-        // if it's just the user cancelling, make that obvious
-        // to any listeners so they can ignore it appropriately
-        if (status == AUTH_CANCELLED_STATUS) {
-            callback([SCErr errorWithCode: 1]);
-        } else {
-            NSLog(@"ERROR: Failed to authorize installing selfcontrold with status %d.", status);
+    // if it's just the user cancelling, make that obvious to listeners so they can ignore it
+    if (status == AUTH_CANCELLED_STATUS) return [SCErr errorWithCode: 1];
 
-            NSError* err = [SCErr errorWithCode: 501];
-            [SCSentry captureError: err];
-            
-            callback(err);
-        }
+    NSLog(@"ERROR: Failed to authorize starting a block with status %d.", status);
+    NSError* err = [SCErr errorWithCode: 501];
+    [SCSentry captureError: err];
+    return err;
+}
 
+- (SMAppService*)daemonService {
+    return [SMAppService daemonServiceWithPlistName: SC_DAEMON_PLIST_NAME];
+}
+
+// Makes sure the helper daemon is registered with launchd via SMAppService.
+// Unlike the old SMJobBless flow, this does NOT remove and reinstall the daemon on
+// every block: once registered (and approved in Login Items) it stays registered,
+// so users are no longer asked to "install a helper" each time.
+- (void)installDaemon:(void(^)(NSError*))callback {
+    NSError* authErr = [self acquireStartBlockRight];
+    if (authErr != nil) {
+        callback(authErr);
         return;
     }
-    
-    CFErrorRef cfError;
 
-    // in some cases, SMJobBless will fail if we don't first remove the currently running daemon
-    // it's not clear why exactly or what the exact cause is, but I can reproduce consistently
-    // by running a 100-site whitelist block, then immediately trying to start another block
-    // I consistently get the error (CFErrorDomainLaunchd error 2)
-    SILENCE_OSX10_10_DEPRECATION(
-    SMJobRemove(kSMDomainSystemLaunchd, CFSTR("org.eyebeam.selfcontrold"), self->_authRef, YES, &cfError);
-                                 );
-    if (cfError) {
-        NSLog(@"WARNING: Failed to remove existing selfcontrold daemon with error %@", cfError);
-        cfError = NULL;
+    SMAppService* service = [self daemonService];
+    NSLog(@"Helper daemon status before registering: %ld", (long)service.status);
+
+    if (service.status == SMAppServiceStatusEnabled) {
+        callback(nil);
+        return;
     }
 
-    BOOL result = (BOOL)SMJobBless(
-                                   kSMDomainSystemLaunchd,
-                                   CFSTR("org.eyebeam.selfcontrold"),
-                                   self->_authRef,
-                                   &cfError);
+    NSError* registerErr = nil;
+    BOOL registered = [service registerAndReturnError: &registerErr];
 
-    if(!result) {
-        NSError* error = CFBridgingRelease(cfError);
-        
-        NSLog(@"WARNING: Authorized installation of selfcontrold returned failure status code %d and error %@", (int)status, error);
+    if (service.status == SMAppServiceStatusRequiresApproval) {
+        // macOS needs the user to allow the background item once
+        NSLog(@"Helper daemon requires approval in Login Items");
+        [SMAppService openSystemSettingsLoginItems];
+        callback([SCErr errorWithCode: 502]);
+        return;
+    }
 
-        NSError* err = [SCErr errorWithCode: 500 subDescription: error.localizedDescription];
-        if (![SCMiscUtilities errorIsAuthCanceled: error]) {
+    if (!registered || service.status != SMAppServiceStatusEnabled) {
+        NSLog(@"WARNING: Registering helper daemon failed (status %ld) with error %@", (long)service.status, registerErr);
+        NSError* err = [SCErr errorWithCode: 500 subDescription: registerErr.localizedDescription ?: @"unknown error"];
+        if (![SCMiscUtilities errorIsAuthCanceled: registerErr]) {
             [SCSentry captureError: err];
         }
-
         callback(err);
         return;
-    } else {
-        NSLog(@"Daemon installed successfully!");
-        callback(nil);
     }
+
+    NSLog(@"Helper daemon registered successfully!");
+    callback(nil);
+}
+
+// Re-registers the daemon so launchd restarts it from the current app bundle
+// (used when a running daemon reports an older version than the app).
+- (void)reinstallDaemon:(void(^)(NSError*))callback {
+    SMAppService* service = [self daemonService];
+    [service unregisterWithCompletionHandler:^(NSError * _Nullable unregisterErr) {
+        if (unregisterErr != nil) {
+            NSLog(@"WARNING: Unregistering helper daemon failed with error %@", unregisterErr);
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self installDaemon: callback];
+        });
+    }];
 }
 
 - (BOOL)connectionIsActive {
@@ -358,7 +359,7 @@
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         NSBundle* thisBundle = [NSBundle mainBundle];
-        path = [thisBundle.bundlePath stringByAppendingString: @"/Contents/Library/LaunchServices/org.eyebeam.selfcontrold"];
+        path = [thisBundle.bundlePath stringByAppendingString: @"/Contents/Library/LaunchServices/selfcontrold"];
     });
 
     return path;

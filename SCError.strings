@@ -44,6 +44,7 @@
 // 500-599 = errors generated in the XPC client
 "500" = "There was an error trying to install SelfControl's helper tool: %@";
 "501" = "There was an error authorizing the installation of SelfControl's helper tool.";
+"502" = "SelfControl's helper needs your approval before it can start blocks. In System Settings > General > Login Items & Extensions, turn on SelfControl under \"Allow in the Background\", then try again.";
 
 // 600-699 = errors generated in SCSettings
 "600" = "Unable to write SCSettings from a normal (non-root) account.";

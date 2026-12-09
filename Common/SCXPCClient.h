@@ -15,6 +15,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)connectToHelperTool;
 - (void)installDaemon:(void(^)(NSError*))callback;
+- (void)reinstallDaemon:(void(^)(NSError*))callback;
 - (void)refreshConnectionAndRun:(void(^)(void))callback;
 - (void)connectAndExecuteCommandBlock:(void(^)(NSError *))commandBlock;
 

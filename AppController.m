@@ -438,7 +438,7 @@
 - (void)reinstallDaemon {
     NSLog(@"Attempting to reinstall daemon...");
     [SCSentry addBreadcrumb: @"Reinstalling daemon" category:@"app"];
-    [self.xpc installDaemon:^(NSError * _Nonnull error) {
+    [self.xpc reinstallDaemon:^(NSError * _Nonnull error) {
         if (error == nil) {
             NSLog(@"Reinstalled daemon successfully!");
             [SCSentry addBreadcrumb: @"Daemon reinstalled successfully" category:@"app"];

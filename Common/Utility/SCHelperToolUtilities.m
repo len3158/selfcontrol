@@ -44,15 +44,13 @@
         [SCSentry captureError: syncErr];
     }
     
-    // uh-oh, looks like it's 5 seconds later and the sync hasn't completed yet. Bad news.
-    CFErrorRef cfError;
-    // this should block until the process is dead, so we should never get to the other side if it's successful
-    SILENCE_OSX10_10_DEPRECATION(
-    SMJobRemove(kSMDomainSystemLaunchd, CFSTR("org.eyebeam.selfcontrold"), NULL, YES, &cfError);
-                                 );
-    if (cfError) {
-        NSLog(@"Failed to remove selfcontrold daemon with error %@", cfError);
-    }
+    // With SMAppService the daemon stays registered with launchd; only the app can
+    // unregister it. So "unloading" just means exiting cleanly: the launchd plist uses
+    // KeepAlive { SuccessfulExit = false }, so a clean exit is not restarted, while
+    // RunAtLoad and the Mach service bring the daemon back at boot or when the app
+    // connects.
+    NSLog(@"Daemon exiting cleanly (no active block).");
+    exit(EXIT_SUCCESS);
 }
 
 + (void)clearCachesIfRequested {

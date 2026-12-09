@@ -32,4 +32,10 @@
 
 + (NSString*)killerKeyForDate:(NSDate*)date;
 
+// Code-signing requirement that a peer must satisfy to talk to us over XPC.
+// With a team ID (DEVELOPMENT_TEAM set): Apple-anchored, pinned to the team and identifiers.
+// Without one (ad-hoc "Sign to Run Locally" dev builds): identifiers only, which is
+// spoofable, so this logs a warning. Release builds must be signed with a team.
++ (NSString*)codeSigningRequirementForIdentifiers:(NSArray<NSString*>*)identifiers;
+
 @end

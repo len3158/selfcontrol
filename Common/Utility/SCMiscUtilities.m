@@ -247,4 +247,23 @@
     return [SCMiscUtilities sha1: [NSString stringWithFormat: @"SelfControlKillerKey%@%@", [SCMiscUtilities getSerialNumber], [date descriptionWithLocale: nil]]];
 }
 
++ (NSString*)codeSigningRequirementForIdentifiers:(NSArray<NSString*>*)identifiers {
+    NSMutableArray<NSString*>* clauses = [NSMutableArray array];
+    for (NSString* identifier in identifiers) {
+        [clauses addObject: [NSString stringWithFormat: @"identifier \"%@\"", identifier]];
+    }
+    NSString* identifierClause = [NSString stringWithFormat: @"(%@)", [clauses componentsJoinedByString: @" or "]];
+
+    NSString* teamID = SC_TEAM_ID;
+    if (teamID.length > 0) {
+        return [NSString stringWithFormat: @"anchor apple generic and certificate leaf[subject.OU] = \"%@\" and %@", teamID, identifierClause];
+    }
+
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        NSLog(@"WARNING: built without a DEVELOPMENT_TEAM (ad-hoc signing). XPC peers are only checked by identifier; do not distribute this build.");
+    });
+    return identifierClause;
+}
+
 @end
