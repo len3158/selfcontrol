@@ -298,6 +298,17 @@
         }
       }
     },
+    "503" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SelfControl's helper was updated, but macOS only starts the new version after a restart. Restart your Mac, then try again."
+          }
+        }
+      }
+    },
     "600" : {
       "extractionState" : "migrated",
       "localizations" : {

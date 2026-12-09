@@ -43,8 +43,9 @@ int main(int argc, char* argv[]) {
           * removeSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[remove --remove]"],
           * printSettingsSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[print-settings --printsettings -p]"],
           * isRunningSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[is-running --isrunning -r]"],
-          * versionSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[version --version -v]"];
-        NSArray * signatures = @[controllingUIDSig, startSig, blocklistSig, blockEndDateSig, blockSettingsSig, removeSig, printSettingsSig, isRunningSig, versionSig];
+          * versionSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[version --version -v]"],
+          * installHelperSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[install-helper --install-helper]"];
+        NSArray * signatures = @[controllingUIDSig, startSig, blocklistSig, blockEndDateSig, blockSettingsSig, removeSig, printSettingsSig, isRunningSig, versionSig, installHelperSig];
         XPMArgumentPackage * arguments = [[NSProcessInfo processInfo] xpmargs_parseArgumentsWithSignatures:signatures];
         
         // We'll need the controlling UID to know what settings to read
@@ -229,6 +230,29 @@ int main(int argc, char* argv[]) {
             [SCSentry addBreadcrumb: @"CLI method --is-running called" category: @"cli"];
             BOOL blockIsRunning = [SCBlockUtilities anyBlockIsRunning];
             NSLog(@"%@", blockIsRunning ? @"YES" : @"NO");
+        } else if ([arguments booleanValueForSignature: installHelperSig]) {
+            // (Re)register the helper daemon without starting a block, e.g. right after
+            // installing a new build. Exit codes: 0 = running, 75 (EX_TEMPFAIL) = registered
+            // but macOS needs a restart before it will start it, 1 = failed.
+            [SCSentry addBreadcrumb: @"CLI method --install-helper called" category: @"cli"];
+            SCXPCClient* xpc = [SCXPCClient new];
+            __block int status = -1;
+            [xpc installDaemon:^(NSError * _Nullable error) {
+                if (error == nil) {
+                    NSLog(@"INFO: Helper daemon is installed and running.");
+                    status = EX_OK;
+                } else if (error.code == 503) {
+                    NSLog(@"INFO: Helper daemon registered; restart the Mac to finish installing it.");
+                    status = EX_TEMPFAIL;
+                } else {
+                    NSLog(@"ERROR: Installing the helper daemon failed: %@", error);
+                    status = 1;
+                }
+            }];
+            while (status < 0) {
+                [[NSRunLoop currentRunLoop] runMode: NSDefaultRunLoopMode beforeDate: [NSDate dateWithTimeIntervalSinceNow: 0.1]];
+            }
+            exit(status);
         } else if ([arguments booleanValueForSignature: versionSig]) {
             [SCSentry addBreadcrumb: @"CLI method --version called" category: @"cli"];
             NSLog(SELFCONTROL_VERSION_STRING);
@@ -238,6 +262,7 @@ int main(int argc, char* argv[]) {
             printf("Usage: selfcontrol-cli [--uid <controlling user ID>] <command> [<args>]\n\n");
             printf("Valid commands:\n");
             printf("\n    start --> starts a SelfControl block\n");
+            printf("    install-helper --> (re)registers the helper daemon without starting a block (run with sudo)\n");
             printf("        --blocklist <path to saved blocklist file>\n");
             printf("        --enddate <specified end date for block in ISO8601 format>\n");
             printf("        --settings <other block settings in JSON format>\n");

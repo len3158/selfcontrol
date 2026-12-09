@@ -10,6 +10,7 @@
 #import <ServiceManagement/ServiceManagement.h>
 #import "SCXPCAuthorization.h"
 #import "SCErr.h"
+#import "SCBlockUtilities.h"
 
 @interface SCXPCClient () {
     AuthorizationRef    _authRef;
@@ -190,7 +191,8 @@
     // daemon binary that was registered, not to a team + identifier. After any rebuild
     // or update, launchd refuses the new binary at the next boot, even if the old daemon
     // is still running and answering now. So re-register on every install.
-    if (SC_TEAM_ID.length == 0) {
+    // Never while a block is running: unregistering stops the daemon that enforces it.
+    if (SC_TEAM_ID.length == 0 && ![SCBlockUtilities anyBlockIsRunning]) {
         NSLog(@"Ad-hoc build: re-registering the helper daemon so it matches this build");
         [self unregisterThenRegister: service callback: callback];
         return;
@@ -292,7 +294,21 @@ static const NSTimeInterval SCDaemonResponseTimeout = 8.0;
     }
 
     NSLog(@"Helper daemon registered successfully!");
-    callback(nil);
+
+    // Registered isn't the same as runnable: after a new build of an ad-hoc signed app is
+    // installed, macOS keeps the previous build's launch constraint until a restart, and
+    // launchd refuses to start the new daemon. Check it actually answers, and if it doesn't,
+    // tell the user to restart instead of letting the block request time out.
+    [self.daemonConnection invalidate];
+    self.daemonConnection = nil;
+    [self checkDaemonResponds:^(BOOL responds) {
+        if (responds) {
+            callback(nil);
+        } else {
+            NSLog(@"ERROR: Helper daemon was registered but launchd won't start it; a restart is needed");
+            callback([SCErr errorWithCode: 503]);
+        }
+    }];
 }
 
 // Re-registers the daemon so launchd restarts it from the current app bundle
