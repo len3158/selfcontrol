@@ -395,7 +395,7 @@
 	// notifications are very expensive and should be minimized.
 	[[NSDistributedNotificationCenter defaultCenter] addObserver: self
 														selector: @selector(handleConfigurationChangedNotification)
-															name: @"SCConfigurationChangedNotification"
+															name: SCConfigurationChangedDistributedNotification
 														  object: nil
                                               suspensionBehavior: NSNotificationSuspensionBehaviorDeliverImmediately];
 	[[NSNotificationCenter defaultCenter] addObserver: self
@@ -563,7 +563,7 @@
 													name: @"SCConfigurationChangedNotification"
 												  object: nil];
 	[[NSDistributedNotificationCenter defaultCenter] removeObserver: self
-															   name: @"SCConfigurationChangedNotification"
+															   name: SCConfigurationChangedDistributedNotification
 															 object: nil];
 }
 

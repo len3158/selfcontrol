@@ -172,7 +172,7 @@
 + (void)sendConfigurationChangedNotification {
     // if you don't include the NSNotificationPostToAllSessions option,
     // it will not deliver when run by launchd (root) to the main app being run by the user
-    [[NSDistributedNotificationCenter defaultCenter] postNotificationName: @"SCConfigurationChangedNotification"
+    [[NSDistributedNotificationCenter defaultCenter] postNotificationName: SCConfigurationChangedDistributedNotification
                                                                    object: nil
                                                                  userInfo: nil
                                                                   options: NSNotificationDeliverImmediately | NSNotificationPostToAllSessions];

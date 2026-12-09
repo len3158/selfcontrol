@@ -46,11 +46,21 @@ NSString* const SETTINGS_FILE_DIR = @"/usr/local/etc/";
         
         _settingsDict = nil;
         
-        [[NSDistributedNotificationCenter defaultCenter] addObserver: self
-                                                            selector: @selector(onSettingChanged:)
-                                                                name: @"org.eyebeam.SelfControl.SCSettingsValueChanged"
-                                                              object: nil
-                                                  suspensionBehavior: NSNotificationSuspensionBehaviorDeliverImmediately];
+        // SECURITY: the root daemon is the single source of truth for secured settings.
+        // It must never accept values from distributed notifications, because ANY
+        // process (no privileges needed) can post one — a forged notification used to
+        // be enough to end an active block. Only non-root readers (app, CLI) listen,
+        // and they only use notifications as a hint to refresh from disk.
+        // Unit tests never touch the system-wide notification center at all.
+#ifndef TESTING
+        if (geteuid() != 0) {
+            [[NSDistributedNotificationCenter defaultCenter] addObserver: self
+                                                                selector: @selector(onSettingChanged:)
+                                                                    name: SCSettingsValueChangedNotification
+                                                                  object: nil
+                                                      suspensionBehavior: NSNotificationSuspensionBehaviorDeliverImmediately];
+        }
+#endif
     }
     return self;
 }
@@ -107,9 +117,15 @@ NSString* const SETTINGS_FILE_DIR = @"/usr/local/etc/";
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         @synchronized (self) {
+#if TESTING
+            // never read the real secured settings file during unit tests
+            self->_settingsDict = nil;
+            BOOL isTest = YES;
+#else
             self->_settingsDict = [NSMutableDictionary dictionaryWithContentsOfFile: SCSettings.securedSettingsFilePath];
             
             BOOL isTest = [[NSUserDefaults standardUserDefaults] boolForKey: @"isTest"];
+#endif
             if (isTest) NSLog(@"Ignoring settings on disk because we're unit-testing");
             
             // if we don't have a settings dictionary on disk yet,
@@ -390,8 +406,16 @@ NSString* const SETTINGS_FILE_DIR = @"/usr/local/etc/";
     // notify other instances (presumably in other processes)
     // stopPropagation is a flag that stops one setting change from bouncing back and forth for ages
     // between two processes. It indicates that the change started in another process
-    if (!stopPropagation) {
-        [[NSDistributedNotificationCenter defaultCenter] postNotificationName: @"org.eyebeam.SelfControl.SCSettingsValueChanged"
+    // Only the root daemon broadcasts. This is keyed on the real EUID rather than the
+    // (publicly settable) readOnly property, so a non-root process can never push
+    // settings changes to other processes. Never broadcast from unit tests.
+#if TESTING
+    BOOL mayBroadcast = NO;
+#else
+    BOOL mayBroadcast = (geteuid() == 0);
+#endif
+    if (!stopPropagation && mayBroadcast) {
+        [[NSDistributedNotificationCenter defaultCenter] postNotificationName: SCSettingsValueChangedNotification
                                                                        object: self.description
                                                                      userInfo: @{
                                                                                  @"key": key,
@@ -492,6 +516,11 @@ NSString* const SETTINGS_FILE_DIR = @"/usr/local/etc/";
 }
 
 - (void)onSettingChanged:(NSNotification*)note {
+    // Defense in depth: root (the daemon) never accepts propagated values. See -init.
+    if (geteuid() == 0) {
+        return;
+    }
+
     // note.object is a string, so we can't just do a simple == to see if the object is self
     // but if we check our description against it, that will do the same thing because description
     // includes the memory address. Don't override description or this logic will break!!
