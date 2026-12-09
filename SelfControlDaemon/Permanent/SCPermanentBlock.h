@@ -39,6 +39,8 @@ extern NSString* const SCPermanentChangeUpdateNow;       // @YES: fetch every so
 + (instancetype)sharedBlock;
 
 @property (nonatomic, readonly) BOOL enabled;
+// Make iCloud Private Relay unavailable while a block is active (user option, off by default)
+@property (nonatomic, readonly) BOOL blockPrivateRelay;
 
 // Validates and applies a change dictionary, then saves. Returns NO with an error for
 // invalid input (e.g. a non-https URL); nothing is saved in that case.

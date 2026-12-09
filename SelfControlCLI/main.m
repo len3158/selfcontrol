@@ -70,9 +70,11 @@ int main(int argc, char* argv[]) {
           * permAddSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--block]="],
           * permRemoveSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--unblock]="],
           * permProtectSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--protect]="],
-          * permUnprotectSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--unprotect]="];
+          * permUnprotectSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--unprotect]="],
+          * permRelayOnSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--stoprelay]"],
+          * permRelayOffSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--allowrelay]"];
         NSArray * signatures = @[controllingUIDSig, startSig, blocklistSig, blockEndDateSig, blockSettingsSig, removeSig, printSettingsSig, isRunningSig, versionSig, installHelperSig,
-                                 permanentSig, permEnableSig, permUpdateSig, permAddListSig, permRemoveListSig, permAddSig, permRemoveSig, permProtectSig, permUnprotectSig];
+                                 permanentSig, permEnableSig, permUpdateSig, permAddListSig, permRemoveListSig, permAddSig, permRemoveSig, permProtectSig, permUnprotectSig, permRelayOnSig, permRelayOffSig];
         XPMArgumentPackage * arguments = [[NSProcessInfo processInfo] xpmargs_parseArgumentsWithSignatures:signatures];
         
         // We'll need the controlling UID to know what settings to read
@@ -297,6 +299,8 @@ int main(int argc, char* argv[]) {
             NSMutableDictionary* changes = [NSMutableDictionary dictionary];
             if ([arguments booleanValueForSignature: permEnableSig]) changes[SC_PERMANENT_CHANGE_ENABLE] = @YES;
             if ([arguments booleanValueForSignature: permUpdateSig]) changes[SC_PERMANENT_CHANGE_UPDATE_NOW] = @YES;
+            if ([arguments booleanValueForSignature: permRelayOnSig]) changes[SC_PERMANENT_CHANGE_BLOCK_PRIVATE_RELAY] = @YES;
+            if ([arguments booleanValueForSignature: permRelayOffSig]) changes[SC_PERMANENT_CHANGE_BLOCK_PRIVATE_RELAY] = @NO;
             NSDictionary* listArgs = @{SC_PERMANENT_CHANGE_ADD_SOURCES: permAddListSig, SC_PERMANENT_CHANGE_REMOVE_SOURCES: permRemoveListSig,
                                        SC_PERMANENT_CHANGE_ADD_DOMAINS: permAddSig, SC_PERMANENT_CHANGE_REMOVE_DOMAINS: permRemoveSig,
                                        SC_PERMANENT_CHANGE_ADD_PROTECTED: permProtectSig, SC_PERMANENT_CHANGE_REMOVE_PROTECTED: permUnprotectSig};
@@ -347,6 +351,7 @@ int main(int argc, char* argv[]) {
             printf("    permanent --> status of the permanent block; with sudo and any of:\n");
             printf("        --enable  --update  --subscribe <https:// or file:// list URL>  --unsubscribe <URL>\n");
             printf("        --block <domain>  --unblock <domain>  --protect <domain>  --unprotect <domain>   (comma-separated lists OK)\n");
+            printf("        --stoprelay / --allowrelay   stop / allow iCloud Private Relay while a block is active\n");
             printf("        --blocklist <path to saved blocklist file>\n");
             printf("        --enddate <specified end date for block in ISO8601 format>\n");
             printf("        --settings <other block settings in JSON format>\n");

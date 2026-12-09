@@ -21,6 +21,8 @@ NS_ASSUME_NONNULL_BEGIN
 // Swappable at any time (atomic); a new list applies to the next query.
 @property (atomic, strong) SCDomainSet* blockedDomains;
 @property (atomic, strong) SCDomainSet* allowedDomains;
+// Blocked even when allowed (e.g. iCloud Private Relay's names under the protected icloud.com).
+@property (atomic, strong) SCDomainSet* forcedDomains;
 // IPv4/IPv6 address strings, tried in order. Must not include 127.0.0.1.
 @property (atomic, copy) NSArray<NSString*>* upstreamServers;
 

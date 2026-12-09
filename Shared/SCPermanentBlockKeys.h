@@ -14,3 +14,6 @@
 #define SC_PERMANENT_CHANGE_ADD_PROTECTED     @"addProtected"     // NSArray<NSString*>
 #define SC_PERMANENT_CHANGE_REMOVE_PROTECTED  @"removeProtected"  // NSArray<NSString*>
 #define SC_PERMANENT_CHANGE_UPDATE_NOW        @"updateNow"        // @YES: fetch every list now
+// @YES / @NO: make iCloud Private Relay unavailable while a block is active (its relay
+// names stop resolving, so Safari falls back to normal DNS). Off by default.
+#define SC_PERMANENT_CHANGE_BLOCK_PRIVATE_RELAY @"blockPrivateRelay"

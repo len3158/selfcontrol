@@ -52,7 +52,12 @@ static const uint16_t kDNSPort = 53;
 }
 
 - (BOOL)startWithBlockedDomains:(NSArray<NSString*>*)domains allowedDomains:(NSArray<NSString*>*)allowed {
+    return [self startWithBlockedDomains: domains allowedDomains: allowed forcedDomains: @[]];
+}
+
+- (BOOL)startWithBlockedDomains:(NSArray<NSString*>*)domains allowedDomains:(NSArray<NSString*>*)allowed forcedDomains:(NSArray<NSString*>*)forced {
     if (self.server == nil) self.server = [SCDNSServer new];
+    self.server.forcedDomains = [[SCDomainSet alloc] initWithDomains: forced];
     self.server.blockedDomains = [[SCDomainSet alloc] initWithDomains: domains];
     self.server.allowedDomains = [[SCDomainSet alloc] initWithDomains: allowed];
     self.server.upstreamServers = [SCSystemDNS upstreamServers];
@@ -61,7 +66,7 @@ static const uint16_t kDNSPort = 53;
           (unsigned long)self.server.blockedDomains.count, (unsigned long)self.server.allowedDomains.count,
           (unsigned long)self.server.upstreamServers.count);
 
-    if (domains.count == 0) {
+    if (domains.count == 0 && forced.count == 0) {
         [self stop];
         return YES;
     }

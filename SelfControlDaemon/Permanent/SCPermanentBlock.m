@@ -60,6 +60,10 @@ static NSArray<NSString*>* SCBuiltInProtectedDomains(void) {
     return [self.state[@"enabled"] boolValue];
 }
 
+- (BOOL)blockPrivateRelay {
+    return [self.state[@"blockPrivateRelay"] boolValue];
+}
+
 #pragma mark - Persistence
 
 - (BOOL)save {
@@ -147,6 +151,9 @@ static void SCAddUnique(NSMutableArray* array, NSArray* items) {
     NSArray* addProtected = SCNormalizedDomains(changes[SCPermanentChangeAddProtected], error);  if (!addProtected) return NO;
     NSArray* removeProtected = SCNormalizedDomains(changes[SCPermanentChangeRemoveProtected], error); if (!removeProtected) return NO;
 
+    id relay = changes[SC_PERMANENT_CHANGE_BLOCK_PRIVATE_RELAY];
+    if ([relay isKindOfClass: NSNumber.class]) self.state[@"blockPrivateRelay"] = @([relay boolValue]);
+
     if ([changes[SCPermanentChangeEnable] boolValue] && !self.enabled) {
         self.state[@"enabled"] = @YES;
         self.state[@"enabledAt"] = [NSDate date];
@@ -221,6 +228,7 @@ static void SCAddUnique(NSMutableArray* array, NSArray* items) {
     }
     NSMutableDictionary* status = [@{
         @"enabled": @(self.enabled),
+        @"blockPrivateRelay": @(self.blockPrivateRelay),
         @"sources": sources,
         @"manualCount": @([self.state[@"manualDomains"] count]),
         @"removedCount": @([self.state[@"removedDomains"] count]),

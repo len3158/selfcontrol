@@ -67,6 +67,7 @@ static void SCPut32(NSMutableData* d, uint32_t v) { uint8_t b[4] = { (uint8_t)(v
     _tcpSocket = -1;
     _blockedDomains = [SCDomainSet emptySet];
     _allowedDomains = [SCDomainSet emptySet];
+    _forcedDomains = [SCDomainSet emptySet];
     _upstreamServers = @[];
     _queue = dispatch_queue_create("selfcontrol.dns.listen", DISPATCH_QUEUE_SERIAL);
     _workQueue = dispatch_queue_create("selfcontrol.dns.forward", DISPATCH_QUEUE_CONCURRENT);
@@ -87,9 +88,10 @@ static void SCPut32(NSMutableData* d, uint32_t v) { uint8_t b[4] = { (uint8_t)(v
     size_t qEnd = SCParseQuestion(msg, query.length, name, &nameLen, &qtype, &qclass);
     if (qEnd == 0 || nameLen == 0) return nil;
 
-    SCDomainSet* blocked = self.blockedDomains;
-    if (![blocked matchesHostnameBytes: name length: nameLen]) return nil;
-    if ([self.allowedDomains matchesHostnameBytes: name length: nameLen]) return nil;
+    if (![self.forcedDomains matchesHostnameBytes: name length: nameLen]) {
+        if (![self.blockedDomains matchesHostnameBytes: name length: nameLen]) return nil;
+        if ([self.allowedDomains matchesHostnameBytes: name length: nameLen]) return nil;
+    }
 
     BOOL isA = (qtype == 1), isAAAA = (qtype == 28);
     NSMutableData* r = [NSMutableData dataWithCapacity: qEnd + 32];

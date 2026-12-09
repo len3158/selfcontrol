@@ -26,18 +26,22 @@ NSTimeInterval CHECKUP_LOCK_TIMEOUT = 0.5; // use a shorter lock timeout for che
     SCSettings* settings = [SCSettings sharedSettings];
     SCPermanentBlock* permanent = [SCPermanentBlock sharedBlock];
     NSMutableArray* blocked = [NSMutableArray array];
-    if ([SCBlockUtilities anyBlockIsRunning] && ![SCBlockUtilities currentBlockIsExpired] && ![settings boolForKey: @"ActiveBlockAsWhitelist"]) {
+    BOOL timedActive = [SCBlockUtilities anyBlockIsRunning] && ![SCBlockUtilities currentBlockIsExpired];
+    if (timedActive && ![settings boolForKey: @"ActiveBlockAsWhitelist"]) {
         [blocked addObjectsFromArray: [SCDNSFilter domainsFromBlocklistEntries: [settings valueForKey: @"ActiveBlocklist"] ?: @[]]];
     }
     [blocked addObjectsFromArray: permanent.blockedDomains];
-    if (blocked.count == 0) {
+    // Apple's documented way for a network to make Private Relay unavailable: its relay
+    // names don't resolve. Only while a block is active, and only if the user opted in.
+    NSArray* forced = (permanent.blockPrivateRelay && (timedActive || permanent.enabled)) ? @[@"mask.icloud.com", @"mask-h2.icloud.com"] : @[];
+    if (blocked.count == 0 && forced.count == 0) {
         [[SCDNSFilter sharedFilter] stop];
         return;
     }
     // protected / removed domains only apply to the permanent block's own entries: a timed
     // block blocks exactly what the user listed
     NSArray* allowed = permanent.enabled ? permanent.allowedDomains : @[];
-    [[SCDNSFilter sharedFilter] startWithBlockedDomains: blocked allowedDomains: allowed];
+    [[SCDNSFilter sharedFilter] startWithBlockedDomains: blocked allowedDomains: allowed forcedDomains: forced];
 }
 
 // Fetches blocklist sources that are due (at most every 10 minutes), then re-applies the
