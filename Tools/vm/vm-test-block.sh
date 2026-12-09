@@ -22,8 +22,10 @@ vm "cat > /tmp/sc-test.selfcontrol" <<EOF
 </dict></plist>
 EOF
 
-is_running()   { vm "$CLI is-running 2>/dev/null | tail -1"; }
-hosts_has()    { vm "grep -q '^0.0.0.0 $DOMAIN\$' /etc/hosts && grep -qF '[$PREFIX]' /etc/hosts"; }
+# the CLI answers YES/NO through NSLog (stderr), so keep stderr and take the last word
+is_running()   { vm "$CLI is-running 2>&1 | tail -1 | awk '{print \$NF}'"; }
+# entries are "0.0.0.0<TAB>domain"
+hosts_has()    { vm "grep -qE '^0\.0\.0\.0[[:space:]]+$DOMAIN\$' /etc/hosts && grep -qF '[$PREFIX]' /etc/hosts"; }
 pf_has_rules() { vm "sudo pfctl -a '$PREFIX' -sr 2>/dev/null | grep -q block"; }
 reachable()    { vm "curl -s -m 8 -o /dev/null https://$DOMAIN"; }
 daemon_up()    { vm "sudo launchctl print system/$LABEL 2>/dev/null | grep -q 'state = running'"; }

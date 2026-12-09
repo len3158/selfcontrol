@@ -18,5 +18,6 @@ info "installing into $VM_NAME"
 vm_copy "$TARBALL" /tmp/SelfControl.tgz
 rm -f "$TARBALL"
 vm 'cd /tmp && rm -rf SelfControl.app && tar -xzf SelfControl.tgz \
-    && sudo rm -rf /Applications/SelfControl.app && sudo mv SelfControl.app /Applications/'
+    && sudo rm -rf /Applications/SelfControl.app && sudo mv SelfControl.app /Applications/ \
+    && /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f /Applications/SelfControl.app'
 pass "installed $(vm 'defaults read /Applications/SelfControl.app/Contents/Info.plist CFBundleIdentifier')"
