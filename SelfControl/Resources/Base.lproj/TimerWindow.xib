@@ -28,7 +28,7 @@
                             <constraint firstAttribute="width" secondItem="JxB-rO-FdX" secondAttribute="height" multiplier="62:29" id="4HI-vR-MuZ"/>
                             <constraint firstAttribute="width" constant="124" id="zDo-6V-UOC"/>
                         </constraints>
-                        <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="SelfControlIcon" id="tP8-FX-23L"/>
+                        <imageCell key="cell" refusesFirstResponder="YES" alignment="left" imageScaling="proportionallyDown" image="NSApplicationIcon" id="tP8-FX-23L"/>
                     </imageView>
                     <button horizontalHuggingPriority="500" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="G4j-rB-Cgr">
                         <rect key="frame" x="323" y="0.0" width="101" height="27"/>
@@ -287,6 +287,6 @@ DQ
         </window>
     </objects>
     <resources>
-        <image name="SelfControlIcon" width="512" height="512"/>
+        <image name="NSApplicationIcon" width="32" height="32"/>
     </resources>
 </document>
