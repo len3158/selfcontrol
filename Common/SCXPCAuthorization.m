@@ -92,7 +92,7 @@ static NSDictionary* kAuthorizationRuleAuthenticateAsAdmin2MinTimeout;
         
         
         NSDictionary* startBlockCommandInfo = @{
-            kCommandKeyAuthRightName    : @"org.eyebeam.SelfControl.startBlock",
+            kCommandKeyAuthRightName    : @SC_AUTH_RIGHT_START_BLOCK,
             kCommandKeyAuthRightDefault : kAuthorizationRuleAuthenticateAsAdmin2MinTimeout,
             kCommandKeyAuthRightDesc    : NSLocalizedString(
                 @"SelfControl needs your username and password to start the block.",
@@ -100,7 +100,7 @@ static NSDictionary* kAuthorizationRuleAuthenticateAsAdmin2MinTimeout;
             )
         };
         NSDictionary* modifyBlockCommandInfo = @{
-            kCommandKeyAuthRightName    : @"org.eyebeam.SelfControl.modifyBlock",
+            kCommandKeyAuthRightName    : @SC_AUTH_RIGHT_MODIFY_BLOCK,
             kCommandKeyAuthRightDefault : kAuthorizationRuleAuthenticateAsAdmin2MinTimeout,
             kCommandKeyAuthRightDesc    : NSLocalizedString(
                 @"SelfControl needs your username and password to modify the block",

@@ -196,7 +196,7 @@
     // to do that, we have to seteuid to the controlling UID so NSUserDefaults thinks we're them
     seteuid(controllingUID);
     NSUserDefaults* defaults = [NSUserDefaults standardUserDefaults];
-    [defaults addSuiteNamed: @"org.eyebeam.SelfControl"];
+    [defaults addSuiteNamed: SC_APP_BUNDLE_ID];
     [defaults registerDefaults: SCConstants.defaultUserDefaults];
     [defaults synchronize];
     NSDictionary* dictValue = [defaults dictionaryRepresentation];

@@ -102,7 +102,7 @@ int main(int argc, char* argv[]) {
 		seteuid(controllingUID);
 		task = [[NSTask alloc] init];
 		[task setLaunchPath: @"/usr/bin/defaults"];
-		args = @[@"read", @"org.eyebeam.SelfControl"];
+		args = @[@"read", SC_APP_BUNDLE_ID];
 		[task setArguments:args];
 		inPipe = [[NSPipe alloc] init];
 		readHandle = [inPipe fileHandleForReading];
@@ -122,22 +122,8 @@ int main(int argc, char* argv[]) {
         SCSettings* settings = [SCSettings sharedSettings];
         [log appendFormat: @"Current secured settings:\n\n:%@\n", settings.dictionaryRepresentation];
         
-        NSString* legacySettingsPath = [SCMigrationUtilities legacySecuredSettingsFilePathForUser: controllingUID];
-        NSDictionary* legacySettingsDict = [NSDictionary dictionaryWithContentsOfFile: legacySettingsPath];
-        if (legacySettingsDict) {
-            [log appendFormat: @"Legacy (3.0-3.0.3) secured settings:\n\n:%@\n", legacySettingsDict];
-        } else {
-            [log appendFormat: @"Couldn't find legacy settings (from v3.0-3.0.3).\n\n"];
-        }
 
 		NSFileManager* fileManager = [NSFileManager defaultManager];
-
-		// print lockfile
-		if([fileManager fileExistsAtPath: @"/etc/SelfControl.lock"]) {
-			[log appendString: [NSString stringWithFormat: @"Found lock file with contents:\n\n%@\n\n", [NSString stringWithContentsOfFile: @"/etc/SelfControl.lock" encoding: NSUTF8StringEncoding error: NULL]]];
-		} else {
-			[log appendString: @"Could not find lock file.\n\n"];
-		}
 
 		// print pf.conf
 		NSString* mainConf = [NSString stringWithContentsOfFile: @"/etc/pf.conf" encoding: NSUTF8StringEncoding error: nil];
@@ -147,9 +133,9 @@ int main(int argc, char* argv[]) {
 			[log appendString: @"Could not find pf.conf file.\n\n"];
 		}
 
-		// print org.eyebeam pf anchors
-		if([fileManager fileExistsAtPath: @"/etc/pf.anchors/org.eyebeam"]) {
-			[log appendString: [NSString stringWithFormat: @"Found anchor file with contents:\n\n%@\n\n", [NSString stringWithContentsOfFile: @"/etc/pf.anchors/org.eyebeam" encoding: NSUTF8StringEncoding error: nil]]];
+		// print our pf anchor
+		if([fileManager fileExistsAtPath: SC_PF_ANCHOR_PATH]) {
+			[log appendString: [NSString stringWithFormat: @"Found anchor file with contents:\n\n%@\n\n", [NSString stringWithContentsOfFile: SC_PF_ANCHOR_PATH encoding: NSUTF8StringEncoding error: nil]]];
 		}
 
 		// print /etc/hosts contents
@@ -157,23 +143,12 @@ int main(int argc, char* argv[]) {
 
 		/* SECOND TASK: clear the block */
 
+        // stop OUR daemon only (SMAppService-registered; label from SCIdentity.h)
 		task = [NSTask launchedTaskWithLaunchPath: @"/bin/launchctl"
-										arguments: @[@"unload",
-                                                     @"-w",
-													 @"/Library/LaunchDaemons/org.eyebeam.SelfControl.plist"]];
+										arguments: @[@"bootout", [@"system/" stringByAppendingString: SC_DAEMON_LABEL]]];
 		[task waitUntilExit];
         status = [task terminationStatus];
-		[log appendFormat: @"Unloading the legacy (1.0 - 3.0.3) launchd daemon returned: %d\n\n", status];
-        
-        CFErrorRef cfError;
-        SILENCE_OSX10_10_DEPRECATION(
-        SMJobRemove(kSMDomainSystemLaunchd, CFSTR("org.eyebeam.selfcontrold"), NULL, YES, &cfError);
-                                     );
-        if (cfError) {
-            [log appendFormat: @"Failed to remove selfcontrold daemon (4.x) with error %@\n\n", cfError];
-        } else {
-            [log appendFormat: @"Successfully removed selfcontrold daemon (4.x)!\n\n"];
-        }
+		[log appendFormat: @"Stopping the helper daemon (launchctl bootout) returned: %d\n\n", status];
 
 		BlockManager* bm = [[BlockManager alloc] init];
 		BOOL cleared = [bm forceClearBlock];
@@ -183,51 +158,26 @@ int main(int argc, char* argv[]) {
 			[log appendString: @"FAILED TO CLEAR BLOCK! Used [BlockManager forceClearBlock]\n"];
 		}
 
-		// clear BlockStartedDate (legacy date value) from defaults in case they're on an old version that still uses it
-		seteuid(controllingUID);
-		task = [NSTask launchedTaskWithLaunchPath: @"/usr/bin/defaults"
-										arguments: @[@"delete",
-													 @"org.eyebeam.SelfControl",
-													 @"BlockStartedDate"]];
-		[task waitUntilExit];
-		status = [task terminationStatus];
-		[log appendFormat: @"Deleting BlockStartedDate from defaults returned: %d\n", status];
-		seteuid(0);
         
         // clear all modern secured settings (the user's copies of each setting will still be stored in defaults)
         [settings resetAllSettingsToDefaults];
         [settings synchronizeSettings];
         [log appendFormat: @"Reset all modern secured settings to default values.\n"];
         
-        if ([SCMigrationUtilities legacySettingsFoundForUser: controllingUID]) {
-            [SCMigrationUtilities copyLegacySettingsToDefaults: controllingUID];
-            [SCMigrationUtilities clearLegacySettingsForUser: controllingUID ignoreRunningBlock: YES];
-            [log appendFormat: @"Found, copied, and cleared legacy settings (v3.0-3.0.3)!\n"];
-        } else {
-            [log appendFormat: @"No legacy settings (v3.0-3.0.3) found.\n"];
-        }
 
 		// remove PF token
-		if([fileManager removeItemAtPath: @"/etc/SelfControlPFToken" error: nil]) {
+		if([fileManager removeItemAtPath: SC_PF_TOKEN_PATH error: nil]) {
 			[log appendString: @"\nRemoved PF token file successfully.\n"];
 		} else {
 			[log appendString: @"\nFailed to remove PF token file.\n"];
 		}
 
 		// remove SC pf anchors
-		if([fileManager fileExistsAtPath: @"/etc/pf.anchors/org.eyebeam"]) {
-			if([fileManager removeItemAtPath: @"/etc/pf.anchors/org.eyebeam" error: nil])
+		if([fileManager fileExistsAtPath: SC_PF_ANCHOR_PATH]) {
+			if([fileManager removeItemAtPath: SC_PF_ANCHOR_PATH error: nil])
 				[log appendString: @"\nRemoved anchor file successfully.\n"];
 			else
 				[log appendString: @"\nFailed to remove anchor file.\n"];
-		}
-
-		// remove lockfile
-		if([fileManager fileExistsAtPath: @"/etc/SelfControl.lock"]) {
-			if([fileManager removeItemAtPath: @"/etc/SelfControl.lock" error: nil])
-				[log appendString: @"\nRemoved lock file successfully.\n"];
-			else
-				[log appendString: @"\nFailed to remove lock file.\n"];
 		}
 
 		/* FINAL TASK: print any crashlogs we've got */

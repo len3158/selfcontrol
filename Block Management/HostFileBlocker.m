@@ -23,8 +23,8 @@
 #import "HostFileBlocker.h"
 
 NSString* const kHostFileBlockerPath = @"/etc/hosts";
-NSString* const kHostFileBlockerSelfControlHeader = @"# BEGIN SELFCONTROL BLOCK";
-NSString* const kHostFileBlockerSelfControlFooter = @"# END SELFCONTROL BLOCK";
+NSString* const kHostFileBlockerSelfControlHeader = SC_HOSTS_BLOCK_HEADER;
+NSString* const kHostFileBlockerSelfControlFooter = SC_HOSTS_BLOCK_FOOTER;
 NSString* const kDefaultHostsFileContents = @"##\n"
 "# Host Database\n"
 "#\n"

@@ -7,8 +7,8 @@
 
 #import "SCConstants.h"
 
-NSString* const SCSettingsValueChangedNotification = @"com.len3158.selfcontrol.SCSettingsValueChanged";
-NSString* const SCConfigurationChangedDistributedNotification = @"com.len3158.selfcontrol.SCConfigurationChanged";
+NSString* const SCSettingsValueChangedNotification = SC_NOTIFICATION_SETTINGS_CHANGED;
+NSString* const SCConfigurationChangedDistributedNotification = SC_NOTIFICATION_CONFIGURATION_CHANGED;
 
 OSStatus const AUTH_CANCELLED_STATUS = -60006;
 

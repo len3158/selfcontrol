@@ -11,7 +11,7 @@
 #import"SCDaemonBlockMethods.h"
 #import "SCFileWatcher.h"
 
-static NSString* serviceName = @"org.eyebeam.selfcontrold";
+static NSString* serviceName = SC_DAEMON_MACH_SERVICE;
 float const INACTIVITY_LIMIT_SECS = 60 * 2; // 2 minutes
 
 @interface NSXPCConnection(PrivateAuditToken)

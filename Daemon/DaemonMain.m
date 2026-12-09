@@ -10,7 +10,7 @@
 
 // Entry point for the SelfControl daemon process (selfcontrold)
 int main(int argc, const char *argv[]) {
-    [SCSentry startSentry: @"org.eyebeam.selfcontrold"];
+    [SCSentry startSentry: SC_DAEMON_BUNDLE_ID];
 
     // get the daemon object going
     SCDaemon* daemon = [SCDaemon sharedDaemon];

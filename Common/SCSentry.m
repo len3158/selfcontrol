@@ -14,7 +14,6 @@
 
 @implementation SCSentry
 
-//org.eyebeam.SelfControl
 + (NSString*)configuredDSN {
 #ifdef SC_SENTRY_DSN
     return @SC_SENTRY_DSN;
@@ -125,7 +124,7 @@
         return;
     }
 
-    NSMutableDictionary* defaultsDict = [[[NSUserDefaults standardUserDefaults] persistentDomainForName: @"org.eyebeam.SelfControl"] mutableCopy];
+    NSMutableDictionary* defaultsDict = [[[NSUserDefaults standardUserDefaults] persistentDomainForName: SC_APP_BUNDLE_ID] mutableCopy];
 
     // delete blocklist (because PII) and update check time
     // (because unnecessary, and Sentry dies if you feed it dates)

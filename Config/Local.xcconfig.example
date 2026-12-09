@@ -6,3 +6,6 @@
 // Your Apple Developer team ID (Xcode > Settings > Accounts).
 // DEVELOPMENT_TEAM = ABCDE12345
 // CODE_SIGN_IDENTITY = Apple Development
+
+// Rename the project (bundle IDs, daemon, pf anchor, hosts markers, settings file).
+// SC_BUNDLE_PREFIX = com.example.selfcontrol

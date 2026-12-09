@@ -346,7 +346,7 @@
 - (void)applicationDidFinishLaunching:(NSNotification *)aNotification {
 	[NSApplication sharedApplication].delegate = self;
     
-    [SCSentry startSentry: @"org.eyebeam.SelfControl"];
+    [SCSentry startSentry: SC_APP_BUNDLE_ID];
 
     settings_ = [SCSettings sharedSettings];
     // go copy over any preferences from legacy setting locations

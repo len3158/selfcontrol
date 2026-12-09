@@ -31,7 +31,7 @@
 // The main method which deals which most of the logic flow and execution of
 // the CLI tool.
 int main(int argc, char* argv[]) {
-    [SCSentry startSentry: @"org.eyebeam.selfcontrol-cli"];
+    [SCSentry startSentry: SC_CLI_BUNDLE_ID];
 
     @autoreleasepool {
         XPMArgumentSignature
@@ -166,14 +166,6 @@ int main(int argc, char* argv[]) {
                 exit(EX_CONFIG);
             }
 
-			// We should try to delete the old helper tool if it exists, to avoid confusion
-            NSFileManager* fileManager = [NSFileManager defaultManager];
-			if([fileManager fileExistsAtPath: @"/Library/PrivilegedHelperTools/org.eyebeam.SelfControl"]) {
-				if(![fileManager removeItemAtPath: @"/Library/PrivilegedHelperTools/org.eyebeam.SelfControl" error: nil]) {
-					NSLog(@"WARNING: Could not delete old helper binary.");
-				}
-			}
-            
             SCXPCClient* xpc = [SCXPCClient new];
 
             // use a semaphore to make sure the command-line tool doesn't exit

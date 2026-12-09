@@ -24,6 +24,11 @@
 }
 
 + (BOOL)legacyBlockIsRunning {
+    // FORK: legacy (pre-4.0) blocks belong to the official SelfControl, never to
+    // this fork. Checking for them would also make the official app's block look
+    // like ours. See SCMigrationUtilities.m.
+    return NO;
+
     // first see if there's a legacy settings file from v3.x
     // which could be in any user's home folder
     NSError* homeDirErr = nil;

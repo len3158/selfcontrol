@@ -3,6 +3,11 @@
 // Put machine/maintainer-specific values in Config/Local.xcconfig (gitignored).
 // See Config/Local.xcconfig.example.
 
+// Fork identity: every bundle ID, the daemon label/XPC service, pf anchor, hosts
+// markers, settings file and notification names derive from this one value.
+// See Common/SCIdentity.h. Change it (here or in Local.xcconfig) to rename the project.
+SC_BUNDLE_PREFIX = com.len3158.selfcontrol
+
 // Sentry crash/error reporting. Empty = Sentry is never started.
 // NOTE: xcconfig treats "//" as a comment, so write URLs as  https:/$()/...
 SENTRY_DSN =

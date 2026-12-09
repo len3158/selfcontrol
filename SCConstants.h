@@ -12,11 +12,9 @@ NS_ASSUME_NONNULL_BEGIN
 extern OSStatus const AUTH_CANCELLED_STATUS;
 
 // ---------------------------------------------------------------------------
-// Fork identity — distributed notification names.
-// These MUST differ from the official SelfControl (org.eyebeam.*) so that this
-// fork and an official install on the same Mac can never exchange settings
-// notifications. Change them together with the bundle identifiers when the
-// project's identity changes (see Config/Base.xcconfig).
+// Distributed notification names. Values come from SCIdentity.h (derived from
+// SC_BUNDLE_PREFIX) so this fork never exchanges notifications with an official
+// org.eyebeam.* install on the same Mac.
 // ---------------------------------------------------------------------------
 // Posted only by the root daemon when it changes secured settings; observed by the app/CLI.
 extern NSString* const SCSettingsValueChangedNotification;

@@ -14,7 +14,7 @@
 
 float const SYNC_INTERVAL_SECS = 30;
 float const SYNC_LEEWAY_SECS = 30;
-NSString* const SETTINGS_FILE_DIR = @"/usr/local/etc/";
+NSString* const SETTINGS_FILE_DIR = SC_SETTINGS_DIR;
 
 @interface SCSettings ()
 
@@ -70,7 +70,7 @@ NSString* const SETTINGS_FILE_DIR = @"/usr/local/etc/";
     
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        fileName = [NSString stringWithFormat: @".%@.plist", [SCMiscUtilities sha1: [NSString stringWithFormat: @"SelfControlUserPreferences%@", [SCMiscUtilities getSerialNumber]]]];
+        fileName = [NSString stringWithFormat: @".%@.plist", [SCMiscUtilities sha1: [NSString stringWithFormat: @"%@%@", SC_SETTINGS_NAME_SALT, [SCMiscUtilities getSerialNumber]]]];
     });
 
     return fileName;

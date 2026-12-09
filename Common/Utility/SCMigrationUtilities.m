@@ -7,6 +7,14 @@
 
 #define SelfControlLegacyLockFilePath @"/etc/SelfControl.lock"
 
+// FORK: legacy migration is disabled.
+// "Legacy" settings, the /etc/SelfControl.lock file and the old launchd job all
+// belong to the OFFICIAL SelfControl (1.x-3.x, org.eyebeam.*). This fork has its
+// own identity (SCIdentity.h) and must never read, copy or clear another app's
+// data or unload its jobs, or it could end a block the user started there.
+// Keep this NO unless an explicit, read-only "import from SelfControl" is added.
+static const BOOL SCLegacyMigrationEnabled = NO;
+
 #import "SCMigrationUtilities.h"
 #import <pwd.h>
 #import "SCSettings.h"
@@ -31,6 +39,8 @@
 // check all legacy settings (old secured settings, lockfile, old-school defaults)
 // to see if there's anything there
 + (BOOL)legacySettingsFoundForUser:(uid_t)controllingUID {
+    if (!SCLegacyMigrationEnabled) return NO;
+
     NSFileManager* fileMan = [NSFileManager defaultManager];
     NSString* legacySettingsPath = [SCMigrationUtilities legacySecuredSettingsFilePathForUser: controllingUID];
     NSArray* defaultsHostBlacklist;
@@ -51,6 +61,7 @@
 }
 
 + (BOOL)legacyLockFileExists {
+    if (!SCLegacyMigrationEnabled) return NO;
     return [[NSFileManager defaultManager] fileExistsAtPath: SelfControlLegacyLockFilePath];
 }
 
@@ -113,6 +124,8 @@
 // does NOT update any of the values in SCSettings, and does NOT clear out settings from anywhere
 // that makes this safe to call anytime, includig while a block is running
 + (void)copyLegacySettingsToDefaults:(uid_t)controllingUID {
+    if (!SCLegacyMigrationEnabled) return;
+
     NSLog(@"Copying legacy settings to defaults...");
     BOOL runningAsRoot = (geteuid() == 0);
     if (runningAsRoot && !controllingUID) {
@@ -130,7 +143,7 @@
     if (runningAsRoot) {
         seteuid(controllingUID);
         defaults = [NSUserDefaults standardUserDefaults];
-        [defaults addSuiteNamed: @"org.eyebeam.SelfControl"];
+        [defaults addSuiteNamed: SC_APP_BUNDLE_ID];
         [defaults registerDefaults: SCConstants.defaultUserDefaults];
         [defaults synchronize];
     } else {
@@ -211,6 +224,8 @@
 //  - a v3.x per-user secured settings file
 // we should check for block settings in all of these places and get rid of them
 + (NSError*)clearLegacySettingsForUser:(uid_t)controllingUID ignoreRunningBlock:(BOOL)ignoreRunningBlock {
+    if (!SCLegacyMigrationEnabled) return nil;
+
     NSLog(@"Clearing legacy settings!");
     
     BOOL runningAsRoot = (geteuid() == 0);
@@ -254,7 +269,7 @@
     // prepare defaults by imitating the appropriate user
     seteuid(controllingUID);
     NSUserDefaults* defaults = [NSUserDefaults standardUserDefaults];
-    [defaults addSuiteNamed: @"org.eyebeam.SelfControl"];
+    [defaults addSuiteNamed: SC_APP_BUNDLE_ID];
     [defaults registerDefaults: SCConstants.defaultUserDefaults];
     [defaults synchronize];
     NSArray* defaultsKeysToClear = @[

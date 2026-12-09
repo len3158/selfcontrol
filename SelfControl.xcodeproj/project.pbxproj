@@ -177,7 +177,6 @@
 		CBB67D5C25D6165B006E4BC9 /* NSArray+XPMArgumentsNormalizer.m in Sources */ = {isa = PBXBuildFile; fileRef = CBB67D4825D6165B006E4BC9 /* NSArray+XPMArgumentsNormalizer.m */; };
 		CBB67D5D25D6165B006E4BC9 /* NSDictionary+RubyDescription.m in Sources */ = {isa = PBXBuildFile; fileRef = CBB67D4A25D6165B006E4BC9 /* NSDictionary+RubyDescription.m */; };
 		CBB7DEEA0F53313F00ABF3EA /* DomainListWindowController.m in Sources */ = {isa = PBXBuildFile; fileRef = CBB637220F3E296000EBD135 /* DomainListWindowController.m */; };
-		CBBCA14B0F54E1B300C75324 /* org.eyebeam.SelfControl.plist in Resources */ = {isa = PBXBuildFile; fileRef = CB4295C20F53EF8C008E10CA /* org.eyebeam.SelfControl.plist */; };
 		CBBF4E7F1582F7A200E364D9 /* DomainList.xib in Resources */ = {isa = PBXBuildFile; fileRef = CBBF4E7B1582F7A200E364D9 /* DomainList.xib */; };
 		CBBF4E801582F7A200E364D9 /* MainMenu.xib in Resources */ = {isa = PBXBuildFile; fileRef = CBBF4E7D1582F7A200E364D9 /* MainMenu.xib */; };
 		CBBF4E8B1582F8BD00E364D9 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = CBBF4E891582F8BD00E364D9 /* InfoPlist.strings */; };
@@ -201,8 +200,7 @@
 		CBDAB4F72651FDC900A1951C /* AllowlistScraper.m in Sources */ = {isa = PBXBuildFile; fileRef = CB73615F19E4FDA000E0924F /* AllowlistScraper.m */; };
 		CBDB118C2084239D0010397E /* FirstTime.xib in Resources */ = {isa = PBXBuildFile; fileRef = CBDB118E2084239D0010397E /* FirstTime.xib */; };
 		CBDF919A225C5A9700358B95 /* SCMiscUtilities.m in Sources */ = {isa = PBXBuildFile; fileRef = CBB1731320F041F4007FCAE9 /* SCMiscUtilities.m */; };
-		CBDFFF4724A0450200622CEE /* org.eyebeam.selfcontrold in Copy Daemon Launch Service */ = {isa = PBXBuildFile; fileRef = CB74D11D2480E506002B2079 /* org.eyebeam.selfcontrold */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
-		CBDFFF4924A0711800622CEE /* org.eyebeam.selfcontrold.plist in Resources */ = {isa = PBXBuildFile; fileRef = CB8086D524837734004B88BD /* org.eyebeam.selfcontrold.plist */; };
+		CBDFFF4724A0450200622CEE /* selfcontrold in Copy Daemon Launch Service */ = {isa = PBXBuildFile; fileRef = CB74D11D2480E506002B2079 /* selfcontrold */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		CBE2BB5619D10CCC0077124F /* SCKillerHelper in Copy Executable Helper Tools */ = {isa = PBXBuildFile; fileRef = CB9C811B19CFBA8500CDCAE1 /* SCKillerHelper */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		CBE4401B0F4BE0670062A1FE /* ThunderbirdPreferenceParser.m in Sources */ = {isa = PBXBuildFile; fileRef = CBE4401A0F4BE0670062A1FE /* ThunderbirdPreferenceParser.m */; };
 		CBE44FEB19E50900004E9706 /* AllowlistScraper.m in Sources */ = {isa = PBXBuildFile; fileRef = CB73615F19E4FDA000E0924F /* AllowlistScraper.m */; };
@@ -517,7 +515,7 @@
 			dstPath = Contents/Library/LaunchServices;
 			dstSubfolderSpec = 1;
 			files = (
-				CBDFFF4724A0450200622CEE /* org.eyebeam.selfcontrold in Copy Daemon Launch Service */,
+				CBDFFF4724A0450200622CEE /* selfcontrold in Copy Daemon Launch Service */,
 			);
 			name = "Copy Daemon Launch Service";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -551,6 +549,7 @@
 		8D1107320486CEB800E47090 /* SelfControl.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SelfControl.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		949F9F8815B32EC6007B8B42 /* zh-Hans */ = {isa = PBXFileReference; fileEncoding = 10; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localizable.strings"; sourceTree = "<group>"; };
 		949F9F8D15B333A1007B8B42 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
+		9DFDFA8BDCA96E0C6162DFF8 /* SCIdentity.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCIdentity.h; sourceTree = "<group>"; };
 		C007B72907DD73CC92D851BC /* tr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/MoveApplication.strings; sourceTree = "<group>"; };
 		CB0EEF5D20FD8CE00024D27B /* SelfControlTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SelfControlTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CB0EEF6120FD8CE00024D27B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -570,7 +569,6 @@
 		CB32D2AD21902D9D00B8CD68 /* IOKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOKit.framework; path = System/Library/Frameworks/IOKit.framework; sourceTree = SDKROOT; };
 		CB40A8670FBC7DE700167727 /* SelfControlBlocklist.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = SelfControlBlocklist.icns; sourceTree = "<group>"; };
 		CB42939A0F53A819008E10CA /* COPYING */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = COPYING; sourceTree = "<group>"; };
-		CB4295C20F53EF8C008E10CA /* org.eyebeam.SelfControl.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = org.eyebeam.SelfControl.plist; sourceTree = "<group>"; };
 		CB4C58D90F3F90B000B5D7CB /* Credits.rtf */ = {isa = PBXFileReference; lastKnownFileType = text.rtf; path = Credits.rtf; sourceTree = "<group>"; };
 		CB505E3515AE2C0100D90367 /* config.yml */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = config.yml; sourceTree = "<group>"; };
 		CB529BBD0F32B7ED00564FB8 /* AppController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = AppController.h; sourceTree = "<group>"; };
@@ -596,11 +594,10 @@
 		CB74D0FC2480E3E6002B2079 /* SCDaemon.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SCDaemon.h; sourceTree = "<group>"; };
 		CB74D0FD2480E3E6002B2079 /* SCDaemon.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SCDaemon.m; sourceTree = "<group>"; };
 		CB74D1032480E4D9002B2079 /* DaemonMain.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DaemonMain.m; sourceTree = "<group>"; };
-		CB74D11D2480E506002B2079 /* org.eyebeam.selfcontrold */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = org.eyebeam.selfcontrold; sourceTree = BUILT_PRODUCTS_DIR; };
+		CB74D11D2480E506002B2079 /* selfcontrold */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = selfcontrold; sourceTree = BUILT_PRODUCTS_DIR; };
 		CB74D122248374E6002B2079 /* SCDaemonProtocol.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SCDaemonProtocol.h; sourceTree = "<group>"; };
 		CB8086D224837607004B88BD /* SCDaemonXPC.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SCDaemonXPC.h; sourceTree = "<group>"; };
 		CB8086D324837607004B88BD /* SCDaemonXPC.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SCDaemonXPC.m; sourceTree = "<group>"; };
-		CB8086D524837734004B88BD /* org.eyebeam.selfcontrold.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = org.eyebeam.selfcontrold.plist; sourceTree = "<group>"; };
 		CB81A94625B7B5B5006956F7 /* SCMigrationUtilities.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SCMigrationUtilities.h; sourceTree = "<group>"; };
 		CB81A94725B7B5B5006956F7 /* SCMigrationUtilities.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SCMigrationUtilities.m; sourceTree = "<group>"; };
 		CB81A9CD25B7C269006956F7 /* SCBlockUtilities.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SCBlockUtilities.h; sourceTree = "<group>"; };
@@ -1574,7 +1571,7 @@
 				CB9C80F719CFB79700CDCAE1 /* SelfControl Killer.app */,
 				CB9C811B19CFBA8500CDCAE1 /* SCKillerHelper */,
 				CB0EEF5D20FD8CE00024D27B /* SelfControlTests.xctest */,
-				CB74D11D2480E506002B2079 /* org.eyebeam.selfcontrold */,
+				CB74D11D2480E506002B2079 /* selfcontrold */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -1624,7 +1621,6 @@
 				CB9366E60F85BEF100EF284E /* NSRemoveTemplate.jpg */,
 				CB9366E70F85BEF100EF284E /* NSAddTemplate.jpg */,
 				CB1B44BD23B7F1ED00EBA087 /* cheater-background.png */,
-				CB4295C20F53EF8C008E10CA /* org.eyebeam.SelfControl.plist */,
 				CB4C58D90F3F90B000B5D7CB /* Credits.rtf */,
 				8D1107310486CEB800E47090 /* Info.plist */,
 				CB249FEC19D782230087BBB6 /* SelfControlIcon.icns */,
@@ -1694,6 +1690,7 @@
 				CB62FC3924B124B900ADBC40 /* SCXPCClient.h */,
 				CB62FC3A24B124B900ADBC40 /* SCXPCClient.m */,
 				CB81AAB625B7E6C7006956F7 /* DeprecationSilencers.h */,
+				9DFDFA8BDCA96E0C6162DFF8 /* SCIdentity.h */,
 			);
 			path = Common;
 			sourceTree = "<group>";
@@ -1754,7 +1751,6 @@
 				CB74D122248374E6002B2079 /* SCDaemonProtocol.h */,
 				CBB671C725D6141E006E4BC9 /* ArgumentParser */,
 				CB62FC2F24B11A4F00ADBC40 /* selfcontrold-Info.plist */,
-				CB8086D524837734004B88BD /* org.eyebeam.selfcontrold.plist */,
 			);
 			path = Daemon;
 			sourceTree = "<group>";
@@ -2919,8 +2915,8 @@
 				8D11072E0486CEB800E47090 /* Frameworks */,
 				CB2359D90F4541AB0030F59C /* Copy Executable Helper Tools */,
 				CBDFFF4624A044C900622CEE /* Copy Daemon Launch Service */,
-				CB5E5FF81C3A5FD10038F331 /* ShellScript */,
 				CB81AB2725B7EFA4006956F7 /* Embed Frameworks */,
+				337B33F3CC9204866A27714B /* Generate helper daemon launchd plist */,
 			);
 			buildRules = (
 			);
@@ -2955,9 +2951,9 @@
 			productReference = CB0EEF5D20FD8CE00024D27B /* SelfControlTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		CB74D1052480E506002B2079 /* org.eyebeam.selfcontrold */ = {
+		CB74D1052480E506002B2079 /* selfcontrold */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = CB74D11A2480E506002B2079 /* Build configuration list for PBXNativeTarget "org.eyebeam.selfcontrold" */;
+			buildConfigurationList = CB74D11A2480E506002B2079 /* Build configuration list for PBXNativeTarget "selfcontrold" */;
 			buildPhases = (
 				CB74D1072480E506002B2079 /* Sources */,
 				CB74D1142480E506002B2079 /* Frameworks */,
@@ -2966,12 +2962,12 @@
 			);
 			dependencies = (
 			);
-			name = org.eyebeam.selfcontrold;
+			name = selfcontrold;
 			packageProductDependencies = (
 				D7CDB5014C21D2D201351BD5 /* Sentry */,
 			);
-			productName = "selfcontrol-helper";
-			productReference = CB74D11D2480E506002B2079 /* org.eyebeam.selfcontrold */;
+			productName = selfcontrold;
+			productReference = CB74D11D2480E506002B2079 /* selfcontrold */;
 			productType = "com.apple.product-type.tool";
 		};
 		CB9C80F619CFB79700CDCAE1 /* SelfControl Killer */ = {
@@ -3131,7 +3127,7 @@
 				CB9C80F619CFB79700CDCAE1 /* SelfControl Killer */,
 				CB9C811A19CFBA8500CDCAE1 /* SCKillerHelper */,
 				CB0EEF5C20FD8CE00024D27B /* SelfControlTests */,
-				CB74D1052480E506002B2079 /* org.eyebeam.selfcontrold */,
+				CB74D1052480E506002B2079 /* selfcontrold */,
 			);
 		};
 /* End PBXProject section */
@@ -3396,7 +3392,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				CBBCA14B0F54E1B300C75324 /* org.eyebeam.SelfControl.plist in Resources */,
 				CB4C58DA0F3F90B000B5D7CB /* Credits.rtf in Resources */,
 				CB9365620F8581B000EF284E /* dsa_pub.pem in Resources */,
 				CB9366E80F85BEF100EF284E /* NSRemoveTemplate.jpg in Resources */,
@@ -3404,7 +3399,6 @@
 				CBDB118C2084239D0010397E /* FirstTime.xib in Resources */,
 				CB62FC3024B11A4F00ADBC40 /* selfcontrold-Info.plist in Resources */,
 				CBBF4EE515830D7300E364D9 /* TimerWindow.xib in Resources */,
-				CBDFFF4924A0711800622CEE /* org.eyebeam.selfcontrold.plist in Resources */,
 				CB0385E219D77051004614B6 /* PreferencesGeneralViewController.xib in Resources */,
 				CB40A8680FBC7DE700167727 /* SelfControlBlocklist.icns in Resources */,
 				CBBF4E7F1582F7A200E364D9 /* DomainList.xib in Resources */,
@@ -3439,18 +3433,26 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		CB5E5FF81C3A5FD10038F331 /* ShellScript */ = {
+		337B33F3CC9204866A27714B /* Generate helper daemon launchd plist */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
+			inputFileListPaths = (
+			);
 			inputPaths = (
+				"$(SRCROOT)/Daemon/generate-launchd-plist.sh",
+				"$(SRCROOT)/Config/Base.xcconfig",
+			);
+			name = "Generate helper daemon launchd plist";
+			outputFileListPaths = (
 			);
 			outputPaths = (
+				"$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Library/LaunchDaemons/$(SC_BUNDLE_PREFIX).daemon.plist",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "LINK_LOCATION=\"${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/Contents/MacOS/org.eyebeam.SelfControl\"\n\necho \"link location: \"\necho $LINK_LOCATION\n\n# Symlink selfcontrol CLI to org.eyebeam.SelfControl for legacy usage\nif ! [[ -L \"$LINK_LOCATION\" ]]\nthen\n    ln -s \"./selfcontrol-cli\" \"$LINK_LOCATION\"\nfi\n\n# codesign --verbose --force --sign \"$CODE_SIGN_IDENTITY\" \"$LOCATION/Sparkle.framework/Versions/A\"\n";
+			shellScript = "exec \"${SRCROOT}/Daemon/generate-launchd-plist.sh\"";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -3840,6 +3842,7 @@
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 410;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SRCROOT)",
@@ -3852,7 +3855,7 @@
 				INFOPLIST_FILE = Info.plist;
 				INSTALL_PATH = "$(HOME)/Applications";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = "org.eyebeam.${PRODUCT_NAME:identifier}";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX)";
 				PRODUCT_NAME = SelfControl;
 				SDKROOT = macosx;
 				SWIFT_OBJC_BRIDGING_HEADER = "SelfControl-Bridging-Header.h";
@@ -3869,6 +3872,7 @@
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 410;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SRCROOT)",
@@ -3880,7 +3884,7 @@
 				INFOPLIST_FILE = Info.plist;
 				INSTALL_PATH = "$(HOME)/Applications";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = "org.eyebeam.${PRODUCT_NAME:identifier}";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX)";
 				PRODUCT_NAME = SelfControl;
 				SDKROOT = macosx;
 				SWIFT_OBJC_BRIDGING_HEADER = "SelfControl-Bridging-Header.h";
@@ -3924,6 +3928,8 @@
 					"$(inherited)",
 					"SC_MARKETING_VERSION=\\\"$(MARKETING_VERSION)\\\"",
 					"SC_SENTRY_DSN=\\\"$(SENTRY_DSN)\\\"",
+					"SC_BUNDLE_PREFIX_STR=\\\"$(SC_BUNDLE_PREFIX)\\\"",
+					"SC_TEAM_ID_STR=\\\"$(DEVELOPMENT_TEAM)\\\"",
 				);
 				GCC_VERSION = "";
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -3977,6 +3983,8 @@
 					"$(inherited)",
 					"SC_MARKETING_VERSION=\\\"$(MARKETING_VERSION)\\\"",
 					"SC_SENTRY_DSN=\\\"$(SENTRY_DSN)\\\"",
+					"SC_BUNDLE_PREFIX_STR=\\\"$(SC_BUNDLE_PREFIX)\\\"",
+					"SC_TEAM_ID_STR=\\\"$(DEVELOPMENT_TEAM)\\\"",
 				);
 				GCC_VERSION = "";
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -4026,7 +4034,7 @@
 				INFOPLIST_FILE = SelfControlTests/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
 				MTL_ENABLE_DEBUG_INFO = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = org.selfcontrolapp.SelfControlTests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Debug;
@@ -4058,7 +4066,7 @@
 				INFOPLIST_FILE = SelfControlTests/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
 				MTL_ENABLE_DEBUG_INFO = NO;
-				PRODUCT_BUNDLE_IDENTIFIER = org.selfcontrolapp.SelfControlTests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).tests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Release;
@@ -4070,6 +4078,7 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
 				CURRENT_PROJECT_VERSION = 410;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				GCC_DYNAMIC_NO_PIC = NO;
@@ -4081,22 +4090,10 @@
 				GCC_VERSION = "";
 				INFOPLIST_FILE = "Daemon/selfcontrold-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
-				OTHER_LDFLAGS = (
-					"-sectcreate",
-					__TEXT,
-					__info_plist,
-					"Daemon/selfcontrold-Info.plist",
-					"-sectcreate",
-					__TEXT,
-					__launchd_plist,
-					Daemon/org.eyebeam.selfcontrold.plist,
-					"$(inherited)",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = org.eyebeam.selfcontrold;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).daemon";
+				PRODUCT_NAME = selfcontrold;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
-				SWIFT_OBJC_BRIDGING_HEADER = "org.eyebeam.SelfControl-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
@@ -4108,6 +4105,7 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
+				CREATE_INFOPLIST_SECTION_IN_BINARY = YES;
 				CURRENT_PROJECT_VERSION = 410;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				GCC_MODEL_TUNING = G5;
@@ -4117,22 +4115,10 @@
 				GCC_VERSION = "";
 				INFOPLIST_FILE = "Daemon/selfcontrold-Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
-				OTHER_LDFLAGS = (
-					"-sectcreate",
-					__TEXT,
-					__info_plist,
-					"Daemon/selfcontrold-Info.plist",
-					"-sectcreate",
-					__TEXT,
-					__launchd_plist,
-					Daemon/org.eyebeam.selfcontrold.plist,
-					"$(inherited)",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = org.eyebeam.selfcontrold;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).daemon";
+				PRODUCT_NAME = selfcontrold;
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
-				SWIFT_OBJC_BRIDGING_HEADER = "org.eyebeam.SelfControl-Bridging-Header.h";
 				ZERO_LINK = NO;
 			};
 			name = Release;
@@ -4174,7 +4160,7 @@
 				INFOPLIST_FILE = "SelfControl Killer/Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MTL_ENABLE_DEBUG_INFO = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.selfcontrolapp.SelfControl-Killer";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).killer";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Debug;
@@ -4210,7 +4196,7 @@
 				INFOPLIST_FILE = "SelfControl Killer/Info.plist";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MTL_ENABLE_DEBUG_INFO = NO;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.selfcontrolapp.SelfControl-Killer";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).killer";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Release;
@@ -4248,6 +4234,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				MTL_ENABLE_DEBUG_INFO = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).killer-helper";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 			};
@@ -4281,6 +4268,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).killer-helper";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 			};
@@ -4306,11 +4294,10 @@
 				INFOPLIST_FILE = "selfcontrol-cli-Info.plist";
 				INFOPLIST_PREPROCESS = YES;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = "org.eyebeam.selfcontrol-cli";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).cli";
 				PRODUCT_NAME = "selfcontrol-cli";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
-				SWIFT_OBJC_BRIDGING_HEADER = "org.eyebeam.SelfControl-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
@@ -4333,11 +4320,10 @@
 				INFOPLIST_FILE = "selfcontrol-cli-Info.plist";
 				INFOPLIST_PREPROCESS = YES;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = "org.eyebeam.selfcontrol-cli";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(SC_BUNDLE_PREFIX).cli";
 				PRODUCT_NAME = "selfcontrol-cli";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
-				SWIFT_OBJC_BRIDGING_HEADER = "org.eyebeam.SelfControl-Bridging-Header.h";
 				ZERO_LINK = NO;
 			};
 			name = Release;
@@ -4372,7 +4358,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		CB74D11A2480E506002B2079 /* Build configuration list for PBXNativeTarget "org.eyebeam.selfcontrold" */ = {
+		CB74D11A2480E506002B2079 /* Build configuration list for PBXNativeTarget "selfcontrold" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				CB74D11B2480E506002B2079 /* Debug */,
