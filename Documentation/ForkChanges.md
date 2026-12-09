@@ -97,7 +97,7 @@ Also:
 
 ## 3. Helper daemon: SMAppService instead of SMJobBless
 
-Commits: `833efca`, `b578860`, `0302af9` (and the uncommitted follow-up described below)
+Commits: `833efca`, `415818c`, `68da23e` (and the uncommitted follow-up described below)
 
 **Why:** upstream calls `SMJobRemove` + `SMJobBless` at the start of **every** block. That
 asks the user to "install a helper" each time and causes the launchd errors in upstream
@@ -162,14 +162,14 @@ unprivileged process and verifies that the block survives.
 |---|---|---|
 | `updateBlocklist` passed `AllowLocalNetworks` and `EvaluateCommonSubdomains` in each other's places, so sites added mid-block got the wrong options | `3487d8f` | PR **#947** |
 | `updateBlockEndDate` replied with an error for an invalid date but didn't `return`: it saved the rejected date, so the extend-only path could **shorten** a block (and replied and unlocked twice) | `3487d8f` | PR **#947** |
-| When a block ended, the pf rules stayed loaded in the kernel anchor (inert, but stale) | `f9ca616` | not yet offered |
-| The app crashed at launch when signed ad-hoc (see section 6) | `c4182cb` | fork-only |
-| SelfControl Killer didn't declare its dependency on its helper, so it couldn't be built alone | `55e619d` | not yet offered |
-| The daemon's Info.plist was copied into the app's Resources as a stray file | `40637c6` | not yet offered |
+| When a block ended, the pf rules stayed loaded in the kernel anchor (inert, but stale) | `6b4c157` | not yet offered |
+| The app crashed at launch when signed ad-hoc (see section 6) | `ff6aea7` | fork-only |
+| SelfControl Killer didn't declare its dependency on its helper, so it couldn't be built alone | `93b71a0` | not yet offered |
+| The daemon's Info.plist was copied into the app's Resources as a stray file | `716fd3b` | not yet offered |
 
 ## 6. Code signing without a paid Apple Developer account
 
-Commits: `f03c72c`, `c4182cb`, `0302af9`
+Commits: `f03c72c`, `ff6aea7`, `68da23e`
 
 The fork's maintainer has no paid Apple Developer account, so builds are signed
 **ad-hoc** ("Sign to Run Locally"). Everything in `Config/Base.xcconfig` adapts to whether
@@ -201,7 +201,7 @@ Why the differences:
 
 ## 7. Project layout (old path → new path)
 
-Commits: `55e619d`, `40637c6`
+Commits: `93b71a0`, `716fd3b`
 
 Xcode's templates create one folder per target, named like the target, plus `Shared/`
 for code several targets use. The repository now follows that. The Xcode groups mirror
@@ -227,7 +227,7 @@ The scheme `selfcontrold` is now `SelfControlDaemon`.
 
 ## 8. Resources: asset catalogs and String Catalogs
 
-Commits: `650ca42`, `f02c894`
+Commits: `e6eacc9`, `6c6fc7b`
 
 - **App icons** for SelfControl and SelfControl Killer are `AppIcon` sets in
   `Assets.xcassets`. The Killer icon only had a 512 px image, so its other sizes are scaled
@@ -274,7 +274,7 @@ take it over.
 
 ## 10. Removed code and files
 
-Commits: `55e619d`, `dfa0616`
+Commits: `93b71a0`, `0cb0bd8`
 
 Found by checking what is actually built, imported and called:
 
