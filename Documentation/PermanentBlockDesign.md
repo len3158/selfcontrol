@@ -132,9 +132,11 @@ and shares only the daemon:
   handoff, is to make that slow and deliberate, not impossible.
 - **Hosts-file blocking is bypassed by encrypted DNS.** Browsers that use their own DNS
   over HTTPS (Chrome "Secure DNS", Firefox DoH), **iCloud Private Relay** (Safari), VPNs
-  and proxies may not consult `/etc/hosts`. *This is the leading hypothesis for the open
-  "site still loads in Safari" issue (Private Relay, or Safari reusing a connection or
-  preloading). Not verified, and not to be reproduced by visiting it.*
+  and proxies may not consult `/etc/hosts`.
+- **Wildcard subdomains bypass hosts blocking.** Some sites answer for *every* subdomain
+  (`anything.site.example` resolves). `/etc/hosts` only blocks exact names, so a link to
+  any other subdomain loads. Confirmed with DNS lookups for a site that stayed reachable
+  from search results in Safari while the bare domain was blocked.
   Hardening options, each needing a decision:
   - Firefox: install `distribution/policies.json` with `DNSOverHTTPS.Enabled=false,
     Locked=true` (works without MDM).
