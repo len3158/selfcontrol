@@ -80,10 +80,13 @@ static NSDictionary* kAuthorizationRuleAuthenticateAsAdmin2MinTimeout;
             @"group": @"admin",
             @"timeout": @(120), // 2 minutes
             @"shared": @(YES),
-            @"version": @1, // not entirely sure what this does TBH
-            // Enable Touch ID and other biometric authentication on macOS 10.12.2+
-            // The authenticate mechanism supports Touch ID when available
-            @"mechanisms": @[@"builtin:authenticate"]
+            @"version": @1 // not entirely sure what this does TBH
+            // No "mechanisms" key: a class "user" rule already gets macOS's standard admin
+            // prompt, which offers Touch ID on Macs that have it. Upstream #918 added
+            // mechanisms = [builtin:authenticate] to this class "user" rule; that mixes two
+            // kinds of rule, the mechanism returns no user ("Mechanism failed to return a
+            // valid UID" in authd's log) and the prompt loops: neither Touch ID nor the
+            // password works. -setupAuthorizationRights repairs rules installed that way.
         };
     }
     
@@ -159,7 +162,23 @@ static NSDictionary* kAuthorizationRuleAuthenticateAsAdmin2MinTimeout;
         // First get the right.  If we get back errAuthorizationDenied that means there's
         // no current definition, so we add our default one.
         
-        blockErr = AuthorizationRightGet([authRightName UTF8String], NULL);
+        CFDictionaryRef existing = NULL;
+        blockErr = AuthorizationRightGet([authRightName UTF8String], &existing);
+        NSDictionary* existingDefinition = CFBridgingRelease(existing);
+        // Repair the broken definition earlier builds installed (class "user" + mechanisms,
+        // see commandInfo): remove it so the correct default is added below. Only that exact
+        // shape: a rule an administrator customized is left alone.
+        if (blockErr == errAuthorizationSuccess
+            && [existingDefinition[@"class"] isEqual: @"user"]
+            && [existingDefinition[@"mechanisms"] isKindOfClass: NSArray.class]) {
+            NSLog(@"Repairing auth right %@ (remove the mechanisms that broke Touch ID and password prompts)", authRightName);
+            OSStatus removeErr = AuthorizationRightRemove(authRef, [authRightName UTF8String]);
+            if (removeErr == errAuthorizationSuccess) {
+                blockErr = errAuthorizationDenied;   // now absent: fall through to adding the default
+            } else {
+                NSLog(@"WARNING: Couldn't repair auth right %@ (status %d)", authRightName, (int)removeErr);
+            }
+        }
         if (blockErr == errAuthorizationDenied) {
             NSLog(@"setting auth right default for %@: %@", authRightName, authRightDefault);
             blockErr = AuthorizationRightSet(
