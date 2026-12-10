@@ -57,7 +57,11 @@ vm "test ! -e /usr/local/etc/$PREFIX.dns-backup.plist" && pass "DNS backup remov
 vm "networksetup -listallnetworkservices | tail -n +2 | grep -v '^\*' | while read -r s; do networksetup -getdnsservers \"\$s\"; done | grep -qx 127.0.0.1" \
   && fail "system DNS still points at the filter" || pass "system DNS restored"
 vm "sudo pfctl -a '$PREFIX.dns' -sr 2>/dev/null | grep -q block" && fail "DNS filter pf rules left behind" || pass "DNS filter pf rules removed"
-vm "dig +time=3 +tries=1 +short A example.org @1.1.1.1 | grep -qE '^[0-9.]+\$'" && pass "direct DNS works again" || fail "direct DNS still blocked"
+if host_blocks_direct_dns; then
+  info "skipped 'direct DNS works again': this Mac blocks direct DNS itself (a block runs on the host)"
+else
+  vm "dig +time=3 +tries=1 +short A example.org @1.1.1.1 | grep -qE '^[0-9.]+\$'" && pass "direct DNS works again" || fail "direct DNS still blocked"
+fi
 
 LOG="/Library/Logs/$PREFIX.killer.log"
 vm "test -s $LOG" && pass "Killer log written" || fail "Killer log missing"

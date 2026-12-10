@@ -19,3 +19,7 @@ pass() { print -P "%F{green}PASS%f $*"; }
 fail() { print -P "%F{red}FAIL%f $*"; FAILURES=$((FAILURES+1)); }
 info() { print -P "%F{blue}----%f $*"; }
 FAILURES=0
+
+# True when this Mac (the VM's network path) itself blocks direct DNS, e.g. because Heimdall's
+# permanent block runs on the host. VM checks of direct DNS then say nothing about the VM.
+host_blocks_direct_dns() { ! dig +time=3 +tries=1 +short A example.org @1.1.1.1 2>/dev/null | grep -qE '^[0-9.]+$'; }

@@ -45,7 +45,9 @@ check_dns_filter() {
   local other="$(resolves_to $OTHER)"
   [[ -n "$other" && "$other" != "0.0.0.0" ]] && pass "$when: unblocked names still resolve" || fail "$when: $OTHER doesn't resolve ($other)"
   dns_redirected && pass "$when: system DNS points at the filter" || fail "$when: system DNS not redirected"
+if host_blocks_direct_dns; then info "skipped a direct-DNS check: this Mac blocks direct DNS itself"; else
   direct_dns_ok  && fail "$when: a normal user can query 1.1.1.1 directly (bypass)" || pass "$when: direct DNS to other servers is blocked"
+fi
 }
 
 check_blocked() {
@@ -119,7 +121,9 @@ pf_has_rules && fail "pf rules left behind"                            || pass "
 reachable    && pass "$DOMAIN reachable again"                         || fail "$DOMAIN still unreachable"
 dns_redirected && fail "system DNS still points at the filter" || pass "system DNS restored"
 vm "test ! -e /usr/local/etc/$PREFIX.dns-backup.plist" && pass "DNS backup removed" || fail "DNS backup left behind"
+if host_blocks_direct_dns; then info "skipped a direct-DNS check: this Mac blocks direct DNS itself"; else
 direct_dns_ok  && pass "direct DNS works again" || fail "direct DNS still blocked"
+fi
 r="$(resolves_to $RANDOM_SUB)"; [[ "$r" != "0.0.0.0" ]] && pass "subdomain no longer blocked" || fail "subdomain still blocked"
 
 info "daemon should exit by itself when idle (up to ~3 min)"

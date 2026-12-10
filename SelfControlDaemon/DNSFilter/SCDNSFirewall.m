@@ -19,6 +19,11 @@ static NSString* const kQuotedName = @"\"" SC_BUNDLE_PREFIX_STR ".dns\"";
 + (NSString*)rules {
     return @"# " SC_BUNDLE_PREFIX_STR " DNS filter: only root (the filter itself) may query DNS servers directly.\n"
             "# Everything else resolves through the system, which uses the filter on 127.0.0.1.\n"
+            "# Not blocked: traffic forwarded for other devices (VMs, Internet Sharing: user unknown,\n"
+            "# which != 0 would match) and mDNSResponder's DNS proxy that serves them. Neither can be\n"
+            "# pointed at another DNS server without admin rights.\n"
+            "pass out quick on ! lo0 proto { tcp udp } from any to any port { 53 853 } user unknown\n"
+            "pass out quick on ! lo0 proto { tcp udp } from any to any port { 53 853 } user _mdnsresponder\n"
             "block drop out quick on ! lo0 proto { tcp udp } from any to any port { 53 853 } user != 0\n";
 }
 
