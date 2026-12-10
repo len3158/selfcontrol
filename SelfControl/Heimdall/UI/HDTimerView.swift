@@ -73,6 +73,12 @@ struct HDTimerView: View {
                 }
                 .hdSecondaryButton()
             }
+
+            // The permanent block can still grow (new lists, new domains) while a timed block runs.
+            Button("Make it permanent\u{2026}") { HDPermanentWindows.shared.showPermanentBlock() }
+                .buttonStyle(.plain)
+                .foregroundStyle(HD.accent)
+                .padding(.vertical, 2)
         }
         .padding(.horizontal, 36)
         .padding(.top, 20)
