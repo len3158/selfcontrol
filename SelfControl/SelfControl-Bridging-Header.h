@@ -11,3 +11,4 @@
 #import "SCPermanentBlockKeys.h"
 #import "SCChallengeSheet.h"
 #import "SCBlocklistParser.h"
+#import "SCMiscUtilities.h"

@@ -23,6 +23,11 @@
 
 #import "DomainListWindowController.h"
 #import "AppController.h"
+#import "Heimdall-Swift.h"
+
+@interface DomainListWindowController ()
+@property (nonatomic, strong) HDDomainListModel* listModel;
+@end
 
 @implementation DomainListWindowController
 
@@ -38,9 +43,34 @@
 			domainList_ = [curArray mutableCopy];
 
         [defaults_ setValue: domainList_ forKey: @"Blocklist"];
+        _listModel = [HDDomainListModel new];
 	}
 
 	return self;
+}
+
+// The SwiftUI list replaces the xib's table; this controller keeps the settings logic.
+- (void)windowDidLoad {
+    [super windowDidLoad];
+    self.listModel.readOnly = self.readOnly;
+    [HDDomainListWindow installIn: self.window model: self.listModel controller: self];
+    [self updateWindowTitle];
+}
+
+- (void)setReadOnly:(BOOL)readOnly {
+    _readOnly = readOnly;
+    self.listModel.readOnly = readOnly;
+}
+
+// From the view's Blocklist / Allowlist control.
+- (void)setAllowlistFromUI:(NSNumber*)allowlist {
+    if (allowlist.boolValue == [defaults_ boolForKey: @"BlockAsWhitelist"]) return;
+    if (allowlist.boolValue) [self showAllowlistWarning];
+    [defaults_ setBool: allowlist.boolValue forKey: @"BlockAsWhitelist"];
+    [[NSNotificationCenter defaultCenter] postNotificationName: @"SCConfigurationChangedNotification" object: self];
+    [(AppController*)[NSApp delegate] refreshUserInterface];
+    [self updateWindowTitle];
+    [self.listModel reload];
 }
 - (void)awakeFromNib  {
     NSInteger indexToSelect = [defaults_ boolForKey: @"BlockAsWhitelist"] ? 1 : 0;
@@ -60,15 +90,12 @@
     [[self window] makeFirstResponder: self];
     domainList_ = [[defaults_ arrayForKey: @"Blocklist"] mutableCopy];
     [domainListTableView_ reloadData];
+    [self.listModel reload];
 }
 
 - (void)showWindow:(id)sender {
 	[[self window] makeKeyAndOrderFront: self];
-
-	if ([domainList_ count] == 0 && !self.readOnly) {
-		[self addDomain: self];
-	}
-
+    [self.listModel reload];
     [self updateWindowTitle];
 }
 
@@ -294,6 +321,8 @@
 }
 
 - (void)addHostArray:(NSArray*)arr {
+    // the SwiftUI list edits the setting directly: start from what's saved
+    domainList_ = [[defaults_ arrayForKey: @"Blocklist"] ?: @[] mutableCopy];
 	for(NSUInteger i = 0; i < [arr count]; i++) {
 		// Check for dupes
 		if(![domainList_ containsObject: arr[i]])

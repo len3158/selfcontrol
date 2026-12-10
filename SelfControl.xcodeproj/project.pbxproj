@@ -32,6 +32,7 @@
 		8D11072D0486CEB800E47090 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 29B97316FDCFA39411CA2CEA /* main.m */; settings = {ATTRIBUTES = (); }; };
 		8D11072F0486CEB800E47090 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1058C7A1FEA54F0111CA2CBB /* Cocoa.framework */; };
 		92A9F90EE685F132F4B744D5 /* HDMainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3E87E9F2B76C28CE8F20FF6 /* HDMainView.swift */; };
+		BF66DDBDEBD878DD50641A5F /* HDDomainListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1BC2DE567C488A9A9BB21F /* HDDomainListView.swift */; };
 		991E85CD192AB9AD40129A42 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 6F0C4D6498C4FE5F3304C85E /* Localizable.xcstrings */; };
 		9AE864CAC63FD94B76E0015F /* SCRollingTimeView.m in Sources */ = {isa = PBXBuildFile; fileRef = 914B8462FA7F38AB0C67D903 /* SCRollingTimeView.m */; };
 		A743C36C97166CDF61C1798E /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = 9E84F314A031E6AC716F9592 /* Sentry */; };
@@ -360,6 +361,7 @@
 		B07750159CE720BA412B206D /* PreferencesGeneralViewController.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json.xcstrings; path = PreferencesGeneralViewController.xcstrings; sourceTree = "<group>"; };
 		B939B8A1909A058EB7B50BE9 /* SCChallengeSheet.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCChallengeSheet.h; sourceTree = "<group>"; };
 		C007B72907DD73CC92D851BC /* tr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/MoveApplication.strings; sourceTree = "<group>"; };
+		6F1BC2DE567C488A9A9BB21F /* HDDomainListView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HDDomainListView.swift; sourceTree = "<group>"; };
 		C3E87E9F2B76C28CE8F20FF6 /* HDMainView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HDMainView.swift; sourceTree = "<group>"; };
 		CB0EEF5D20FD8CE00024D27B /* SelfControlTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SelfControlTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CB0EEF6120FD8CE00024D27B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -709,6 +711,7 @@
 			isa = PBXGroup;
 			children = (
 				6C75735A077A0C6D09969996 /* HDStyle.swift */,
+				6F1BC2DE567C488A9A9BB21F /* HDDomainListView.swift */,
 				C3E87E9F2B76C28CE8F20FF6 /* HDMainView.swift */,
 				A8EF6594D4AE4FFEAA83FFDF /* HDTimerView.swift */,
 				5B44FFF0A171A8FC52501686 /* HDPermanentView.swift */,
@@ -1297,6 +1300,7 @@
 				571DDF0EE8310BA919F2DC61 /* SCHeimdallIconView.m in Sources */,
 				9AE864CAC63FD94B76E0015F /* SCRollingTimeView.m in Sources */,
 				0EBF8F52EE3757BCB1CEA9CB /* HDStyle.swift in Sources */,
+				BF66DDBDEBD878DD50641A5F /* HDDomainListView.swift in Sources */,
 				92A9F90EE685F132F4B744D5 /* HDMainView.swift in Sources */,
 				F2AE8233F04C96F00E1259E6 /* HDTimerView.swift in Sources */,
 				C385DD114CC22FEAE82923E6 /* HDPermanentView.swift in Sources */,

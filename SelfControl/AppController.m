@@ -439,9 +439,10 @@
     [self addPermanentBlockEntryPoints];
     // the Liquid Glass interface replaces the window's old controls (outlets stay for the logic)
     [HDMainWindow installIn: initialWindow_ actions: self];
-    // launch arguments for screenshots / design review: -SCShowPermanentBlock YES, -SCShowExceptions YES
+    // launch arguments for screenshots / design review: -SCShowPermanentBlock YES, -SCShowExceptions YES, -SCShowDomainList YES
     if ([[NSUserDefaults standardUserDefaults] boolForKey: @"SCShowPermanentBlock"]) [self showPermanentBlock: self];
     if ([[NSUserDefaults standardUserDefaults] boolForKey: @"SCShowExceptions"]) [[HDPermanentWindows shared] showExceptions];
+    if ([[NSUserDefaults standardUserDefaults] boolForKey: @"SCShowDomainList"]) [self showDomainList: self];
 
 	[self refreshUserInterface];
     
