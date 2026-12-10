@@ -87,11 +87,14 @@ func hdDurationText(minutes: Int) -> String {
     return f.string(from: TimeInterval(minutes * 60)) ?? "\(minutes) min"
 }
 
-/// Hosts a SwiftUI view in a window and keeps the window sized to it.
+/// Hosts a SwiftUI view in a window. The window takes the view's size and follows it when
+/// the content changes (a hosting *controller* with preferredContentSize does that; a bare
+/// hosting view would keep the window's old size and clip the content).
 func hdHost<V: View>(_ view: V, in window: NSWindow) {
-    let hosting = NSHostingView(rootView: view)
-    hosting.sizingOptions = [.preferredContentSize]
-    window.contentView = hosting
+    let controller = NSHostingController(rootView: view)
+    controller.sizingOptions = [.preferredContentSize]
+    window.contentViewController = controller
+    window.setContentSize(controller.view.fittingSize)
     window.titlebarAppearsTransparent = true
     window.isMovableByWindowBackground = true
 }

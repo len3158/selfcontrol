@@ -40,16 +40,18 @@ final class HDMainModel: ObservableObject {
         UserDefaults.standard.set(m, forKey: "BlockDuration")
     }
 
-    // A gentle curve: fine steps for short blocks, quick to reach the maximum.
+    // A gentle curve from 1 minute: fine steps for short blocks, quick to reach the maximum.
+    static let minimum = 1
+
     func position(for minutes: Int) -> Double {
-        guard maxMinutes > 5 else { return 0 }
-        return sqrt(Double(max(0, minutes - 5)) / Double(maxMinutes - 5))
+        guard maxMinutes > Self.minimum else { return 0 }
+        return sqrt(Double(max(0, minutes - Self.minimum)) / Double(maxMinutes - Self.minimum))
     }
 
     func minutes(at position: Double) -> Int {
-        let raw = 5 + Double(maxMinutes - 5) * position * position
-        let step: Double = raw < 60 ? 5 : (raw < 240 ? 15 : 30)
-        return min(maxMinutes, max(5, Int((raw / step).rounded() * step)))
+        let raw = Double(Self.minimum) + Double(maxMinutes - Self.minimum) * position * position
+        let step: Double = raw < 10 ? 1 : (raw < 60 ? 5 : (raw < 240 ? 15 : 30))
+        return min(maxMinutes, max(Self.minimum, Int((raw / step).rounded() * step)))
     }
 }
 
@@ -83,7 +85,7 @@ struct HDMainView: View {
                     .accessibilityLabel(Text("Block duration"))
                     .accessibilityValue(Text(hdDurationText(minutes: model.minutes)))
                 HStack {
-                    Text(hdDurationText(minutes: 5))
+                    Text(hdDurationText(minutes: HDMainModel.minimum))
                     Spacer()
                     Text(hdDurationText(minutes: model.maxMinutes))
                 }
