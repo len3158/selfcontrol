@@ -17,9 +17,13 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface SCDNSFirewall : NSObject
 
-+ (BOOL)install;
+/// Loads the rules. `upstreams` are the filter's own DNS servers: mDNSResponder (which
+/// serves VMs and Internet Sharing) may reach those, and no others.
++ (BOOL)installWithUpstreams:(NSArray<NSString*>*)upstreams;
 + (void)remove;
 + (BOOL)isInstalled;
+/// Installed, and with the rules for these upstreams (they change with the network).
++ (BOOL)isInstalledForUpstreams:(NSArray<NSString*>*)upstreams;
 
 @end
 

@@ -16,15 +16,34 @@ static NSString* const kQuotedName = @"\"" SC_BUNDLE_PREFIX_STR ".dns\"";
 
 @implementation SCDNSFirewall
 
-+ (NSString*)rules {
-    return @"# " SC_BUNDLE_PREFIX_STR " DNS filter: only root (the filter itself) may query DNS servers directly.\n"
-            "# Everything else resolves through the system, which uses the filter on 127.0.0.1.\n"
-            "# Not blocked: traffic forwarded for other devices (VMs, Internet Sharing: user unknown,\n"
-            "# which != 0 would match) and mDNSResponder's DNS proxy that serves them. Neither can be\n"
-            "# pointed at another DNS server without admin rights.\n"
-            "pass out quick on ! lo0 proto { tcp udp } from any to any port { 53 853 } user unknown\n"
-            "pass out quick on ! lo0 proto { tcp udp } from any to any port { 53 853 } user _mdnsresponder\n"
-            "block drop out quick on ! lo0 proto { tcp udp } from any to any port { 53 853 } user != 0\n";
+// Only IP literals pf can parse: no scoped (fe80::1%en0) or malformed entries.
++ (NSArray<NSString*>*)pfAddresses:(NSArray<NSString*>*)servers {
+    NSMutableArray* out = [NSMutableArray array];
+    NSCharacterSet* bad = [[NSCharacterSet characterSetWithCharactersInString: @"0123456789abcdefABCDEF.:"] invertedSet];
+    for (NSString* s in servers) {
+        if (s.length == 0 || s.length > 45 || [s rangeOfCharacterFromSet: bad].location != NSNotFound) continue;
+        if (![s containsString: @"."] && ![s containsString: @":"]) continue;
+        if (![out containsObject: s]) [out addObject: s];
+    }
+    return out;
+}
+
++ (NSString*)rulesForUpstreams:(NSArray<NSString*>*)upstreams {
+    NSMutableString* r = [NSMutableString stringWithString:
+        @"# " SC_BUNDLE_PREFIX_STR " DNS filter: only root (the filter itself) may query DNS servers directly.\n"
+         "# Everything else resolves through the system, which uses the filter on 127.0.0.1.\n"
+         "# Not blocked: traffic forwarded for other devices (VMs, Internet Sharing: user unknown,\n"
+         "# which != 0 would match), and mDNSResponder's DNS proxy that serves them, but only to the\n"
+         "# filter's own upstream servers. DNS a VPN or /etc/resolver points elsewhere stays blocked,\n"
+         "# or it would go around the filter.\n"
+         "pass out quick on ! lo0 proto { tcp udp } from any to any port { 53 853 } user unknown\n"];
+    NSArray* addrs = [self pfAddresses: upstreams];
+    if (addrs.count > 0) {
+        [r appendFormat: @"pass out quick on ! lo0 proto { tcp udp } from any to { %@ } port { 53 853 } user _mdnsresponder\n",
+            [addrs componentsJoinedByString: @" "]];
+    }
+    [r appendString: @"block drop out quick on ! lo0 proto { tcp udp } from any to any port { 53 853 } user != 0\n"];
+    return r;
 }
 
 + (nullable NSString*)pfctl:(NSArray<NSString*>*)args status:(int*)status {
@@ -41,6 +60,12 @@ static NSString* const kQuotedName = @"\"" SC_BUNDLE_PREFIX_STR ".dns\"";
     return [[NSString alloc] initWithData: out encoding: NSUTF8StringEncoding];
 }
 
++ (BOOL)isInstalledForUpstreams:(NSArray<NSString*>*)upstreams {
+    if (![self isInstalled]) return NO;
+    NSString* onDisk = [NSString stringWithContentsOfFile: SC_DNS_PF_ANCHOR_PATH encoding: NSUTF8StringEncoding error: nil];
+    return [onDisk isEqualToString: [self rulesForUpstreams: upstreams]];
+}
+
 + (BOOL)isInstalled {
     NSString* conf = [NSString stringWithContentsOfFile: kPfConf encoding: NSUTF8StringEncoding error: nil];
     if ([conf rangeOfString: kQuotedName].location == NSNotFound) return NO;
@@ -49,9 +74,9 @@ static NSString* const kQuotedName = @"\"" SC_BUNDLE_PREFIX_STR ".dns\"";
     return [loaded rangeOfString: @"block drop out quick"].location != NSNotFound && [PacketFilter isEnabled];
 }
 
-+ (BOOL)install {
++ (BOOL)installWithUpstreams:(NSArray<NSString*>*)upstreams {
     NSError* err;
-    if (![[self rules] writeToFile: SC_DNS_PF_ANCHOR_PATH atomically: YES encoding: NSUTF8StringEncoding error: &err]) {
+    if (![[self rulesForUpstreams: upstreams] writeToFile: SC_DNS_PF_ANCHOR_PATH atomically: YES encoding: NSUTF8StringEncoding error: &err]) {
         NSLog(@"ERROR: Could not write the DNS filter's pf anchor: %@", err);
         return NO;
     }

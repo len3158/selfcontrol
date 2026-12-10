@@ -42,7 +42,7 @@ if (( HELPER_STATUS == 75 )); then
   info "restarting the VM so macOS starts the new helper"
   vm 'sudo shutdown -r now' >/dev/null 2>&1 || true
   sleep 20
-  VM_IP="$(tart ip "$VM_NAME" --wait 300)"
+  VM_IP="$(tart ip "$VM_NAME" --wait 300 --resolver "${TART_IP_RESOLVER:-dhcp}")"
   for _ in {1..60}; do vm true 2>/dev/null && break; sleep 5; done
   sleep 10
   # After the restart, launchd only resolves the new bundle once the app has been opened

@@ -58,7 +58,7 @@ vm "networksetup -listallnetworkservices | tail -n +2 | grep -v '^\*' | while re
   && fail "system DNS still points at the filter" || pass "system DNS restored"
 vm "sudo pfctl -a '$PREFIX.dns' -sr 2>/dev/null | grep -q block" && fail "DNS filter pf rules left behind" || pass "DNS filter pf rules removed"
 if host_blocks_direct_dns; then
-  info "skipped 'direct DNS works again': this Mac blocks direct DNS itself (a block runs on the host)"
+  info "skipped 'direct DNS works again': the VM can't reach outside DNS servers (a block runs on the host)"
 else
   vm "dig +time=3 +tries=1 +short A example.org @1.1.1.1 | grep -qE '^[0-9.]+\$'" && pass "direct DNS works again" || fail "direct DNS still blocked"
 fi

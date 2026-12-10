@@ -37,6 +37,15 @@ OTHER=example.org   # never blocked; must keep resolving through the filter
 resolves_to()   { vm "dscacheutil -q host -a name $1 2>/dev/null | awk '/^ip_address/ {print \$2; exit}'"; }
 dns_redirected(){ vm "networksetup -listallnetworkservices | tail -n +2 | grep -v '^\*' | while read -r s; do networksetup -getdnsservers \"\$s\"; done | grep -qx 127.0.0.1"; }
 direct_dns_ok() { vm "dig +time=3 +tries=1 +short A $OTHER @1.1.1.1 | grep -qE '^[0-9.]+\$'"; }   # as the normal user
+# What a VPN does (NextDNS, ProtonVPN): hand mDNSResponder another DNS server. /etc/resolver
+# does the same for one domain. Succeeds if www.iana.org resolves through 8.8.4.4.
+resolver_bypass_ok() {
+  vm "sudo mkdir -p /etc/resolver && echo 'nameserver 8.8.4.4' | sudo tee /etc/resolver/iana.org >/dev/null
+      sudo dscacheutil -flushcache; sleep 2
+      r=\$(dscacheutil -q host -a name www.iana.org 2>/dev/null | awk '/^ip_address/ {print \$2; exit}')
+      sudo rm -f /etc/resolver/iana.org; sudo dscacheutil -flushcache
+      [ -n \"\$r\" ] && [ \"\$r\" != 0.0.0.0 ]"
+}
 
 check_dns_filter() {
   local when="$1"
@@ -45,8 +54,10 @@ check_dns_filter() {
   local other="$(resolves_to $OTHER)"
   [[ -n "$other" && "$other" != "0.0.0.0" ]] && pass "$when: unblocked names still resolve" || fail "$when: $OTHER doesn't resolve ($other)"
   dns_redirected && pass "$when: system DNS points at the filter" || fail "$when: system DNS not redirected"
-if host_blocks_direct_dns; then info "skipped a direct-DNS check: this Mac blocks direct DNS itself"; else
+if (( ! VM_OUTSIDE_DNS )); then info "skipped the direct-DNS checks: the VM can't reach outside DNS servers anyway"; else
   direct_dns_ok  && fail "$when: a normal user can query 1.1.1.1 directly (bypass)" || pass "$when: direct DNS to other servers is blocked"
+  resolver_bypass_ok && fail "$when: a VPN-style resolver (/etc/resolver -> 8.8.4.4) goes around the filter" \
+                     || pass "$when: a VPN-style resolver can't go around the filter"
 fi
 }
 
@@ -62,6 +73,9 @@ check_blocked() {
 
 info "precondition: no block running"
 if [[ "$(is_running)" == "YES" ]]; then fail "a block is already running in the VM; wait for it to end"; exit 1; fi
+if (( VM_OUTSIDE_DNS )); then
+  resolver_bypass_ok && pass "control: without a block, the VPN-style resolver works" || fail "control: the VPN-style resolver doesn't work even without a block"
+else info "the VM can't reach outside DNS servers (a block on the host?): direct-DNS checks will be skipped"; fi
 
 END="$(vm "date -u -v+${BLOCK_MINUTES}M +%Y-%m-%dT%H:%M:%SZ")"
 info "starting a ${BLOCK_MINUTES}-minute block on $DOMAIN (ends $END)"
@@ -102,7 +116,7 @@ if (( DO_REBOOT )); then
   info "rebooting the VM mid-block"
   vm 'sudo shutdown -r now' >/dev/null 2>&1 || true
   sleep 20
-  VM_IP="$(tart ip "$VM_NAME" --wait 300)"
+  VM_IP="$(tart ip "$VM_NAME" --wait 300 --resolver "${TART_IP_RESOLVER:-dhcp}")"
   for _ in {1..60}; do vm true 2>/dev/null && break; sleep 5; done
   sleep 20
   check_blocked "after reboot"
@@ -121,8 +135,9 @@ pf_has_rules && fail "pf rules left behind"                            || pass "
 reachable    && pass "$DOMAIN reachable again"                         || fail "$DOMAIN still unreachable"
 dns_redirected && fail "system DNS still points at the filter" || pass "system DNS restored"
 vm "test ! -e /usr/local/etc/$PREFIX.dns-backup.plist" && pass "DNS backup removed" || fail "DNS backup left behind"
-if host_blocks_direct_dns; then info "skipped a direct-DNS check: this Mac blocks direct DNS itself"; else
+if (( VM_OUTSIDE_DNS )); then
 direct_dns_ok  && pass "direct DNS works again" || fail "direct DNS still blocked"
+resolver_bypass_ok && pass "VPN-style resolver works again" || fail "VPN-style resolver still blocked"
 fi
 r="$(resolves_to $RANDOM_SUB)"; [[ "$r" != "0.0.0.0" ]] && pass "subdomain no longer blocked" || fail "subdomain still blocked"
 

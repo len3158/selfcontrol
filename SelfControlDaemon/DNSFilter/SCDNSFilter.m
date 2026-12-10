@@ -81,7 +81,7 @@ static const uint16_t kDNSPort = 53;
         [self stop];
         return NO;
     }
-    if (![SCDNSFirewall install]) {
+    if (![SCDNSFirewall installWithUpstreams: self.server.upstreamServers]) {
         NSLog(@"WARNING: DNS filter's anti-bypass pf rules are not active");
     }
     self.running = YES;
@@ -102,9 +102,9 @@ static const uint16_t kDNSPort = 53;
         [SCSystemDNS redirectToLocalFilter];
         [SCHelperToolUtilities clearOSDNSCache];
     }
-    if (![SCDNSFirewall isInstalled]) {
-        NSLog(@"INFO: DNS filter pf rules missing; re-applying");
-        [SCDNSFirewall install];
+    if (![SCDNSFirewall isInstalledForUpstreams: self.server.upstreamServers]) {
+        NSLog(@"INFO: DNS filter pf rules missing or out of date; re-applying");
+        [SCDNSFirewall installWithUpstreams: self.server.upstreamServers];
     }
 }
 

@@ -61,7 +61,7 @@ check_permanent() {
   blocked "www.apple.com"                         && fail "$when: protected apple.com blocked"             || pass "$when: protected apple.com not blocked"
   blocked "example.com"                           && fail "$when: unlisted parent domain blocked"          || pass "$when: unlisted parent domain not blocked"
   if host_blocks_direct_dns; then
-    info "$when: skipped the direct-DNS check (this Mac blocks direct DNS itself, so it can't tell)"
+    info "$when: skipped the direct-DNS check (the VM can't reach outside DNS servers, so it can't tell)"
   else
     vm "dig +time=3 +tries=1 +short A example.org @1.1.1.1 | grep -qE '^[0-9.]+\$'" && fail "$when: direct DNS bypass possible" || pass "$when: direct DNS bypass blocked"
   fi
@@ -139,7 +139,7 @@ if (( DO_REBOOT )); then
   info "rebooting the VM"
   vm 'sudo shutdown -r now' >/dev/null 2>&1 || true
   sleep 20
-  VM_IP="$(tart ip "$VM_NAME" --wait 300)"
+  VM_IP="$(tart ip "$VM_NAME" --wait 300 --resolver "${TART_IP_RESOLVER:-dhcp}")"
   # the VM boots from a USB disk: wait until SSH answers reliably and the helper is up
   for _ in {1..90}; do vm "pgrep -x selfcontrold >/dev/null" 2>/dev/null && break; sleep 5; done
   sleep 20
@@ -155,7 +155,7 @@ vm 'SERIAL=$(ioreg -c IOPlatformExpertDevice -d 2 | awk -F\" "/IOPlatformSerialN
 sleep 3
 vm "test ! -e /usr/local/etc/$PREFIX.permanent-enabled && test ! -e /usr/local/etc/$PREFIX.permanent.plist" && pass "permanent block ended" || fail "permanent block still on"
 blocked "a.example.net" && fail "list domain still blocked after Killer" || pass "list domain unblocked after Killer"
-if host_blocks_direct_dns; then info "skipped 'direct DNS works again': this Mac blocks direct DNS itself"; else
+if host_blocks_direct_dns; then info "skipped 'direct DNS works again': the VM can't reach outside DNS servers"; else
 vm "for i in 1 2 3; do dig +time=3 +tries=1 +short A example.org @1.1.1.1 | grep -qE '^[0-9.]+\$' && exit 0; sleep 3; done; exit 1" && pass "direct DNS works again" || fail "direct DNS still blocked"
 fi
 vm "grep -qiE 'example\.net|example\.org' /Library/Logs/$PREFIX.killer.log" && fail "Killer log contains domains" || pass "Killer log has no domains"
