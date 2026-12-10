@@ -114,7 +114,7 @@ struct HDPermanentView: View {
             }
         }
         .padding(28)
-        .frame(width: 520)
+        .frame(minWidth: 520, maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .alert("Stop iCloud Private Relay from bypassing the block?", isPresented: $confirmRelay) {
             Button("Turn On") { model.apply([SC_PERMANENT_CHANGE_BLOCK_PRIVATE_RELAY: true], doing: NSLocalizedString("Saving\u{2026}", comment: "")) }
             Button("Cancel", role: .cancel) {}
@@ -307,7 +307,7 @@ struct HDExceptionsView: View {
             }
         }
         .padding(28)
-        .frame(width: 520)
+        .frame(minWidth: 520, maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onChange(of: model.sources.count) { _, _ in selectedList = model.sources.first?["url"] as? String ?? "" }
     }
 
