@@ -35,6 +35,8 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)updatePermanentBlock:(NSDictionary*)changes authorization:(NSData*)authData reply:(void(^)(NSError* error))reply;
 + (void)permanentBlockStatusWithReply:(void(^)(NSDictionary* status))reply;
 + (void)permanentBlockManualDomainsWithReply:(void(^)(NSArray<NSString*>* domains))reply;
++ (void)permanentBlockManualDomainEntriesWithReply:(void(^)(NSArray<NSDictionary*>* entries))reply;
++ (void)permanentBlockCheckHostname:(NSString*)hostname reply:(void(^)(NSDictionary* result))reply;
 
 @end
 

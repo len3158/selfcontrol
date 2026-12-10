@@ -26,6 +26,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)updatePermanentBlock:(NSDictionary*)changes reply:(void(^)(NSError* _Nullable error))reply;
 - (void)permanentBlockStatus:(void(^)(NSDictionary* _Nullable status, NSError* _Nullable error))reply;
 - (void)permanentBlockManualDomains:(void(^)(NSArray<NSString*>* _Nullable domains, NSError* _Nullable error))reply;
+- (void)permanentBlockManualDomainEntries:(void(^)(NSArray<NSDictionary*>* _Nullable entries, NSError* _Nullable error))reply;
+- (void)permanentBlockCheckHostname:(NSString*)hostname reply:(void(^)(NSDictionary* _Nullable result, NSError* _Nullable error))reply;
 - (void)startBlockWithControllingUID:(uid_t)controllingUID blocklist:(NSArray<NSString*>*)blocklist isAllowlist:(BOOL)isAllowlist endDate:(NSDate*)endDate blockSettings:(NSDictionary*)blockSettings reply:(void(^)(NSError* error))reply;
 - (void)updateBlocklist:(NSArray<NSString*>*)newBlocklist reply:(void(^)(NSError* error))reply;
 - (void)updateBlockEndDate:(NSDate*)newEndDate reply:(void(^)(NSError* error))reply;

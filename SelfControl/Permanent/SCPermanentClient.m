@@ -50,6 +50,25 @@
     [self.xpc permanentBlockManualDomains:^(NSArray* domains, NSError* error) { finish(error ? nil : domains); }];
 }
 
+- (void)fetchManualDomainEntries:(void(^)(NSArray<NSDictionary*>* _Nullable))completion {
+    __block BOOL done = NO;
+    void (^finish)(NSArray*) = ^(NSArray* entries) {
+        dispatch_async(dispatch_get_main_queue(), ^{ if (done) return; done = YES; completion(entries); });
+    };
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ finish(nil); });
+    [self.xpc permanentBlockManualDomainEntries:^(NSArray* entries, NSError* error) { finish(error ? nil : entries); }];
+}
+
+- (void)checkHostname:(NSString*)hostname completion:(void(^)(NSDictionary* _Nullable))completion {
+    __block BOOL done = NO;
+    void (^finish)(NSDictionary*) = ^(NSDictionary* result) {
+        dispatch_async(dispatch_get_main_queue(), ^{ if (done) return; done = YES; completion(result); });
+    };
+    // the first check of a big list builds its lookup set (a couple of seconds)
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(15 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ finish(nil); });
+    [self.xpc permanentBlockCheckHostname: hostname reply:^(NSDictionary* result, NSError* error) { finish(error ? nil : result); }];
+}
+
 - (void)applyChanges:(NSDictionary*)changes completion:(void(^)(NSError* _Nullable))completion {
     void (^finish)(NSError*) = ^(NSError* error) {
         dispatch_async(dispatch_get_main_queue(), ^{ completion(error); });

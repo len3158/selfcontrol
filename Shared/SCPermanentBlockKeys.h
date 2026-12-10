@@ -17,3 +17,12 @@
 // @YES / @NO: make iCloud Private Relay unavailable while a block is active (its relay
 // names stop resolving, so Safari falls back to normal DNS). Off by default.
 #define SC_PERMANENT_CHANGE_BLOCK_PRIVATE_RELAY @"blockPrivateRelay"
+
+// Trial (PermanentBlockDesign.md section 7): for 24 hours after it's added, a list or a
+// domain added by hand can be removed without the challenge (a bad list, a typo). The
+// daemon refuses these once the trial is over. "Commit" ends the trial early.
+#define SC_PERMANENT_TRIAL_SECONDS            (24 * 60 * 60)
+#define SC_PERMANENT_CHANGE_TRIAL_REMOVE_SOURCES @"trialRemoveSources"   // NSArray<NSString*> URLs
+#define SC_PERMANENT_CHANGE_TRIAL_REMOVE_DOMAINS @"trialRemoveDomains"   // NSArray<NSString*>
+#define SC_PERMANENT_CHANGE_COMMIT_SOURCES       @"commitSources"        // NSArray<NSString*> URLs
+#define SC_PERMANENT_CHANGE_COMMIT_DOMAINS       @"commitDomains"        // NSArray<NSString*>

@@ -72,9 +72,15 @@ int main(int argc, char* argv[]) {
           * permProtectSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--protect]="],
           * permUnprotectSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--unprotect]="],
           * permRelayOnSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--stoprelay]"],
-          * permRelayOffSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--allowrelay]"];
+          * permRelayOffSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--allowrelay]"],
+          * permTrialRemoveSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--trialremove]="],
+          * permTrialUnsubscribeSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--trialunsubscribe]="],
+          * permCommitSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--commit]="],
+          * permCommitListSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--commitlist]="],
+          * permCheckSig = [XPMArgumentSignature argumentSignatureWithFormat:@"[--check]="];
         NSArray * signatures = @[controllingUIDSig, startSig, blocklistSig, blockEndDateSig, blockSettingsSig, removeSig, printSettingsSig, isRunningSig, versionSig, installHelperSig,
-                                 permanentSig, permEnableSig, permUpdateSig, permAddListSig, permRemoveListSig, permAddSig, permRemoveSig, permProtectSig, permUnprotectSig, permRelayOnSig, permRelayOffSig];
+                                 permanentSig, permEnableSig, permUpdateSig, permAddListSig, permRemoveListSig, permAddSig, permRemoveSig, permProtectSig, permUnprotectSig, permRelayOnSig, permRelayOffSig,
+                                 permTrialRemoveSig, permTrialUnsubscribeSig, permCommitSig, permCommitListSig, permCheckSig];
         XPMArgumentPackage * arguments = [[NSProcessInfo processInfo] xpmargs_parseArgumentsWithSignatures:signatures];
         
         // We'll need the controlling UID to know what settings to read
@@ -303,7 +309,9 @@ int main(int argc, char* argv[]) {
             if ([arguments booleanValueForSignature: permRelayOffSig]) changes[SC_PERMANENT_CHANGE_BLOCK_PRIVATE_RELAY] = @NO;
             NSDictionary* listArgs = @{SC_PERMANENT_CHANGE_ADD_SOURCES: permAddListSig, SC_PERMANENT_CHANGE_REMOVE_SOURCES: permRemoveListSig,
                                        SC_PERMANENT_CHANGE_ADD_DOMAINS: permAddSig, SC_PERMANENT_CHANGE_REMOVE_DOMAINS: permRemoveSig,
-                                       SC_PERMANENT_CHANGE_ADD_PROTECTED: permProtectSig, SC_PERMANENT_CHANGE_REMOVE_PROTECTED: permUnprotectSig};
+                                       SC_PERMANENT_CHANGE_ADD_PROTECTED: permProtectSig, SC_PERMANENT_CHANGE_REMOVE_PROTECTED: permUnprotectSig,
+                                       SC_PERMANENT_CHANGE_TRIAL_REMOVE_DOMAINS: permTrialRemoveSig, SC_PERMANENT_CHANGE_TRIAL_REMOVE_SOURCES: permTrialUnsubscribeSig,
+                                       SC_PERMANENT_CHANGE_COMMIT_DOMAINS: permCommitSig, SC_PERMANENT_CHANGE_COMMIT_SOURCES: permCommitListSig};
             for (NSString* key in listArgs) {
                 NSArray* v = values(listArgs[key]);
                 if (v) changes[key] = v;
@@ -319,7 +327,15 @@ int main(int argc, char* argv[]) {
                     status = EX_OK;
                 }];
             };
-            if (changes.count == 0) {
+            NSString* checkHost = [arguments firstObjectForSignature: permCheckSig];
+            if (checkHost.length > 0) {
+                [xpc permanentBlockCheckHostname: checkHost reply:^(NSDictionary* result, NSError* err) {
+                    if (err != nil || result == nil) { NSLog(@"ERROR: Couldn't check: %@", err); status = 1; return; }
+                    NSData* json = [NSJSONSerialization dataWithJSONObject: SCJSONSafe(result) options: NSJSONWritingSortedKeys error: nil];
+                    printf("%s\n", [[NSString alloc] initWithData: json encoding: NSUTF8StringEncoding].UTF8String);
+                    status = EX_OK;
+                }];
+            } else if (changes.count == 0) {
                 printStatus();
             } else {
                 [xpc installDaemon:^(NSError* installErr) {
@@ -352,6 +368,9 @@ int main(int argc, char* argv[]) {
             printf("        --enable  --update  --subscribe <https:// or file:// list URL>  --unsubscribe <URL>\n");
             printf("        --block <domain>  --unblock <domain>  --protect <domain>  --unprotect <domain>   (comma-separated lists OK)\n");
             printf("        --stoprelay / --allowrelay   stop / allow iCloud Private Relay while a block is active\n");
+            printf("        --trialremove <domain>  --trialunsubscribe <URL>   remove during the 24-hour trial (no wait)\n");
+            printf("        --commit <domain>  --commitlist <URL>   end the trial now\n");
+            printf("        --check <domain>   is it blocked, and by what? (no sudo needed)\n");
             printf("        --blocklist <path to saved blocklist file>\n");
             printf("        --enddate <specified end date for block in ISO8601 format>\n");
             printf("        --settings <other block settings in JSON format>\n");

@@ -8,6 +8,7 @@
 #   - domains added / removed by hand
 #   - a bad list update is rejected and the previous copy kept
 #   - the permanent block survives a reboot
+#   - the 24-hour trial: new domains/lists removable without the challenge until committed
 #   - SelfControl Killer ends it and restores DNS
 # Usage: Tools/VM/vm-test-permanent.sh [vm-name] [--reboot]
 source "${0:A:h}/common.sh"
@@ -59,7 +60,11 @@ check_permanent() {
   fi
   blocked "www.apple.com"                         && fail "$when: protected apple.com blocked"             || pass "$when: protected apple.com not blocked"
   blocked "example.com"                           && fail "$when: unlisted parent domain blocked"          || pass "$when: unlisted parent domain not blocked"
-  vm "dig +time=3 +tries=1 +short A example.org @1.1.1.1 | grep -qE '^[0-9.]+\$'" && fail "$when: direct DNS bypass possible" || pass "$when: direct DNS bypass blocked"
+  if host_blocks_direct_dns; then
+    info "$when: skipped the direct-DNS check (this Mac blocks direct DNS itself, so it can't tell)"
+  else
+    vm "dig +time=3 +tries=1 +short A example.org @1.1.1.1 | grep -qE '^[0-9.]+\$'" && fail "$when: direct DNS bypass possible" || pass "$when: direct DNS bypass blocked"
+  fi
 }
 PLAIN_REMOVED=0
 check_permanent "after enabling"
@@ -86,6 +91,39 @@ perm --unblock plain-entry.example.com >/dev/null
 sleep 2
 blocked "plain-entry.example.com" && fail "domain removed from a list still blocked" || pass "domain removed from a list unblocked (stays removed)"
 PLAIN_REMOVED=1
+
+info "24-hour trial: new domains and lists can be removed without the challenge"
+check_json() { vm "$CLI permanent --check $1 2>/dev/null"; }
+check_json typo.example.com | grep -q '"notBlocked"' && pass "check: unlisted domain reported not blocked" || fail "check: $(check_json typo.example.com)"
+check_json www.apple.com | grep -q '"protected"' && pass "check: protected domain reported protected" || fail "check: protected not reported"
+check_json zz.sub.example.net | grep -q "list.txt" && pass "check: list domain reported with its list" || fail "check: list not named"
+perm --block typo.example.com >/dev/null
+sleep 2
+blocked "typo.example.com" && pass "typo domain blocked" || fail "typo domain not blocked"
+status_json | grep -q '"manualOnTrialCount" : 1' && pass "new domain is on trial" || fail "new domain not on trial"
+check_json typo.example.com | grep -q '"your domains"' && pass "check: reported as your domain" || fail "check: not reported as your domain"
+perm --trialremove typo.example.com >/dev/null
+sleep 2
+blocked "typo.example.com" && fail "trial removal didn't unblock" || pass "domain removed during its trial, no challenge"
+status_json | grep -q '"manualOnTrialCount" : 0' && pass "nothing left on trial" || fail "trial count wrong"
+perm --block committed.example.com >/dev/null
+perm --commit committed.example.com >/dev/null
+OUT="$(perm --trialremove committed.example.com || true)"
+print -r -- "$OUT" | grep -qi "trial is over" && pass "committed domain refuses trial removal" || fail "committed domain removed without the challenge: $OUT"
+blocked "committed.example.com" && pass "committed domain still blocked" || fail "committed domain unblocked"
+
+print -r -- "0.0.0.0 second.example.com" | vm "cat > /tmp/sclists/list2.txt"
+perm --subscribe file:///tmp/sclists/list2.txt >/dev/null
+sleep 2
+blocked "second.example.com" && pass "second list applied" || fail "second list not applied"
+status_json | grep -c '"trialEndsAt"' | grep -qx 2 && pass "both lists on trial" || fail "lists not on trial: $(status_json | grep -c trialEndsAt)"
+perm --trialunsubscribe file:///tmp/sclists/list2.txt >/dev/null
+sleep 2
+blocked "second.example.com" && fail "list removed during trial still blocks" || pass "list removed during its trial, no challenge"
+perm --commitlist $LIST_URL >/dev/null
+OUT="$(perm --trialunsubscribe $LIST_URL || true)"
+print -r -- "$OUT" | grep -qi "trial is over" && pass "committed list refuses trial removal" || fail "committed list removed: $OUT"
+blocked "a.example.net" && pass "committed list still applied" || fail "committed list lost"
 
 info "a bad list update must be rejected"
 vm "printf 'garbage line one\ngarbage line two\n<html>not a list</html>\nexample.net\n' > /tmp/sclists/list.txt"
@@ -117,7 +155,9 @@ vm 'SERIAL=$(ioreg -c IOPlatformExpertDevice -d 2 | awk -F\" "/IOPlatformSerialN
 sleep 3
 vm "test ! -e /usr/local/etc/$PREFIX.permanent-enabled && test ! -e /usr/local/etc/$PREFIX.permanent.plist" && pass "permanent block ended" || fail "permanent block still on"
 blocked "a.example.net" && fail "list domain still blocked after Killer" || pass "list domain unblocked after Killer"
+if host_blocks_direct_dns; then info "skipped 'direct DNS works again': this Mac blocks direct DNS itself"; else
 vm "for i in 1 2 3; do dig +time=3 +tries=1 +short A example.org @1.1.1.1 | grep -qE '^[0-9.]+\$' && exit 0; sleep 3; done; exit 1" && pass "direct DNS works again" || fail "direct DNS still blocked"
+fi
 vm "grep -qiE 'example\.net|example\.org' /Library/Logs/$PREFIX.killer.log" && fail "Killer log contains domains" || pass "Killer log has no domains"
 
 print

@@ -115,6 +115,16 @@ Honest mistakes happen, so removal must be possible, but it must never be a quic
   needs an admin password and removes everything, the permanent block included. It's
   shipped as a separate app, not inside the main window.
 
+- **A 24-hour trial for anything new.** A list you subscribe to, or a domain you add by
+  hand, can be removed **without the challenge** for 24 hours after it's added: a list
+  that blocks far too much, or a typo, is a setup mistake, not an impulse. The trial ends
+  early with **Commit now**, and the daemon (not the app) refuses trial removals once
+  it's over. Removing a domain during its trial just takes it off your own list; a list
+  that contains it still blocks it.
+- **Check a site** answers whether one name is blocked and by which list (or that it's
+  protected / unblocked by you), without ever showing a list's contents. It's the way to
+  find a false positive during the trial.
+
 An admin of the Mac can always undo the block by hand (stop the daemon, edit settings).
 The goal is to make undoing it slow and deliberate, not impossible.
 

@@ -55,6 +55,14 @@ extern NSString* const SCPermanentChangeUpdateNow;       // @YES: fetch every so
 // "Show" button. Only ever sent to the signed app on request; never logged.
 - (NSArray<NSString*>*)manualDomains;
 
+// The domains added by hand with their trial end (if still on trial): [{domain, trialEndsAt?}].
+- (NSArray<NSDictionary*>*)manualDomainEntries;
+
+// Is `hostname` blocked by the permanent block, and by what? {"verdict": "blocked" |
+// "allowed" | "notBlocked", "by": "your domains" | <list URL> | "protected" | "removed"}.
+// Only answers about the name asked; never lists domains.
+- (NSDictionary*)checkHostname:(NSString*)hostname;
+
 // Counts, URLs and dates only (never domains). Safe to send to the app.
 - (NSDictionary*)status;
 

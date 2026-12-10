@@ -30,6 +30,13 @@ NS_ASSUME_NONNULL_BEGIN
 // app's "Show" button; the connection only accepts the signed app and CLI)
 - (void)permanentBlockManualDomainsWithReply:(void(^)(NSArray<NSString*>* domains))reply;
 
+// The same, with each domain's trial end while still on trial: [{domain, trialEndsAt?}]
+- (void)permanentBlockManualDomainEntriesWithReply:(void(^)(NSArray<NSDictionary*>* entries))reply;
+
+// Is this one hostname blocked by the permanent block, and by which list? (Answers only
+// about the name asked; never returns other domains.)
+- (void)permanentBlockCheckHostname:(NSString*)hostname reply:(void(^)(NSDictionary* result))reply;
+
 // XPC method to get version of the installed daemon
 - (void)getVersionWithReply:(void(^)(NSString * version))reply;
 

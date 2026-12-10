@@ -32,6 +32,7 @@ static NSArray<NSString*>* SCBuiltInProtectedDomains(void) {
 @interface SCPermanentBlock ()
 @property (nonatomic, strong) NSMutableDictionary* state;
 @property (nonatomic) BOOL updateInProgress;
+@property (nonatomic, strong) NSMutableDictionary<NSString*, SCDomainSet*>* sourceSets;   // for checkHostname:
 @end
 
 @implementation SCPermanentBlock
@@ -47,6 +48,8 @@ static NSArray<NSString*>* SCBuiltInProtectedDomains(void) {
     if (!(self = [super init])) return nil;
     NSDictionary* saved = [NSDictionary dictionaryWithContentsOfFile: SC_PERMANENT_STATE_PATH];
     _state = saved ? [saved mutableCopy] : [NSMutableDictionary dictionary];
+    _state[@"manualAddedAt"] = [_state[@"manualAddedAt"] isKindOfClass: NSDictionary.class] ? [_state[@"manualAddedAt"] mutableCopy] : [NSMutableDictionary dictionary];
+    _sourceSets = [NSMutableDictionary dictionary];
     for (NSString* key in @[@"sources", @"manualDomains", @"removedDomains", @"protectedDomains"]) {
         _state[key] = [_state[key] isKindOfClass: NSArray.class] ? [_state[key] mutableCopy] : [NSMutableArray array];
     }
@@ -150,6 +153,25 @@ static void SCAddUnique(NSMutableArray* array, NSArray* items) {
     NSArray* removeDomains = SCNormalizedDomains(changes[SCPermanentChangeRemoveDomains], error); if (!removeDomains) return NO;
     NSArray* addProtected = SCNormalizedDomains(changes[SCPermanentChangeAddProtected], error);  if (!addProtected) return NO;
     NSArray* removeProtected = SCNormalizedDomains(changes[SCPermanentChangeRemoveProtected], error); if (!removeProtected) return NO;
+    NSArray* trialRemoveSources = SCValidSourceURLs(changes[SC_PERMANENT_CHANGE_TRIAL_REMOVE_SOURCES], error); if (!trialRemoveSources) return NO;
+    NSArray* trialRemoveDomains = SCNormalizedDomains(changes[SC_PERMANENT_CHANGE_TRIAL_REMOVE_DOMAINS], error); if (!trialRemoveDomains) return NO;
+    NSArray* commitSources = SCValidSourceURLs(changes[SC_PERMANENT_CHANGE_COMMIT_SOURCES], error); if (!commitSources) return NO;
+    NSArray* commitDomains = SCNormalizedDomains(changes[SC_PERMANENT_CHANGE_COMMIT_DOMAINS], error); if (!commitDomains) return NO;
+
+    // removal without the challenge only while still on trial: checked here, in the daemon
+    for (NSString* url in trialRemoveSources) {
+        NSDictionary* src = [self sourceWithURL: url];
+        if (src == nil || [self trialEndForSource: src] == nil) {
+            if (error) *error = SCPermanentError(@"That list's 24-hour trial is over. Remove it from Settings > Advanced > Permanent block exceptions.");
+            return NO;
+        }
+    }
+    for (NSString* d in trialRemoveDomains) {
+        if ([self trialEndForDomain: d] == nil) {
+            if (error) *error = SCPermanentError(@"That domain's 24-hour trial is over. Unblock it from Settings > Advanced > Permanent block exceptions.");
+            return NO;
+        }
+    }
 
     id relay = changes[SC_PERMANENT_CHANGE_BLOCK_PRIVATE_RELAY];
     if ([relay isKindOfClass: NSNumber.class]) self.state[@"blockPrivateRelay"] = @([relay boolValue]);
@@ -165,20 +187,39 @@ static void SCAddUnique(NSMutableArray* array, NSArray* items) {
         if ([[sources valueForKey: @"url"] containsObject: url]) continue;
         [sources addObject: [@{@"url": url, @"addedAt": [NSDate date]} mutableCopy]];
     }
+    for (NSString* url in trialRemoveSources) {
+        NSIndexSet* idx = [sources indexesOfObjectsPassingTest:^BOOL(NSDictionary* s, NSUInteger i, BOOL* stop) { return [s[@"url"] isEqualToString: url]; }];
+        [sources removeObjectsAtIndexes: idx];
+        [NSFileManager.defaultManager removeItemAtPath: [SCPermanentBlock cachePathForURL: url] error: nil];
+        [self.sourceSets removeObjectForKey: url];
+    }
+    for (NSString* url in commitSources) {
+        NSMutableDictionary* src = (NSMutableDictionary*)[self sourceWithURL: url];
+        if (src) src[@"committedAt"] = [NSDate date];
+    }
     for (NSString* url in removeSources) {
         NSIndexSet* idx = [sources indexesOfObjectsPassingTest:^BOOL(NSDictionary* s, NSUInteger i, BOOL* stop) { return [s[@"url"] isEqualToString: url]; }];
         if (idx.count == 0) continue;
         [sources removeObjectsAtIndexes: idx];
         [NSFileManager.defaultManager removeItemAtPath: [SCPermanentBlock cachePathForURL: url] error: nil];
+        [self.sourceSets removeObjectForKey: url];
     }
 
     NSMutableArray* manual = self.state[@"manualDomains"];
     NSMutableArray* removed = self.state[@"removedDomains"];
-    // adding a domain by hand undoes an earlier removal of it
+    // adding a domain by hand undoes an earlier removal of it; it starts its trial
     [removed removeObjectsInArray: addDomains];
+    NSMutableDictionary* addedAt = self.state[@"manualAddedAt"];
+    for (NSString* d in addDomains) if (![manual containsObject: d]) addedAt[d] = [NSDate date];
     SCAddUnique(manual, addDomains);
+    // a domain removed during its trial simply goes away (no lasting exception: a list
+    // that contains it still blocks it)
+    [manual removeObjectsInArray: trialRemoveDomains];
+    [addedAt removeObjectsForKeys: trialRemoveDomains];
+    [addedAt removeObjectsForKeys: commitDomains];   // committed: trial over
     // removing: drop it from the manual list, and keep it unblocked even if a list contains it
     [manual removeObjectsInArray: removeDomains];
+    [self.state[@"manualAddedAt"] removeObjectsForKeys: removeDomains];
     SCAddUnique(removed, removeDomains);
 
     NSMutableArray* protectedDomains = self.state[@"protectedDomains"];
@@ -186,9 +227,10 @@ static void SCAddUnique(NSMutableArray* array, NSArray* items) {
     [protectedDomains removeObjectsInArray: removeProtected];
 
     // counts only in the log
-    NSLog(@"INFO: Permanent block updated: +%lu/-%lu sources, +%lu/-%lu domains, +%lu/-%lu protected",
+    NSLog(@"INFO: Permanent block updated: +%lu/-%lu sources, +%lu/-%lu domains, +%lu/-%lu protected, trial-removed %lu sources / %lu domains, committed %lu / %lu",
           (unsigned long)addSources.count, (unsigned long)removeSources.count, (unsigned long)addDomains.count,
-          (unsigned long)removeDomains.count, (unsigned long)addProtected.count, (unsigned long)removeProtected.count);
+          (unsigned long)removeDomains.count, (unsigned long)addProtected.count, (unsigned long)removeProtected.count,
+          (unsigned long)trialRemoveSources.count, (unsigned long)trialRemoveDomains.count, (unsigned long)commitSources.count, (unsigned long)commitDomains.count);
     return [self save];
 }
 
@@ -217,6 +259,55 @@ static void SCAddUnique(NSMutableArray* array, NSArray* items) {
     return allowed;
 }
 
+- (nullable NSDictionary*)sourceWithURL:(NSString*)url {
+    for (NSDictionary* s in self.state[@"sources"]) if ([s[@"url"] isEqualToString: url]) return s;
+    return nil;
+}
+
+// nil = not (or no longer) on trial
+- (nullable NSDate*)trialEndForSource:(NSDictionary*)source {
+    if (source[@"committedAt"] != nil || source[@"addedAt"] == nil) return nil;
+    NSDate* end = [source[@"addedAt"] dateByAddingTimeInterval: SC_PERMANENT_TRIAL_SECONDS];
+    return [end timeIntervalSinceNow] > 0 ? end : nil;
+}
+
+- (nullable NSDate*)trialEndForDomain:(NSString*)domain {
+    NSDate* added = self.state[@"manualAddedAt"][domain];
+    if (added == nil || ![self.state[@"manualDomains"] containsObject: domain]) return nil;
+    NSDate* end = [added dateByAddingTimeInterval: SC_PERMANENT_TRIAL_SECONDS];
+    return [end timeIntervalSinceNow] > 0 ? end : nil;
+}
+
+- (NSArray<NSDictionary*>*)manualDomainEntries {
+    NSMutableArray* out = [NSMutableArray array];
+    for (NSString* d in [self manualDomains]) {
+        NSDate* end = [self trialEndForDomain: d];
+        [out addObject: end ? @{@"domain": d, @"trialEndsAt": end} : @{@"domain": d}];
+    }
+    return out;
+}
+
+- (NSDictionary*)checkHostname:(NSString*)hostname {
+    NSString* host = [SCBlocklistParser normalizedDomain: hostname];
+    if (host == nil) return @{@"verdict": @"invalid"};
+    SCDomainSet* removed = [[SCDomainSet alloc] initWithDomains: self.state[@"removedDomains"]];
+    if ([removed matchesHostname: host]) return @{@"verdict": @"allowed", @"by": @"removed"};
+    if ([[[SCDomainSet alloc] initWithDomains: [self allowedDomains]] matchesHostname: host]) return @{@"verdict": @"allowed", @"by": @"protected"};
+    if (!self.enabled) return @{@"verdict": @"notBlocked"};
+    if ([[[SCDomainSet alloc] initWithDomains: self.state[@"manualDomains"]] matchesHostname: host]) return @{@"verdict": @"blocked", @"by": @"your domains"};
+    for (NSDictionary* source in self.state[@"sources"]) {
+        NSString* url = source[@"url"];
+        SCDomainSet* set = self.sourceSets[url];
+        if (set == nil) {
+            NSString* cached = [NSString stringWithContentsOfFile: [SCPermanentBlock cachePathForURL: url] encoding: NSUTF8StringEncoding error: nil];
+            set = [[SCDomainSet alloc] initWithDomains: [cached componentsSeparatedByString: @"\n"] ?: @[]];
+            self.sourceSets[url] = set;
+        }
+        if ([set matchesHostname: host]) return @{@"verdict": @"blocked", @"by": url};
+    }
+    return @{@"verdict": @"notBlocked"};
+}
+
 - (NSArray<NSString*>*)manualDomains {
     return [[self.state[@"manualDomains"] copy] sortedArrayUsingSelector: @selector(compare:)];
 }
@@ -228,6 +319,8 @@ static void SCAddUnique(NSMutableArray* array, NSArray* items) {
         for (NSString* key in @[@"lastSuccess", @"lastAttempt", @"count", @"lastError"]) {
             if (s[key]) entry[key] = s[key];
         }
+        NSDate* trialEnd = [self trialEndForSource: s];
+        if (trialEnd) entry[@"trialEndsAt"] = trialEnd;
         [sources addObject: entry];
     }
     NSMutableDictionary* status = [@{
@@ -235,6 +328,7 @@ static void SCAddUnique(NSMutableArray* array, NSArray* items) {
         @"blockPrivateRelay": @(self.blockPrivateRelay),
         @"sources": sources,
         @"manualCount": @([self.state[@"manualDomains"] count]),
+        @"manualOnTrialCount": @([[self manualDomainEntries] filteredArrayUsingPredicate: [NSPredicate predicateWithFormat: @"trialEndsAt != nil"]].count),
         @"removedCount": @([self.state[@"removedDomains"] count]),
         @"protectedCount": @([self.state[@"protectedDomains"] count]),
         @"blockedCount": @([self blockedDomains].count),
@@ -353,6 +447,7 @@ static void SCAddUnique(NSMutableArray* array, NSArray* items) {
                     source[@"lastSuccess"] = now;
                     [source removeObjectForKey: @"lastError"];
                     changed = YES;
+                    [self.sourceSets removeObjectForKey: source[@"url"]];
                     NSLog(@"INFO: Blocklist source updated: %lu domains", (unsigned long)parsed.domains.count);
                     continue;
                 }

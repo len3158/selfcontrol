@@ -16,7 +16,8 @@ private let confirmPhrase = "I understand this block is permanent"
 
 final class HDPermanentModel: ObservableObject {
     @Published var status: [String: Any] = [:]
-    @Published var myDomains: [String]? = nil      // nil = hidden
+    @Published var myDomains: [[String: Any]]? = nil   // [{domain, trialEndsAt?}]; nil = hidden
+    @Published var checkResult = ""
     @Published var message = ""
     @Published var busy = false
     weak var window: NSWindow?
@@ -35,13 +36,53 @@ final class HDPermanentModel: ObservableObject {
     }
 
     func loadMyDomains() {
-        SCPermanentClient.shared().fetchManualDomains { [weak self] domains in
+        SCPermanentClient.shared().fetchManualDomainEntries { [weak self] entries in
             guard let self else { return }
-            if let domains {
-                self.myDomains = domains
-            } else {
-                self.myDomains = []
-                self.message = NSLocalizedString("Couldn't load your domains. The helper may be from an older version: restart the Mac and try again.", comment: "")
+            if let entries {
+                self.myDomains = entries as? [[String: Any]] ?? []
+                return
+            }
+            // an older helper (before trials): plain domains, none on trial
+            SCPermanentClient.shared().fetchManualDomains { [weak self] domains in
+                guard let self else { return }
+                if let domains {
+                    self.myDomains = domains.map { ["domain": $0] }
+                } else {
+                    self.myDomains = []
+                    self.message = NSLocalizedString("Couldn't load your domains. The helper may be from an older version: restart the Mac and try again.", comment: "")
+                }
+            }
+        }
+    }
+
+    /// Asks the helper whether one name is blocked; shows only the verdict and which list.
+    func check(_ input: String) {
+        var host = input.trimmingCharacters(in: .whitespaces)
+        if let r = host.range(of: "://") { host = String(host[r.upperBound...]) }
+        if let r = host.firstIndex(where: { $0 == "/" || $0 == ":" }) { host = String(host[..<r]) }
+        guard let d = SCBlocklistParser.normalizedDomain(host) else {
+            checkResult = NSLocalizedString("That isn't a valid domain name.", comment: ""); return
+        }
+        checkResult = NSLocalizedString("Checking\u{2026}", comment: "")
+        SCPermanentClient.shared().checkHostname(d) { [weak self] result in
+            guard let self else { return }
+            let verdict = result?["verdict"] as? String
+            let by = result?["by"] as? String ?? ""
+            switch verdict {
+            case "blocked":
+                self.checkResult = by == "your domains"
+                    ? String(format: NSLocalizedString("%@ is blocked by your own domains.", comment: ""), d)
+                    : String(format: NSLocalizedString("%@ is blocked by the list %@.", comment: ""), d, by)
+            case "allowed":
+                self.checkResult = by == "removed"
+                    ? String(format: NSLocalizedString("%@ is allowed: you unblocked it.", comment: ""), d)
+                    : String(format: NSLocalizedString("%@ is allowed: it's protected.", comment: ""), d)
+            case "notBlocked":
+                self.checkResult = String(format: NSLocalizedString("%@ isn't blocked by the permanent block.", comment: ""), d)
+            case "busy":
+                self.checkResult = NSLocalizedString("The helper is busy updating. Try again in a moment.", comment: "")
+            default:
+                self.checkResult = NSLocalizedString("Couldn't check. The helper may be from an older version: restart the Mac and try again.", comment: "")
             }
         }
     }
@@ -94,6 +135,7 @@ struct HDPermanentView: View {
     @State private var listURL = ""
     @State private var newDomain = ""
     @State private var confirmRelay = false
+    @State private var checkDomain = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -165,14 +207,21 @@ struct HDPermanentView: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Blocklists").font(.headline)
-                Text("Updated daily. Paste a link to a hosts, domain or AdBlock list.").font(.callout).foregroundStyle(.secondary)
+                Text("Updated daily. Paste a link to a hosts, domain or AdBlock list. A new list is on trial for 24 hours: you can remove it without waiting if it blocks too much.").font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 if model.sources.isEmpty {
                     Text("No lists yet.").font(.callout).foregroundStyle(.secondary)
                 }
                 ForEach(Array(model.sources.enumerated()), id: \.offset) { _, source in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(source["url"] as? String ?? "").font(.callout).lineLimit(1).truncationMode(.middle)
+                    let url = source["url"] as? String ?? ""
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(url).font(.callout).lineLimit(1).truncationMode(.middle)
                         Text(sourceDetail(source)).font(.caption).foregroundStyle(.secondary)
+                        if let end = source["trialEndsAt"] as? Date {
+                            trialRow(until: end,
+                                     remove: { model.apply([SC_PERMANENT_CHANGE_TRIAL_REMOVE_SOURCES: [url]], doing: NSLocalizedString("Removing the list\u{2026}", comment: "")) },
+                                     commit: { model.apply([SC_PERMANENT_CHANGE_COMMIT_SOURCES: [url]], doing: NSLocalizedString("Saving\u{2026}", comment: "")) })
+                        }
                     }
                 }
                 HStack {
@@ -194,7 +243,7 @@ struct HDPermanentView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Your own domains").font(.headline)
                 HStack {
-                    TextField("domain.example (all its subdomains are blocked too)", text: $newDomain).textFieldStyle(.roundedBorder)
+                    TextField("domain.example (subdomains too; 24-hour trial)", text: $newDomain).textFieldStyle(.roundedBorder)
                     Button("Block") {
                         guard let d = SCBlocklistParser.normalizedDomain(newDomain) else {
                             model.message = NSLocalizedString("That isn't a valid domain name.", comment: ""); return
@@ -203,8 +252,7 @@ struct HDPermanentView: View {
                     }
                 }
                 HStack {
-                    Text(model.count("manualCount") == 1 ? "1 domain added by you" : "\(model.count("manualCount")) domains added by you")
-                        .font(.callout).foregroundStyle(.secondary)
+                    Text(domainCountText).font(.callout).foregroundStyle(.secondary)
                     Spacer()
                     Button(model.myDomains == nil ? "Show" : "Hide") {
                         if model.myDomains == nil { model.loadMyDomains() } else { model.myDomains = nil }
@@ -213,9 +261,34 @@ struct HDPermanentView: View {
                     .disabled(model.count("manualCount") == 0)
                 }
                 if let domains = model.myDomains {
-                    VStack(alignment: .leading, spacing: 4) {
-                        ForEach(domains, id: \.self) { Text($0).font(.callout.monospaced()).textSelection(.enabled) }
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(Array(domains.enumerated()), id: \.offset) { _, entry in
+                            let d = entry["domain"] as? String ?? ""
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(d).font(.callout.monospaced()).textSelection(.enabled)
+                                if let end = entry["trialEndsAt"] as? Date {
+                                    trialRow(until: end,
+                                             remove: { model.apply([SC_PERMANENT_CHANGE_TRIAL_REMOVE_DOMAINS: [d]], doing: NSLocalizedString("Removing\u{2026}", comment: "")) },
+                                             commit: { model.apply([SC_PERMANENT_CHANGE_COMMIT_DOMAINS: [d]], doing: NSLocalizedString("Saving\u{2026}", comment: "")) })
+                                }
+                            }
+                        }
                     }
+                }
+            }
+            .hdCard()
+
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Check a site").font(.headline)
+                Text("See whether a site is blocked, and by which list. Nothing from the lists is shown.").font(.callout).foregroundStyle(.secondary)
+                HStack {
+                    TextField("domain.example", text: $checkDomain).textFieldStyle(.roundedBorder)
+                        .onSubmit { model.check(checkDomain) }
+                    Button("Check") { model.check(checkDomain) }
+                        .disabled(checkDomain.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+                if !model.checkResult.isEmpty {
+                    Text(model.checkResult).font(.callout).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
                 }
             }
             .hdCard()
@@ -234,6 +307,25 @@ struct HDPermanentView: View {
                 Text("Off by default. You'll see what it changes before it turns on.").font(.caption).foregroundStyle(.secondary)
             }
             .hdCard()
+        }
+    }
+
+    private var domainCountText: String {
+        let n = model.count("manualCount"), trial = model.count("manualOnTrialCount")
+        var text = n == 1 ? NSLocalizedString("1 domain added by you", comment: "") : String(format: NSLocalizedString("%d domains added by you", comment: ""), n)
+        if trial > 0 { text += String(format: NSLocalizedString(" \u{00B7} %d on trial", comment: ""), trial) }
+        return text
+    }
+
+    /// "On trial until …" with the two ways out of the trial.
+    private func trialRow(until end: Date, remove: @escaping () -> Void, commit: @escaping () -> Void) -> some View {
+        HStack(spacing: 12) {
+            Text(String(format: NSLocalizedString("On trial until %@", comment: ""),
+                        DateFormatter.localizedString(from: end, dateStyle: .short, timeStyle: .short)))
+                .font(.caption).foregroundStyle(.secondary)
+            Spacer()
+            Button("Remove", role: .destructive, action: remove).buttonStyle(.link).disabled(model.busy)
+            Button("Commit now", action: commit).buttonStyle(.link).disabled(model.busy)
         }
     }
 

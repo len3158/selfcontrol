@@ -423,6 +423,28 @@ static const NSTimeInterval SCDaemonResponseTimeout = 8.0;
     }];
 }
 
+- (void)permanentBlockManualDomainEntries:(void(^)(NSArray<NSDictionary*>* _Nullable entries, NSError* _Nullable error))reply {
+    [self connectAndExecuteCommandBlock:^(NSError * connectError) {
+        if (connectError != nil) { reply(nil, connectError); return; }
+        [[self.daemonConnection remoteObjectProxyWithErrorHandler:^(NSError * proxyError) {
+            reply(nil, proxyError);
+        }] permanentBlockManualDomainEntriesWithReply:^(NSArray<NSDictionary*>* entries) {
+            reply(entries, nil);
+        }];
+    }];
+}
+
+- (void)permanentBlockCheckHostname:(NSString*)hostname reply:(void(^)(NSDictionary* _Nullable result, NSError* _Nullable error))reply {
+    [self connectAndExecuteCommandBlock:^(NSError * connectError) {
+        if (connectError != nil) { reply(nil, connectError); return; }
+        [[self.daemonConnection remoteObjectProxyWithErrorHandler:^(NSError * proxyError) {
+            reply(nil, proxyError);
+        }] permanentBlockCheckHostname: hostname reply:^(NSDictionary* result) {
+            reply(result, nil);
+        }];
+    }];
+}
+
 - (void)startBlockWithControllingUID:(uid_t)controllingUID blocklist:(NSArray<NSString*>*)blocklist isAllowlist:(BOOL)isAllowlist endDate:(NSDate*)endDate blockSettings:(NSDictionary*)blockSettings reply:(void(^)(NSError* error))reply {
     [self connectAndExecuteCommandBlock:^(NSError * connectError) {
         if (connectError != nil) {
