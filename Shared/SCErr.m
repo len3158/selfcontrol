@@ -24,14 +24,16 @@ NSString *const kSelfControlErrorDomain = @"SelfControlErrorDomain";
     }
 
     if (subDescription != nil) {
-        description = [NSString stringWithFormat: description, subDescription];
+        // without the catalog (the daemon), the detail is the most useful message there is
+        description = descriptionNotFound ? subDescription : [NSString stringWithFormat: description, subDescription];
     }
 
     return [NSError errorWithDomain: kSelfControlErrorDomain
                                code: errorCode
                            userInfo: @{
                                NSLocalizedDescriptionKey: description,
-                               @"SCDescriptionNotFound": @(descriptionNotFound)
+                               @"SCDescriptionNotFound": @(descriptionNotFound),
+                               @"SCSubDescription": subDescription ?: @""
                            }];
 }
 
