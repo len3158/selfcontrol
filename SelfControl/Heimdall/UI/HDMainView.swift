@@ -121,7 +121,8 @@ struct HDMainView: View {
         .padding(.horizontal, 36)
         .padding(.top, 20)
         .padding(.bottom, 28)
-        .frame(minWidth: HD.windowWidth, maxWidth: .infinity, maxHeight: .infinity)
+        .frame(width: HD.windowWidth)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 

@@ -92,12 +92,15 @@ func hdDurationText(minutes: Int) -> String {
 /// hosting view would keep the window's old size and clip the content).
 func hdHost<V: View>(_ view: V, in window: NSWindow) {
     let controller = NSHostingController(rootView: view)
-    // resizable, but never smaller than the content (so nothing is ever clipped)
-    controller.sizingOptions = [.minSize]
-    window.styleMask.insert(.resizable)
+    // a fixed window exactly the content's size, following it when the content changes
+    controller.sizingOptions = [.preferredContentSize]
+    window.styleMask.remove(.resizable)
+    // the old windows reserved a bottom bar ("content border") that would cover the
+    // bottom of the new content
+    window.setAutorecalculatesContentBorderThickness(false, for: .minY)
+    window.setContentBorderThickness(0, for: .minY)
     window.contentViewController = controller
     window.setContentSize(controller.view.fittingSize)
-    window.contentMinSize = controller.view.fittingSize
     window.titlebarAppearsTransparent = true
     window.isMovableByWindowBackground = true
 }
