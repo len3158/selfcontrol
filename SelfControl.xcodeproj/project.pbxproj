@@ -236,6 +236,7 @@
 		E970F96523419C6F45870F07 /* SCBlocklistTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 6C72E3AAB5AF218325A66C88 /* SCBlocklistTests.m */; };
 		ED2A9C0A0E32451727D57439 /* SCSystemDNS.m in Sources */ = {isa = PBXBuildFile; fileRef = 62907E8759FF2F2F3D9F9219 /* SCSystemDNS.m */; };
 		F2AE8233F04C96F00E1259E6 /* HDTimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8EF6594D4AE4FFEAA83FFDF /* HDTimerView.swift */; };
+		C0FFEE01A1B2C3D4E5F60701 /* HDScreenshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FFEE01A1B2C3D4E5F60702 /* HDScreenshots.swift */; };
 		F5B8CBEE19EE21C30026F3A5 /* SCTimeIntervalFormatter.m in Sources */ = {isa = PBXBuildFile; fileRef = F5B8CBED19EE21C30026F3A5 /* SCTimeIntervalFormatter.m */; };
 		F82919587B91581FCC7DBE77 /* SCBlocklistParser.m in Sources */ = {isa = PBXBuildFile; fileRef = D70EC48772F2315B9D3976DE /* SCBlocklistParser.m */; };
 /* End PBXBuildFile section */
@@ -358,6 +359,7 @@
 		9ECDF62C4C2FF923A87AA616 /* DomainList.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json.xcstrings; path = DomainList.xcstrings; sourceTree = "<group>"; };
 		A8DD4ECC4E2710F60087D84C /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A8EF6594D4AE4FFEAA83FFDF /* HDTimerView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HDTimerView.swift; sourceTree = "<group>"; };
+		C0FFEE01A1B2C3D4E5F60702 /* HDScreenshots.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HDScreenshots.swift; sourceTree = "<group>"; };
 		B07750159CE720BA412B206D /* PreferencesGeneralViewController.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json.xcstrings; path = PreferencesGeneralViewController.xcstrings; sourceTree = "<group>"; };
 		B939B8A1909A058EB7B50BE9 /* SCChallengeSheet.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = SCChallengeSheet.h; sourceTree = "<group>"; };
 		C007B72907DD73CC92D851BC /* tr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/MoveApplication.strings; sourceTree = "<group>"; };
@@ -714,6 +716,7 @@
 				6F1BC2DE567C488A9A9BB21F /* HDDomainListView.swift */,
 				C3E87E9F2B76C28CE8F20FF6 /* HDMainView.swift */,
 				A8EF6594D4AE4FFEAA83FFDF /* HDTimerView.swift */,
+				C0FFEE01A1B2C3D4E5F60702 /* HDScreenshots.swift */,
 				5B44FFF0A171A8FC52501686 /* HDPermanentView.swift */,
 			);
 			name = UI;
@@ -1303,6 +1306,7 @@
 				BF66DDBDEBD878DD50641A5F /* HDDomainListView.swift in Sources */,
 				92A9F90EE685F132F4B744D5 /* HDMainView.swift in Sources */,
 				F2AE8233F04C96F00E1259E6 /* HDTimerView.swift in Sources */,
+				C0FFEE01A1B2C3D4E5F60701 /* HDScreenshots.swift in Sources */,
 				C385DD114CC22FEAE82923E6 /* HDPermanentView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
