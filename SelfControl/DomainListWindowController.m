@@ -27,6 +27,7 @@
 
 @interface DomainListWindowController ()
 @property (nonatomic, strong) HDDomainListModel* listModel;
+@property (nonatomic) BOOL swiftUIInstalled;
 @end
 
 @implementation DomainListWindowController
@@ -50,11 +51,20 @@
 }
 
 // The SwiftUI list replaces the xib's table; this controller keeps the settings logic.
-- (void)windowDidLoad {
-    [super windowDidLoad];
+// AppController loads DomainList.xib itself (the nib makes this controller and hands it its
+// window), so windowDidLoad never runs on that path: install from awakeFromNib as well.
+- (void)installSwiftUIIfNeeded {
+    if (self.swiftUIInstalled || self.window == nil) return;
+    self.swiftUIInstalled = YES;
+    if (self.listModel == nil) self.listModel = [HDDomainListModel new];
     self.listModel.readOnly = self.readOnly;
     [HDDomainListWindow installIn: self.window model: self.listModel controller: self];
     [self updateWindowTitle];
+}
+
+- (void)windowDidLoad {
+    [super windowDidLoad];
+    [self installSwiftUIIfNeeded];
 }
 
 - (void)setReadOnly:(BOOL)readOnly {
@@ -75,6 +85,7 @@
 - (void)awakeFromNib  {
     NSInteger indexToSelect = [defaults_ boolForKey: @"BlockAsWhitelist"] ? 1 : 0;
     [allowlistRadioMatrix_ selectCellAtRow: indexToSelect column: 0];
+    [self installSwiftUIIfNeeded];
     [self updateWindowTitle];
 }
 
@@ -94,6 +105,7 @@
 }
 
 - (void)showWindow:(id)sender {
+    [self installSwiftUIIfNeeded];
 	[[self window] makeKeyAndOrderFront: self];
     [self.listModel reload];
     [self updateWindowTitle];
