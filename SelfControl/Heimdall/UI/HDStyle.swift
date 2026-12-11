@@ -88,19 +88,78 @@ func hdDurationText(minutes: Int) -> String {
 }
 
 /// Hosts a SwiftUI view in a window. The window takes the view's size and follows it when
-/// the content changes (a hosting *controller* with preferredContentSize does that; a bare
-/// hosting view would keep the window's old size and clip the content).
+/// the content changes.
+///
+/// Not through the hosting controller's sizingOptions: letting Auto Layout drive the window
+/// frame from SwiftUI's size can loop on macOS 26 (the frame change invalidates the hosting
+/// view's safe-area corner insets, which asks for another constraints pass, until AppKit
+/// throws: a crash seen with two Heimdall windows open during a block). Instead the content
+/// reports its size changes, and the window is resized once, after the layout pass.
+/// Windows only change size when their content does (new rows, a message).
 func hdHost<V: View>(_ view: V, in window: NSWindow) {
-    let controller = NSHostingController(rootView: view)
-    // a fixed window exactly the content's size, following it when the content changes
-    controller.sizingOptions = [.preferredContentSize]
+    let resizer = HDWindowResizer(window: window)
+    // In a scroll view so a window clamped to a small screen can still show everything.
+    let controller = NSHostingController(rootView: AnyView(ScrollView(.vertical) {
+        view.background(GeometryReader { g in
+            Color.clear
+                .onAppear { resizer.contentChanged(g.size) }
+                .onChange(of: g.size) { _, size in resizer.contentChanged(size) }
+        })
+    }.scrollBounceBehavior(.basedOnSize)))
+    controller.sizingOptions = []
+    resizer.hostingView = controller.view
     window.styleMask.remove(.resizable)
     // the old windows reserved a bottom bar ("content border") that would cover the
     // bottom of the new content
     window.setAutorecalculatesContentBorderThickness(false, for: .minY)
     window.setContentBorderThickness(0, for: .minY)
     window.contentViewController = controller
-    window.setContentSize(controller.view.fittingSize)
     window.titlebarAppearsTransparent = true
     window.isMovableByWindowBackground = true
+    resizer.contentChanged(view.hdIdealSize())
+    resizer.apply()
+    objc_setAssociatedObject(window, &HDWindowResizer.key, resizer, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
 }
+
+private extension View {
+    /// The view's own size, measured outside any window (for the first sizing).
+    func hdIdealSize() -> CGSize { NSHostingView(rootView: self).fittingSize }
+}
+
+/// Keeps a window its SwiftUI content's size (never taller than the screen), top edge
+/// fixed, resizing outside layout passes.
+final class HDWindowResizer {
+    static var key: UInt8 = 0
+    weak var window: NSWindow?
+    weak var hostingView: NSView?
+    private var contentSize = CGSize.zero
+    private var pending = false
+
+    init(window: NSWindow) { self.window = window }
+
+    func contentChanged(_ size: CGSize) {
+        guard size.width > 0, size.height > 0 else { return }
+        contentSize = size
+        guard !pending else { return }
+        pending = true
+        DispatchQueue.main.async { [weak self] in
+            self?.pending = false
+            self?.apply()
+        }
+    }
+
+    func apply() {
+        guard let window, contentSize.width > 0 else { return }
+        // the content sits below the transparent title bar
+        let top = hostingView?.safeAreaInsets.top ?? 0
+        let wanted = window.frameRect(forContentRect: NSRect(x: 0, y: 0, width: contentSize.width, height: contentSize.height + top)).size
+        let maxHeight = (window.screen ?? NSScreen.main)?.visibleFrame.height ?? .greatestFiniteMagnitude
+        let target = NSSize(width: wanted.width, height: min(wanted.height, maxHeight))
+        var frame = window.frame
+        guard abs(frame.width - target.width) > 0.5 || abs(frame.height - target.height) > 0.5 else { return }
+        frame.origin.y += frame.height - target.height   // keep the top edge where it is
+        frame.size = target
+        window.setFrame(frame, display: true, animate: false)
+    }
+}
+
