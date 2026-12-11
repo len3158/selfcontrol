@@ -114,15 +114,20 @@
     return [SCBlockUtilities anyBlockIsRunning] || [SCBlockUtilities blockRulesFoundOnSystem];
 }
 
-+ (void)presentError:(NSError*)err {
-    if (err == nil) return;
-
++ (NSError*)localizedError:(NSError*)err {
     // When errors are generated in the daemon, they generally don't have access to the localized .strings
     // files which are in our bundle, so the errors won't have a proper localized description.
     if ([err.domain isEqualToString: kSelfControlErrorDomain] && [err.userInfo[@"SCDescriptionNotFound"] boolValue]) {
         NSString* detail = err.userInfo[@"SCSubDescription"];
-        err = [SCErr errorWithCode: err.code subDescription: detail.length ? detail : nil];
+        return [SCErr errorWithCode: err.code subDescription: detail.length ? detail : nil];
     }
+    return err;
+}
+
++ (void)presentError:(NSError*)err {
+    if (err == nil) return;
+
+    err = [self localizedError: err];
     
     // we don't present auth cancelled errors, since they generally don't indicate a "real" problem
     if ([SCMiscUtilities errorIsAuthCanceled: err]) return;

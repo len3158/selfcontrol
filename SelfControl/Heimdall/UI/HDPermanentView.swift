@@ -23,6 +23,9 @@ final class HDPermanentModel: ObservableObject {
     weak var window: NSWindow?
 
     var enabled: Bool { status["enabled"] as? Bool ?? false }
+    /// The helper answered but was busy (right after a restart it can take ~20 s to start).
+    var helperBusy: Bool { status["busy"] as? Bool ?? false }
+    private var busyRetries = 0
     var sources: [[String: Any]] { status["sources"] as? [[String: Any]] ?? [] }
     func count(_ key: String) -> Int { (status[key] as? NSNumber)?.intValue ?? 0 }
     var blocksPrivateRelay: Bool { status["blockPrivateRelay"] as? Bool ?? false }
@@ -31,6 +34,15 @@ final class HDPermanentModel: ObservableObject {
         SCPermanentClient.shared().fetchStatus { [weak self] status in
             guard let self else { return }
             self.status = (status as? [String: Any]) ?? [:]
+            if self.helperBusy {
+                // keep asking for about a minute, then leave it to the user
+                self.busyRetries += 1
+                if self.busyRetries <= 20 {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.refresh() }
+                }
+                return
+            }
+            self.busyRetries = 0
             if self.myDomains != nil { self.loadMyDomains() }
         }
     }
@@ -96,7 +108,7 @@ final class HDPermanentModel: ObservableObject {
             if let error = error as NSError? {
                 self.message = ""
                 if error.code != 1, let window = self.window {   // 1 = password prompt cancelled
-                    NSAlert(error: error).beginSheetModal(for: window)
+                    NSAlert(error: SCUIUtilities.localizedError(error)).beginSheetModal(for: window)
                 }
             } else {
                 self.message = NSLocalizedString("Done.", comment: "")
@@ -143,11 +155,19 @@ struct HDPermanentView: View {
                 HDIcon(guarding: model.enabled).frame(width: 52, height: 52).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Permanent block").font(.title2.weight(.semibold))
-                    Text(model.enabled ? onSummary : NSLocalizedString("Off", comment: ""))
+                    Text(model.helperBusy ? NSLocalizedString("Heimdall is starting\u{2026}", comment: "")
+                         : model.enabled ? onSummary : NSLocalizedString("Off", comment: ""))
                         .font(.callout).foregroundStyle(.secondary)
                 }
             }
-            if model.enabled { onView } else { offView }
+            if model.helperBusy {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("Heimdall's helper is still starting up (this can take a little while after a restart). This window updates by itself.")
+                        .font(.callout).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else if model.enabled { onView } else { offView }
             if !model.message.isEmpty || model.busy {
                 HStack(spacing: 8) {
                     if model.busy { ProgressView().controlSize(.small) }

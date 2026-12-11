@@ -95,7 +95,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Command failed because of a timeout acquiring the request lock."
+            "value" : "Heimdall's helper is busy, probably still starting up. Try again in a few seconds."
           }
         }
       }

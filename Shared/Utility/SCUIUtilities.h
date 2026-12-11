@@ -29,6 +29,9 @@ NS_ASSUME_NONNULL_BEGIN
 // but it first checks if the error is in the SelfControl domain
 // and if so tries to fill in additional error fields
 + (void)presentError:(NSError*)err;
+// An error from the daemon carries no localized text (it has no strings catalog); this gives
+// it the app's text for its code.
++ (NSError*)localizedError:(NSError*)err;
 
 @end
 

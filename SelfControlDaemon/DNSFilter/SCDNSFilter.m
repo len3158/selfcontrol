@@ -16,6 +16,7 @@ static const uint16_t kDNSPort = 53;
 @interface SCDNSFilter ()
 @property (nonatomic, strong) SCDNSServer* server;
 @property (nonatomic, readwrite) BOOL running;
++ (void)flushOSDNSCacheInBackground;
 @end
 
 @implementation SCDNSFilter
@@ -85,8 +86,18 @@ static const uint16_t kDNSPort = 53;
         NSLog(@"WARNING: DNS filter's anti-bypass pf rules are not active");
     }
     self.running = YES;
-    [SCHelperToolUtilities clearOSDNSCache];
+    [SCDNSFilter flushOSDNSCacheInBackground];
     return YES;
+}
+
+// Flushing the OS DNS caches runs dscacheutil and killall, which can take 10+ seconds right
+// after boot. The callers hold the daemon's request lock, so flush on a background queue
+// instead: the app's requests (status, Check a site, changes) aren't kept waiting meanwhile.
++ (void)flushOSDNSCacheInBackground {
+    static dispatch_queue_t queue;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ queue = dispatch_queue_create("com.len3158.selfcontrol.dnsflush", DISPATCH_QUEUE_SERIAL); });
+    dispatch_async(queue, ^{ [SCHelperToolUtilities clearOSDNSCache]; });
 }
 
 - (void)ensureRunning {
@@ -100,7 +111,7 @@ static const uint16_t kDNSPort = 53;
     if (![SCSystemDNS isRedirected]) {
         NSLog(@"INFO: System DNS no longer points at the filter; re-applying");
         [SCSystemDNS redirectToLocalFilter];
-        [SCHelperToolUtilities clearOSDNSCache];
+        [SCDNSFilter flushOSDNSCacheInBackground];
     }
     if (![SCDNSFirewall isInstalledForUpstreams: self.server.upstreamServers]) {
         NSLog(@"INFO: DNS filter pf rules missing or out of date; re-applying");
@@ -115,6 +126,7 @@ static const uint16_t kDNSPort = 53;
     [self.server stop];
     self.running = NO;
     if (wasActive) {
+        // synchronous: the daemon may exit right after a stop
         [SCHelperToolUtilities clearOSDNSCache];
         NSLog(@"INFO: DNS filter stopped");
     }

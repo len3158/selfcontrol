@@ -109,7 +109,9 @@ NSTimeInterval CHECKUP_LOCK_TIMEOUT = 0.5; // use a shorter lock timeout for che
 }
 
 + (void)permanentBlockStatusWithReply:(void(^)(NSDictionary* status))reply {
-    if (![SCDaemonBlockMethods lockOrTimeout: nil timeout: 5]) { reply(@{}); return; }
+    // answer "busy" before the app's own 5-second timeout, so it can say the helper is still
+    // starting (and try again) instead of showing the block as off
+    if (![SCDaemonBlockMethods lockOrTimeout: nil timeout: 3]) { reply(@{@"busy": @YES}); return; }
     NSDictionary* status = [[SCPermanentBlock sharedBlock] status];
     [self.daemonMethodLock unlock];
     reply(status);

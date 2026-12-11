@@ -19,6 +19,7 @@
 @property (atomic, strong, readwrite) NSXPCConnection* daemonConnection;
 @property (atomic, copy, readwrite) NSData* authorization;
 
+- (void)registerDaemonService:(void(^)(NSError*))callback attemptsLeft:(int)attemptsLeft;
 @end
 
 @implementation SCXPCClient
@@ -257,6 +258,33 @@ static const NSTimeInterval SCDaemonResponseTimeout = 8.0;
     }];
 }
 
+// openSystemSettingsLoginItems sometimes does nothing (seen on macOS 26/27 right after a
+// restart), so also open the Login Items page by its URL.
++ (void)openLoginItemsSettings {
+    [SMAppService openSystemSettingsLoginItems];
+    NSTask* open = [NSTask new];
+    open.launchPath = @"/usr/bin/open";
+    open.arguments = @[@"x-apple.systempreferences:com.apple.LoginItems-Settings.extension"];
+    @try { [open launch]; } @catch (NSException* e) { NSLog(@"Couldn't open Login Items: %@", e); }
+}
+
+// Polls until the user turns Heimdall on in Login Items, then finishes registering.
+- (void)waitForApproval:(void(^)(NSError*))callback secondsLeft:(int)secondsLeft {
+    SMAppServiceStatus status = [self daemonService].status;
+    if (status == SMAppServiceStatusEnabled) {
+        NSLog(@"Helper daemon approved in Login Items");
+        [self registerDaemonService: callback attemptsLeft: 5];
+        return;
+    }
+    if (status != SMAppServiceStatusRequiresApproval || secondsLeft <= 0) {
+        callback([SCErr errorWithCode: 502]);
+        return;
+    }
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 1 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+        [self waitForApproval: callback secondsLeft: secondsLeft - 1];
+    });
+}
+
 - (void)registerDaemonService:(void(^)(NSError*))callback {
     [self registerDaemonService: callback attemptsLeft: 5];
 }
@@ -277,10 +305,11 @@ static const NSTimeInterval SCDaemonResponseTimeout = 8.0;
     }
 
     if (service.status == SMAppServiceStatusRequiresApproval) {
-        // macOS needs the user to allow the background item once
+        // macOS needs the user to allow the background item once (and again after an update
+        // of an ad-hoc signed build). Take them to the switch and carry on once it's on.
         NSLog(@"Helper daemon requires approval in Login Items");
-        [SMAppService openSystemSettingsLoginItems];
-        callback([SCErr errorWithCode: 502]);
+        [SCXPCClient openLoginItemsSettings];
+        [self waitForApproval: callback secondsLeft: 120];
         return;
     }
 
